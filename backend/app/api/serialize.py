@@ -48,6 +48,17 @@ def review_event(e: ReviewEvent) -> dict:
     return d
 
 
+def _headline(nc: dict) -> dict:
+    """Numeric headline for list views. Text-claim comparisons carry no XBRL unit, so the unit kind
+    and the figures as written in the filing are passed along: a percentage must never render as dollars."""
+    h = {k: nc.get(k) for k in ("concept", "unit", "earlier_value", "later_value", "relative_change", "difference", "within_tolerance")}
+    e, l = nc.get("earlier") or {}, nc.get("later") or {}
+    h["unit_kind"] = e.get("unit_kind") or l.get("unit_kind")
+    h["currency"] = e.get("currency") or l.get("currency")
+    h["earlier_raw"], h["later_raw"] = e.get("raw"), l.get("raw")
+    return h
+
+
 def finding_summary(f: Finding) -> dict:
     """List row: everything the ledger shows, without evidence bodies."""
     nc = f.numeric_comparison or {}
@@ -59,7 +70,7 @@ def finding_summary(f: Finding) -> dict:
         "signal": f.signal, "signal_score": f.signal_score, "signal_is_heuristic": True, "coverage_ratio": f.coverage_ratio,
         "status": f.status, "status_label": STATUS_LABELS.get(f.status, f.status), "fingerprint": f.fingerprint,
         "main_reason": next((r.get("text") for r in (f.contextual_reasons or []) if r.get("text")), None),
-        "numeric_headline": {k: nc.get(k) for k in ("concept", "unit", "earlier_value", "later_value", "relative_change", "difference", "within_tolerance")} if nc else None,
+        "numeric_headline": _headline(nc) if nc else None,
         "llm_status": (f.llm or {}).get("status"),
         "created_at": f.created_at,
     }

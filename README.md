@@ -2,7 +2,7 @@
 
 Compares a company's SEC annual reports (10-K) across years and surfaces candidate discrepancies for an analyst to review: numerical inconsistencies, potential contradictions, material disclosure changes, omissions and changes that are not comparable. Every finding carries verbatim evidence with filing, section and character offsets. Findings are candidates for review, never conclusions; the product does not assert misconduct.
 
-Status: backend complete through Phase 10 (of 16); the frontend is in progress. The resume point and test log are in [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
+Status: backend and frontend complete through Phase 11 (of 16); full integration testing, evaluation and the independent audit are next. The resume point and test log are in [docs/PHASE_STATUS.md](docs/PHASE_STATUS.md).
 
 ## How it works
 
@@ -26,6 +26,18 @@ copy ..\.env.example ..\.env      # then set SEC_USER_AGENT and, optionally, an 
 ```
 
 Tests: `.venv\Scripts\python -m pytest -q` (unit, no network). `-m live` runs against real SEC EDGAR; `-m ai_live` makes real calls to the providers whose keys are in `.env`.
+
+## Run the frontend
+
+Requires Node.js 20.19+ or 22.12+ (Vite 8), with the API running on 8020.
+
+```
+cd frontend
+npm install
+npm run dev                       # http://127.0.0.1:5180, /api is proxied to the API
+```
+
+`npm run build` type-checks and builds to `frontend/dist`. Screenshots of every screen at four widths are in `design/screens/`; the visual audit is [docs/FRONTEND_VISUAL_AUDIT.md](docs/FRONTEND_VISUAL_AUDIT.md).
 
 ## Documentation
 

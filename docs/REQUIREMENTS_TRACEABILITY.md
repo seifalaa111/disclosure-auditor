@@ -79,7 +79,7 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-REV-01 | Review queue | 10-11 | API, UI G | PARTIAL | E2E | GET /api/review-queue (unreviewed + needs investigation in latest runs, not-comparable excluded, by signal) tested in test_full_workflow_review_rerun_and_report; UI G in Phase 11 |
 | R-REV-02 | Confirm / reject / legitimate change / not comparable / needs investigation / comment | 10 | review/ | DONE | Unit transitions + E2E | review/service.py: 6 statuses, actions status/comment/undo, any-to-any transitions, expected_status optimistic check (conditional UPDATE, 409 when stale); unit API tests and live Apple workflow |
 | R-REV-03 | Persist action, timestamp, previous status, new status, notes | 10 | review_events | DONE | Integration test | Append-only review_events (SQLite triggers block update/delete; test_discard_partial_removes_failed_run_rows_but_review_history_stays_append_only) with action, actor, timestamp, previous/new status, note; carried to later runs by fingerprint; a review sent to a superseded run's finding lands on the latest run's finding (unit + live) |
-| R-REV-04 | AI candidates visually distinct from analyst-confirmed | 11 | UI | NOT STARTED | Screenshot | |
+| R-REV-04 | AI candidates visually distinct from analyst-confirmed | 11 | frontend/src/components/ui/badges.tsx, review.tsx | PASS | Screenshots | Unreviewed is an outline chip, analyst decisions a solid stamp; AI text sits in a dashed panel labelled Advisory and "Not reviewed by an analyst" (design/screens/ai-explained.png) |
 
 ## Architecture, DB, API (MEP 12-13)
 
@@ -102,7 +102,7 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-AI-03 | Task-aware model selection; no LLM where deterministic is more reliable | 10 | llm/registry.py TASKS, explain.py tiers | DONE | Unit | Extraction, classification, alignment, numeric, categorisation, evidence are "deterministic"; strong tier for potential contradiction and numerical inconsistency only |
 | R-AI-04 | Env configuration and .env.example | 10 | config.py, .env.example | DONE | Script check | Every key in .env.example resolves to a Settings field or alias (checked 2026-12-21) |
 | R-AI-05 | Failure handling: invalid key, rate limit, quota, downtime, network, timeout, malformed output, unsupported model | 10 | error kinds, http_provider.py, registry.complete_with_chain, explain.py | DONE | Unit + real | Unit test per kind with captured bodies; real: invalid Gemini/Groq keys -> auth, Gemini 503 -> unavailable, Gemini 404 retired model, Mistral 402 -> billing, dropped connection -> network |
-| R-AI-06 | Never fabricate; frontend told when AI is unavailable | 10-11 | explain.py, /api/ai/status, /explain 503 | PARTIAL | API tests | 503 with reason and no call when unavailable; failure stored as status failed with error_kind; UI state is Phase 11 |
+| R-AI-06 | Never fabricate; frontend told when AI is unavailable | 10-11 | explain.py, /api/ai/status, /explain 503, AiIndicator, AiPanel | PASS | API tests + screenshots | 503 with reason and no call when unavailable; failure stored as status failed with error_kind. UI: off and unavailable states in the top bar and the panel with the server's reason, no button and no substitute text (design/screens/ai-off-1600.png, ai-unavailable-1600.png) |
 | R-AI-07 | Token limits, caching with version invalidation, per-provider usage, cost tracking | 10 | explain.input_hash, usage.py, model_usage | DONE | Unit | Cache reused only on identical input hash (provider, models, prompt, extractor, pipeline, reasoning, output limit, package); usage per provider with error_kind; free billing 0, unknown price none |
 | R-AI-08 | Real verification of the primary provider | 10 | tests/integration/test_ai_live.py | DONE | Real API | Gemini cheap tier passed every run; strong tier 3 of 5 calls (503 or timeout otherwise, mitigated by chain, deadline, Groq fallback); Apple finding explained via the API. OpenRouter, Ollama, Anthropic BLOCKED (no key / not installed) |
 | R-AI-09 | Keys never reach the frontend, logs or the repository | 10 | logging_setup.register_secrets, settings_store.describe, .gitignore | DONE | Unit + real | Exact-value redaction test; /api/settings and /api/ai/status report booleans only (no key patterns in a real response); .env git-ignored |
@@ -114,13 +114,13 @@ Reviewed at the end of every phase. Verification column names the test, script o
 
 | ID | Requirement | Phase | Component | Status | Verification method | Result |
 |---|---|---|---|---|---|---|
-| R-FE-01 | Screens A-I implemented against real API | 11 | frontend | NOT STARTED | E2E + screenshots | |
-| R-FE-02 | Evidence comparison workspace with all 10 listed elements | 11 | frontend | NOT STARTED | Screenshot + E2E | |
-| R-FE-03 | Loading, skeleton, empty, error states; validation; async feedback | 11 | frontend | NOT STARTED | Screenshots | |
-| R-FE-04 | Responsive desktop/laptop/tablet/mobile | 11, 14 | frontend | NOT STARTED | Screenshots at 4 widths | |
-| R-FE-05 | Keyboard nav, focus states, reduced motion | 11, 14 | frontend | NOT STARTED | Audit | |
-| R-FE-06 | No fake numbers; all data from backend | 11 | frontend | NOT STARTED | Code review | |
-| R-FE-07 | Three visual QA passes with screenshots | 11, 14 | docs/FRONTEND_VISUAL_AUDIT.md | NOT STARTED | Screenshots | |
+| R-FE-01 | Screens A-I implemented against real API | 11 | frontend/src/pages | PASS | Screenshots + flow scripts | 15 routes against the real backend; docs/FRONTEND_VISUAL_AUDIT.md lists each screen |
+| R-FE-02 | Evidence comparison workspace with all 10 listed elements | 11 | frontend/src/pages/Evidence.tsx | PASS | Screenshots | Source text, highlights, filing dates, fiscal periods, section, SEC links, figures, AI interpretation (advisory), contextual explanations; plus blackline and why matched |
+| R-FE-03 | Loading, skeleton, empty, error states; validation; async feedback | 11 | frontend/src/components/ui/feedback.tsx | PASS | Screenshots + flows | Skeletons, empty states, error panel with cause and retry countdown, field validation (new investigation, settings), toasts with Undo, 409 conflict panel |
+| R-FE-04 | Responsive desktop/laptop/tablet/mobile | 11, 14 | frontend | PASS (Phase 11) | Screenshots at 4 widths | 15 routes at 1600, 1100, 900, 390 px; Phase 14 re-audits |
+| R-FE-05 | Keyboard nav, focus states, reduced motion | 11, 14 | frontend | PARTIAL | Flow script | Decision keys, J/K, Enter, M, Ctrl K exercised by app-flows.mjs; skip link and reduced-motion CSS present; full focus-order and screen-reader audit is Phase 14 |
+| R-FE-06 | No fake numbers; all data from backend | 11 | frontend/src/api | PASS | Code review | Every figure comes from API responses; types in src/api/types.ts were written from real responses |
+| R-FE-07 | Three visual QA passes with screenshots | 11, 14 | docs/FRONTEND_VISUAL_AUDIT.md | PASS (Phase 11) | Screenshots | Three passes; 20 issues found and fixed, 4 known limits recorded |
 
 ## Testing, evaluation, security, delivery (MEP 15-20)
 

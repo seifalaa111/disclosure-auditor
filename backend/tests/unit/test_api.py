@@ -280,6 +280,12 @@ def test_settings_overrides_and_secrets(world):
     # ...and allowed when the override is cleared in the same request; the provider default chain then applies.
     r = c.put("/api/settings", json={"llm_provider": "gemini", "llm_model_strong": None}).json()
     assert r["ai"]["models"]["strong"] == ["gemini-helium", "gemini-3.8-flash", "gemini-3.5-flash-lite"] and r["ai"]["ignored_model_overrides"] == []
+    # null clears any override, not only model chains: the environment value applies again.
+    r = c.put("/api/settings", json={"llm_provider": None, "change_threshold": None, "use_nli": None})
+    assert r.status_code == 200
+    items = {i["key"]: i for i in r.json()["items"]}
+    assert not items["llm_provider"]["overridden"] and items["llm_provider"]["value"] == "none"
+    assert not items["change_threshold"]["overridden"] and not items["use_nli"]["overridden"]
 
 
 def test_jobs_and_filing_endpoints(world):

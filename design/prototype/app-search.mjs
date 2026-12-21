@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
+const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+const problems = [];
+page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.url()}`); });
+await page.goto('http://127.0.0.1:5180/', { waitUntil: 'networkidle' });
+await page.keyboard.press('Control+k');
+await page.keyboard.type('microsoft');
+await page.waitForTimeout(2500);
+const opts = await page.locator('[role="option"]').allInnerTexts();
+console.log('options:', opts.slice(0, 4).map((o) => o.replace(/\s+/g, ' ')).join(' | '));
+await page.screenshot({ path: process.argv[2] + '/flow-search.png' });
+await page.keyboard.press('Enter');
+await page.waitForTimeout(1500);
+console.log('navigated to', page.url());
+console.log(problems.length ? problems.join('\n') : 'no failed requests');
+await browser.close();

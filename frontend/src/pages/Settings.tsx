@@ -1,0 +1,183 @@
+import { AlertTriangle, CheckCircle2, CircleSlash } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { useAiStatus, useSaveSettings, useSettings, useUsageSummary } from "../api/hooks";
+import type { SettingItem } from "../api/types";
+import { PageHead } from "../components/Shell";
+import { ErrorPanel, SkeletonRows, useToast } from "../components/ui/feedback";
+import { Button, Field, Select, cx, inputCls } from "../components/ui/primitives";
+import { int } from "../lib/format";
+
+const PROVIDERS = ["none", "gemini", "groq", "openrouter", "mistral", "ollama", "anthropic"];
+const PROVIDER_LABEL: Record<string, string> = { none: "None (rules-based only)", gemini: "Google Gemini", groq: "Groq", openrouter: "OpenRouter", mistral: "Mistral", ollama: "Ollama (local)", anthropic: "Anthropic" };
+
+type Draft = Record<string, string | boolean>;
+
+function toDraft(items: SettingItem[]): Draft {
+  const d: Draft = {};
+  for (const i of items) {
+    if (typeof i.value === "boolean") d[i.key] = i.value;
+    else if (i.key === "change_threshold") d[i.key] = String(Math.round(Number(i.value) * 10000) / 100);
+    else d[i.key] = i.value === null || i.value === undefined ? "" : String(i.value);
+  }
+  return d;
+}
+
+function fromDraft(key: string, v: string | boolean, orig: unknown): unknown {
+  if (typeof v === "boolean") return v;
+  if (key === "change_threshold") return Number(v) / 100;
+  if (key.startsWith("llm_model")) return v.trim() ? v.split(",").map((s) => s.trim()).filter(Boolean).join(",") : null;
+  if (typeof orig === "number") return Number(v);
+  return v;
+}
+
+function Section({ id, title, sub, children }: { id: string; title: string; sub?: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="scroll-mt-16 border-b border-rule py-6 last:border-0">
+      <h2 className="text-h2 font-semibold">{title}</h2>
+      {sub && <p className="m-0 mt-1 max-w-[760px] text-ink-600">{sub}</p>}
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+export function SettingsPage() {
+  const s = useSettings();
+  const ai = useAiStatus();
+  const usage = useUsageSummary();
+  const save = useSaveSettings();
+  const toast = useToast();
+  const [draft, setDraft] = useState<Draft>({});
+  const items = s.data?.items ?? [];
+  const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items]);
+
+  useEffect(() => { if (s.data) setDraft(toDraft(s.data.items)); }, [s.data]);
+
+  const changes = useMemo(() => {
+    const out: Record<string, unknown> = {};
+    for (const i of items) {
+      const v = draft[i.key];
+      if (v === undefined) continue;
+      const nv = fromDraft(i.key, v, i.value);
+      const ov = i.value ?? null;
+      if (JSON.stringify(nv) !== JSON.stringify(ov) && !(i.key === "change_threshold" && Math.abs(Number(nv) - Number(ov)) < 1e-9)) out[i.key] = nv;
+    }
+    return out;
+  }, [draft, items]);
+
+  const set = (k: string, v: string | boolean) => setDraft((d) => ({ ...d, [k]: v }));
+  const text = (k: string, label: string, help?: string, extra?: string) => (
+    <Field label={label} htmlFor={k} help={help ?? byKey.get(k)?.label}>
+      <input id={k} className={cx(inputCls, extra)} value={String(draft[k] ?? "")} onChange={(e) => set(k, e.target.value)} />
+    </Field>
+  );
+  const sec = s.data?.secrets ?? {};
+  const fixed = s.data?.fixed;
+
+  return (
+    <>
+      <PageHead
+        title="Settings"
+        sub="Changes apply to new runs and new explanations; earlier runs keep the configuration they recorded."
+        actions={
+          <>
+            {Object.keys(changes).length > 0 && <span className="text-small text-ink-600">{Object.keys(changes).length} unsaved {Object.keys(changes).length === 1 ? "change" : "changes"}</span>}
+            <Button onClick={() => s.data && setDraft(toDraft(s.data.items))} disabled={!Object.keys(changes).length}>Discard</Button>
+            <Button variant="primary" disabled={!Object.keys(changes).length} loading={save.isPending} loadingText="Saving" onClick={() => save.mutate(changes, { onSuccess: () => toast({ text: "Settings saved." }) })}>Save changes</Button>
+          </>
+        }
+      />
+      <div className="px-6 max-md:px-4">
+        {save.isError && <div className="pt-4"><ErrorPanel error={save.error} what="Nothing was saved" /></div>}
+        {s.isError ? <div className="py-6"><ErrorPanel error={s.error} onRetry={() => s.refetch()} /></div> : s.isPending ? <div className="py-6"><SkeletonRows rows={8} cols={2} /></div> : (
+          <>
+            <Section id="ai" title="AI explanations" sub="Optional and advisory. A language model drafts a plain-language summary from verified passages; it never changes a finding's category, evidence or review status. Extraction, comparison and categorisation never use a model.">
+              <div className="mb-4 rounded-[6px] border border-rule bg-sheet px-4 py-3">
+                {ai.data && (
+                  <p className="m-0 flex flex-wrap items-center gap-2">
+                    {ai.data.provider === "none" ? <CircleSlash size={16} className="text-ink-500" aria-hidden /> : ai.data.available ? <CheckCircle2 size={16} className="text-ok" aria-hidden /> : <AlertTriangle size={16} className="text-warn" aria-hidden />}
+                    <span className="font-semibold">{ai.data.provider === "none" ? "Off" : ai.data.available ? `${PROVIDER_LABEL[ai.data.provider]} is available` : `${PROVIDER_LABEL[ai.data.provider]} is unavailable`}</span>
+                    {ai.data.reason && <span className="text-ink-600">{ai.data.reason}</span>}
+                    {ai.data.available && ai.data.fallback_provider !== "none" && <span className="text-ink-600">Fallback: {PROVIDER_LABEL[ai.data.fallback_provider]} ({ai.data.fallback_available ? "available" : "not available"})</span>}
+                    {ai.data.last_call && <span className={cx("text-small", ai.data.last_call.ok ? "text-ink-500" : "text-warn")}>Last call {ai.data.last_call.ok ? "succeeded" : `failed: ${ai.data.last_call.error_kind}`} ({ai.data.last_call.model})</span>}
+                  </p>
+                )}
+                {ai.data && ai.data.provider !== "none" && (
+                  <p className="m-0 mt-1.5 text-small text-ink-600">Strong tier (potential contradictions, numerical inconsistencies): <span className="ident">{ai.data.models.strong.join(", ")}</span>. Other categories: <span className="ident">{ai.data.models.cheap.join(", ")}</span>.</p>
+                )}
+              </div>
+              <div className="grid max-w-[900px] gap-4 sm:grid-cols-2">
+                <Select label="Provider" value={String(draft.llm_provider ?? "")} placeholder="Choose" onChange={(v) => set("llm_provider", v || "none")} options={PROVIDERS.map((p) => ({ value: p, label: PROVIDER_LABEL[p] }))} />
+                <Select label="Fallback provider" value={String(draft.llm_fallback_provider ?? "")} placeholder="Choose" onChange={(v) => set("llm_fallback_provider", v || "none")} options={PROVIDERS.map((p) => ({ value: p, label: PROVIDER_LABEL[p] }))} />
+                {text("llm_model_strong", "Strong model chain", "Comma-separated, tried in order. Empty uses the provider's default chain.", "ident")}
+                {text("llm_model_cheap", "Standard model chain", "Comma-separated. Empty uses the provider's default chain.", "ident")}
+                <Select label="Reasoning effort" value={String(draft.llm_reasoning ?? "")} placeholder="Choose" onChange={(v) => set("llm_reasoning", v || "low")} options={["low", "medium", "high", "provider_default"].map((v) => ({ value: v, label: v.replace("_", " ") }))} />
+                <Select label="Billing" value={String(draft.llm_billing ?? "")} placeholder="Choose" onChange={(v) => set("llm_billing", v || "free")} options={[{ value: "free", label: "Free tier (cost recorded as 0)" }, { value: "paid", label: "Paid (estimate from published prices)" }]} />
+                {text("llm_deadline_s", "Time limit per explanation (seconds)", undefined, "num w-28")}
+                {text("llm_max_calls_per_run", "Calls per automatic run", undefined, "num w-28")}
+                {text("llm_max_input_tokens", "Input token limit", undefined, "num w-32")}
+                {text("llm_max_output_tokens", "Output token limit", undefined, "num w-32")}
+                <label className="flex items-start gap-2.5 sm:col-span-2">
+                  <input type="checkbox" className="mt-1 accent-v600" checked={Boolean(draft.llm_auto_explain)} onChange={(e) => set("llm_auto_explain", e.target.checked)} />
+                  <span><span className="block font-semibold">Explain findings automatically after each run</span><span className="block text-small text-ink-600">Uses quota for every finding. Off, explanations are drafted only when an analyst asks.</span></span>
+                </label>
+              </div>
+              <h3 className="mb-2 mt-6 text-h3 font-semibold">Provider credentials</h3>
+              <p className="m-0 mb-2 text-small text-ink-600">Keys are read from the server's environment (.env) and are never shown, stored by this page or sent to the browser; only whether one is configured.</p>
+              <div className="overflow-x-auto rounded-[2px] border border-rule">
+                <table className="ledger">
+                  <thead><tr><th>Provider</th><th>Key</th><th>Verified</th><th>Data use</th></tr></thead>
+                  <tbody>
+                    {(ai.data?.providers ?? []).map((p) => (
+                      <tr key={p.name}>
+                        <td className="whitespace-nowrap font-semibold">{p.label}</td>
+                        <td className="whitespace-nowrap">{p.name === "ollama" ? <span className="text-small text-ink-600">Local, no key</span> : p.key_configured || sec[`${p.name}_api_key_configured`] ? <span className="text-small text-ok">Configured</span> : <span className="text-small text-ink-500">Not configured</span>}</td>
+                        <td className="max-w-[300px] text-small text-ink-600">{p.verified}</td>
+                        <td className="max-w-[360px] text-small text-ink-600">{p.data_note}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Section>
+
+            <Section id="usage" title="Usage and cost" sub="Token counts as reported by each provider. Cost is an estimate from published per-token prices, not a bill; free-tier calls are recorded at zero.">
+              {usage.isPending ? <SkeletonRows rows={2} cols={6} /> : usage.data && usage.data.items.length ? (
+                <div className="overflow-x-auto rounded-[2px] border border-rule">
+                  <table className="ledger">
+                    <thead><tr><th>Model</th><th>Task</th><th className="r">Calls</th><th className="r">Succeeded</th><th className="r">Input tokens</th><th className="r">Output tokens</th><th className="r">Estimated cost</th></tr></thead>
+                    <tbody>
+                      {usage.data.items.map((u, i) => (
+                        <tr key={i}><td className="ident">{u.model}</td><td className="text-small">{u.task}</td><td className="r">{int(u.calls)}</td><td className="r">{int(u.succeeded)}</td><td className="r">{int(u.input_tokens)}</td><td className="r">{int(u.output_tokens)}</td><td className="r">${u.cost_usd_estimate.toFixed(4)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : <p className="m-0 text-ink-500">No AI calls yet.</p>}
+            </Section>
+
+            <Section id="sec" title="SEC access" sub="Requests to SEC EDGAR are throttled and identify the operator with a User-Agent, as SEC asks of automated clients.">
+              <dl className="m-0 grid max-w-[640px] grid-cols-[200px_1fr] gap-y-2 text-[13.5px]">
+                <dt className="text-ink-500">User-Agent</dt>
+                <dd className="m-0">{fixed?.sec_user_agent_is_default ? <span className="inline-flex items-center gap-1.5 text-warn"><AlertTriangle size={14} aria-hidden /> Generic default in use. Set SEC_USER_AGENT in .env to your organisation and contact address.</span> : <span className="text-ok">Custom value set</span>}</dd>
+                <dt className="text-ink-500">Request rate</dt><dd className="num m-0">At most {fixed?.sec_max_rps} per second</dd>
+                <dt className="text-ink-500">Embedding model</dt><dd className="ident m-0">{fixed?.embedding_model}</dd>
+                <dt className="text-ink-500">NLI model</dt><dd className="ident m-0">{fixed?.nli_model}</dd>
+              </dl>
+            </Section>
+
+            <Section id="thresholds" title="Thresholds" sub="Defaults for new investigations. An investigation's own options take precedence.">
+              <div className="grid max-w-[900px] gap-4 sm:grid-cols-3">
+                {text("change_threshold", "Material change (percent)", "Relative change that counts as material", "num w-24")}
+                {text("point_threshold", "Rate change (percentage points)", undefined, "num w-24")}
+                <label className="flex items-start gap-2.5 pt-5">
+                  <input type="checkbox" className="mt-1 accent-v600" checked={Boolean(draft.use_nli)} onChange={(e) => set("use_nli", e.target.checked)} />
+                  <span className="font-semibold">Use the NLI model as a second check</span>
+                </label>
+              </div>
+            </Section>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

@@ -84,6 +84,9 @@ def validate(changes: dict[str, Any], current: Settings | None = None) -> tuple[
         if k not in EDITABLE:
             errors[k] = "not an editable setting"
             continue
+        if v is None:  # null clears the override for any setting; save() deletes the stored row
+            ok[k] = None
+            continue
         try:
             ok[k] = EDITABLE[k][1](v)
         except ValueError as exc:
@@ -91,7 +94,7 @@ def validate(changes: dict[str, Any], current: Settings | None = None) -> tuple[
     if current is not None and not errors:
         from .llm.registry import SPECS
 
-        provider = ok.get("llm_provider", current.llm_provider)
+        provider = ok.get("llm_provider") or current.llm_provider
         spec = SPECS.get(provider)
         for k in MODEL_KEYS:
             value = ok[k] if k in ok else getattr(current, k)
