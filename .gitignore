@@ -1,0 +1,26 @@
+# Secrets: never commit
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/pip.log
+
+# Data: SEC cache, databases, model downloads, test caches
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Frontend
+node_modules/
+frontend/dist/
+
+# Local tooling and scratch
+scratch/
+.claude/settings.local.json

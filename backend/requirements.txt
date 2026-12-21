@@ -1,0 +1,14 @@
+fastapi==0.128.*
+uvicorn[standard]>=0.32
+pydantic>=2.9
+pydantic-settings>=2.6
+SQLAlchemy>=2.0.36
+alembic>=1.14
+httpx>=0.28
+lxml>=5.3
+numpy>=2.1
+sentence-transformers>=3.3
+torch>=2.5
+anthropic>=0.40
+python-multipart>=0.0.18
+pytest>=8.3

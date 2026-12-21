@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype - Evidence comparison</title>
+<link rel="stylesheet" href="node_modules/@fontsource-variable/public-sans/index.css">
+<link rel="stylesheet" href="node_modules/@fontsource-variable/source-serif-4/index.css">
+<link rel="stylesheet" href="node_modules/@fontsource/ibm-plex-mono/400.css">
+<style>
+:root{
+  --ink-950:#0F1B2A;--ink-800:#22324A;--ink-600:#4A5A70;--ink-500:#5A697E;--ink-300:#A7B2C0;
+  --rule:#D3DCD6;--rule-strong:#B7C4BC;--paper:#EDF1EE;--paper-2:#F5F8F6;--sheet:#FFFFFF;
+  --v700:#165753;--v600:#1D6B66;--v100:#DCEBE8;
+  --c-contra:#B23A2E;--c-change:#2F64B5;--c-change-t:#2A5899;--c-num:#C98A16;--c-num-t:#7F5600;
+  --ok:#2A7148;--warn:#925700;
+  --sans:"Public Sans Variable",system-ui,sans-serif;--serif:"Source Serif 4 Variable",Georgia,serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink-950);font:400 14px/21px var(--sans);font-feature-settings:"tnum" 0}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.mono{font-family:var(--mono);font-size:12.5px}
+a{color:var(--v700)}
+:focus-visible{outline:2px solid var(--v600);outline-offset:2px}
+.proto-note{background:#FFF3C4;border-bottom:1px solid #E7D48A;font-size:12.5px;padding:6px 24px;color:var(--ink-800)}
+header.bar{background:var(--ink-950);color:#fff;display:flex;align-items:center;gap:28px;padding:0 24px;height:48px}
+.mark{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
+.mark svg{display:block}
+nav.main{display:flex;gap:2px;height:100%}
+nav.main a{color:#C9D3DE;text-decoration:none;padding:0 12px;display:flex;align-items:center;font-size:13.5px;border-bottom:2px solid transparent}
+nav.main a[aria-current]{color:#fff;border-bottom-color:#5FB3AA}
+.search{margin-left:auto;background:#1C2A3B;border:1px solid #2C3D52;color:#9FB0C2;border-radius:4px;padding:5px 10px;width:280px;font-size:13px;display:flex;justify-content:space-between}
+.search kbd{font-family:var(--mono);font-size:11px;color:#8A9BAE}
+.crumbs{padding:12px 24px 0;font-size:12.5px;color:var(--ink-500)}
+.crumbs a{color:var(--ink-600);text-decoration:none}
+.fhead{padding:8px 24px 14px;display:flex;align-items:flex-end;gap:24px;border-bottom:1px solid var(--rule-strong)}
+.fhead h1{font-size:22px;line-height:28px;font-weight:600;margin:4px 0 0;letter-spacing:-.01em}
+.fid{font-family:var(--mono);font-size:12px;color:var(--ink-500)}
+.cat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--c-change-t);border:1px solid rgba(47,100,181,.4);border-radius:4px;padding:1px 8px;background:#fff}
+.fmeta{display:flex;gap:28px;margin-left:auto}
+.fmeta dl{margin:0}.fmeta dt{font-size:11.5px;color:var(--ink-500);font-weight:500}.fmeta dd{margin:0;font-weight:600;font-size:13.5px}
+.status{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ink-300);border-radius:999px;padding:1px 10px 1px 6px;font-size:12.5px;color:var(--ink-600);background:#fff}
+.ring{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink-500)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr) 300px;gap:0;min-height:calc(100vh - 160px)}
+.sheet-col{padding:20px 20px 32px}
+.sheet{background:var(--sheet);border:1px solid var(--rule);border-radius:2px;box-shadow:0 1px 0 rgba(15,27,42,.05)}
+.sheet-h{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--rule);background:var(--paper-2)}
+.sheet-h .t{font-weight:650;font-size:14px}
+.sheet-h .s{font-size:12.5px;color:var(--ink-600)}
+.sheet-h .acc{font-family:var(--mono);font-size:11.5px;color:var(--ink-500)}
+.btn{font:inherit;font-size:13px;border-radius:4px;padding:5px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.btn.sec{background:#fff;border:1px solid var(--rule-strong);color:var(--ink-800)}
+.btn.pri{background:var(--v600);border:1px solid var(--v600);color:#fff;font-weight:600}
+.sheet-b{padding:18px 22px 22px;font-family:var(--serif);font-size:16px;line-height:27px;max-width:72ch}
+.sheet-b p{margin:0 0 14px}
+.ctx{color:var(--ink-600)}
+.hl{background:#FFF3C4;box-decoration-break:clone;padding:1px 0}
+.n{border-bottom:2px solid var(--c-num);font-variant-numeric:tabular-nums}
+.more{font-family:var(--sans);font-size:12.5px;color:var(--v700);background:none;border:0;padding:0;cursor:pointer}
+.tbl{width:100%;border-collapse:collapse;font-family:var(--serif);font-size:14px;line-height:20px;margin-top:6px}
+.tbl caption{text-align:left;font-family:var(--sans);font-size:11.5px;color:var(--ink-500);padding-bottom:4px}
+.tbl td,.tbl th{border-top:1px solid var(--rule);padding:4px 6px}
+.tbl th{font-weight:400;color:var(--ink-600);text-align:right;font-size:12.5px}
+.tbl td.v{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.hit td{background:#FFF3C4}
+.spine{background:var(--paper-2);border-left:1px solid var(--rule-strong);border-right:1px solid var(--rule-strong);padding:20px 16px;font-size:13px}
+.spine h2{font-size:13.5px;font-weight:650;margin:0 0 8px}
+.rec{width:100%;border-collapse:collapse;margin-bottom:22px}
+.rec th{font-size:11.5px;color:var(--ink-500);font-weight:500;text-align:right;padding:2px 0 4px;border-bottom:1px solid var(--rule-strong)}
+.rec th:first-child{text-align:left}
+.rec td{padding:6px 0;border-bottom:1px solid var(--rule);text-align:right;font-variant-numeric:tabular-nums;font-weight:550}
+.rec td:first-child{text-align:left;font-weight:450;color:var(--ink-600)}
+.delta{color:var(--c-change-t)}
+dl.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 22px}
+dl.kv dt{color:var(--ink-500)}dl.kv dd{margin:0;text-align:right}
+.checks{list-style:none;margin:0 0 22px;padding:0}
+.checks li{display:grid;grid-template-columns:18px 1fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.checks .q{font-family:var(--serif);font-size:13.5px;color:var(--ink-800);display:block;margin-top:2px}
+.tick{color:var(--v600)}
+.bar-score{display:grid;grid-template-columns:1fr 40px;gap:4px 8px;align-items:center;margin-bottom:22px}
+.bar-score span{color:var(--ink-600)}
+.meter{height:4px;background:var(--rule);border-radius:2px;position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ink-600);border-radius:2px}
+.reading{margin:0 20px 28px;grid-column:1 / span 3;background:var(--paper-2);border-left:3px solid var(--v600);padding:14px 18px;max-width:none}
+.reading .lbl{display:flex;gap:10px;align-items:center;font-weight:650;font-size:13.5px;margin-bottom:6px}
+.engine{font-size:11.5px;font-weight:500;color:var(--v700);border:1px solid rgba(29,107,102,.35);border-radius:4px;padding:0 6px;background:#fff}
+.reading p{margin:0 0 6px;max-width:100ch}
+.review{border-left:1px solid var(--rule-strong);padding:20px 16px;background:var(--paper)}
+.review h2{font-size:13.5px;font-weight:650;margin:0 0 10px}
+.dec{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.dec button{font:inherit;font-size:13px;text-align:left;background:#fff;border:1px solid var(--rule-strong);border-radius:4px;padding:7px 10px;display:grid;grid-template-columns:18px 1fr auto;gap:6px;align-items:center;cursor:pointer;color:var(--ink-800)}
+.dec button kbd{font-family:var(--mono);font-size:11px;color:var(--ink-500);border:1px solid var(--rule);border-radius:3px;padding:0 4px}
+.dec button:hover{border-color:var(--ink-500)}
+textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--rule-strong);border-radius:4px;padding:8px;min-height:72px;resize:vertical;background:#fff}
+label.f{font-size:11.5px;color:var(--ink-500);font-weight:500;display:block;margin:0 0 4px}
+.hist{margin-top:20px;font-size:12.5px;color:var(--ink-600)}
+.hist li{padding:4px 0;border-top:1px solid var(--rule)}
+.hist ul{list-style:none;padding:0;margin:6px 0 0}
+.sheet-h{flex-direction:column;gap:6px}
+.sheet-h .row{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px}
+.btn.sm{padding:2px 8px;font-size:12.5px;white-space:nowrap}
+.ctx-toggle{font-family:var(--sans);font-size:12.5px;color:var(--ink-500);margin:0 0 10px;display:block}
+.spine .sys{border-left:3px solid var(--v600);padding:0 0 0 12px;margin:0 0 22px}
+.spine .sys p{margin:0 0 6px}
+.bl{font-family:var(--serif);font-size:14px;line-height:22px;margin:0 0 22px;color:var(--ink-800)}
+.bl del{text-decoration:line-through;text-decoration-color:var(--c-contra);color:var(--ink-600);background:#F8E3E0}
+.bl ins{text-decoration:none;border-bottom:2px solid var(--c-change);background:#E3EBF7}
+.tabs{display:none}
+.menu-btn{display:none}
+@media (max-width:1279px){
+  .work{grid-template-columns:minmax(0,1fr) 280px minmax(0,1fr)}
+  .review{grid-column:1 / -1;border-left:0;border-top:1px solid var(--rule-strong);display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .dec{flex-direction:row;flex-wrap:wrap}
+}
+@media (max-width:959px){
+  nav.main,.search{display:none}
+  .menu-btn{display:inline-flex;margin-left:auto;background:none;border:1px solid #2C3D52;color:#fff}
+  .fhead{flex-direction:column;align-items:flex-start;gap:12px}
+  .fmeta{margin-left:0;flex-wrap:wrap;gap:16px 24px}
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--rule-strong);padding:0 16px;background:var(--paper)}
+  .tabs button{font:inherit;font-size:13.5px;background:none;border:0;border-bottom:2px solid transparent;padding:10px 12px;color:var(--ink-600);cursor:pointer}
+  .tabs button[aria-selected=true]{color:var(--ink-950);border-bottom-color:var(--v600);font-weight:600}
+  .work{display:block}
+  .work > [data-pane]{display:none}
+  .work > [data-pane].on{display:block}
+  .spine{border:0}
+  .review{display:block}
+  .crumbs,.fhead{padding-left:16px;padding-right:16px}
+}
+@media (max-width:639px){
+  .sheet-col{padding:12px}
+  .sheet-b{padding:14px 14px 16px;font-size:15.5px;line-height:26px}
+  .fhead h1{font-size:19px;line-height:25px}
+}
+</style>
+</head>
+<body>
+<div class="proto-note">Design prototype. Static content quoted from Apple Inc. 10-K filings for fiscal 2023 and 2024 (SEC EDGAR); the scores and checks are illustrative, not application output.</div>
+<header class="bar">
+  <div class="mark"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="7" height="14" rx="1" fill="none" stroke="#fff" stroke-width="1.6"/><rect x="11" y="3" width="7" height="14" rx="1" fill="none" stroke="#5FB3AA" stroke-width="1.6"/><path d="M5 8h1.5M5 11h1.5M14 8h1.5M14 11h1.5" stroke="#fff" stroke-width="1.6"/></svg>Disclosure Auditor</div>
+  <nav class="main" aria-label="Main"><a href="#">Desk</a><a href="#">Companies</a><a href="#" aria-current="page">Investigations</a><a href="#">Review queue</a><a href="#">Filings</a><a href="#">Settings</a></nav>
+  <button class="btn menu-btn" aria-label="Open navigation">Menu</button><div class="search">Search companies <kbd>Ctrl K</kbd></div>
+</header>
+<div class="crumbs"><a href="#">Investigations</a> / <a href="#">Apple Inc. debt and borrowings, FY2023 to FY2024</a> / Finding</div>
+<div class="fhead">
+  <div>
+    <div style="display:flex;gap:10px;align-items:center"><span class="cat"><svg width="10" height="10" aria-hidden="true"><path d="M5 1L9 9H1z" fill="#2F64B5"/></svg>Material disclosure change</span><span class="fid">F-0012</span></div>
+    <h1>Term debt principal fell from $106.6 billion to $97.3 billion</h1>
+  </div>
+  <div class="fmeta">
+    <dl><dt>Periods</dt><dd class="num">FY2023 to FY2024</dd></dl>
+    <dl><dt>Signal</dt><dd>High</dd></dl>
+    <dl><dt>Evidence</dt><dd class="num">5 of 5 items</dd></dl>
+    <dl><dt>Review</dt><dd><span class="status"><span class="ring"></span>Unreviewed</span></dd></dl>
+  </div>
+</div>
+<div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-t="spine">Reconciliation</button><button role="tab" aria-selected="false" data-t="earlier">FY2023</button><button role="tab" aria-selected="false" data-t="later">FY2024</button></div>
+<main class="work">
+  <section class="sheet-col" aria-label="Earlier filing" data-pane="earlier">
+    <article class="sheet">
+      <div class="sheet-h"><div class="row"><span class="t">FY2023 annual report, 10-K</span><button class="btn sec sm">SEC source</button></div><div class="row"><span class="s">Item 7, Liquidity and Capital Resources</span><span class="s num">Filed 2023-11-03</span></div><span class="acc">0000320193-23-000106</span></div>
+      <div class="sheet-b">
+        <button class="more ctx-toggle">Show 1 preceding paragraph</button>
+        <p><span class="hl">As of September 30, 2023, the Company had outstanding fixed-rate notes with varying maturities for an aggregate principal amount of <span class="n">$106.6 billion</span> (collectively the "Notes"), with $9.9 billion payable within 12 months.</span> Future interest payments associated with the Notes total $41.1 billion, with $2.9 billion payable within 12 months.</p>
+        <button class="more">Show full section</button>
+      </div>
+    </article>
+  </section>
+  <aside class="spine on" aria-label="System analysis" data-pane="spine">
+    <div class="sys"><div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><h2 style="margin:0">System reading</h2><span class="engine">Rules</span></div>
+    <p>Same notes, consecutive year ends. Principal is 8.7 percent lower. The later filing reports $9,958 million of repayments and no issuance, consistent with the decrease. Recorded as a change for review, not an inconsistency.</p></div>
+    <h2>Blackline</h2>
+    <p class="bl">As of September <del>30, 2023</del><ins>28, 2024</ins>, the Company had outstanding fixed-rate notes with varying maturities for an aggregate principal amount of <del>$106.6</del><ins>$97.3</ins> billion (collectively the "Notes"), with <del>$9.9</del><ins>$10.9</ins> billion payable within 12 months.</p>
+    <h2>What changed</h2>
+    <table class="rec"><thead><tr><th>Measure</th><th>FY2023</th><th>FY2024</th></tr></thead>
+      <tbody><tr><td>Principal</td><td>106.6B</td><td>97.3B</td></tr><tr><td>Change</td><td></td><td class="delta">&minus;9.3B</td></tr><tr><td>Change %</td><td></td><td class="delta">&minus;8.7%</td></tr></tbody></table>
+    <dl class="kv"><dt>Period</dt><dd class="num">2023-09-30 / 2024-09-28</dd><dt>Basis</dt><dd>Principal, both</dd><dt>Tolerance</dt><dd class="num">0.05B each</dd><dt>Relation</dt><dd>Consecutive year ends</dd></dl>
+    <h2>Why these were matched</h2>
+    <div class="bar-score"><span>Subject: aggregate principal of notes</span><b class="num">0.94</b><div class="meter"><i style="width:94%"></i></div><span></span><span>Wording similarity</span><b class="num">0.91</b><div class="meter"><i style="width:91%"></i></div><span></span><span>Same section and unit</span><b>Yes</b></div>
+    <h2>Checks performed</h2>
+    <ul class="checks">
+      <li><span class="tick">&#10003;</span><span>Same measurement basis (principal, not carrying amount)</span></li>
+      <li><span class="tick">&#10003;</span><span>Different balance-sheet dates, so this is a change, not a contradiction</span></li>
+      <li><span class="tick">&#10003;</span><span>Repayment language found in the later filing<span class="q">"Repayments of term debt (9,958)"</span></span></li>
+      <li><span class="tick">&#10003;</span><span>No new issuance in the later year<span class="q">"Proceeds from issuance of term debt, net &mdash;"</span></span></li>
+    </ul>
+  </aside>
+  <section class="sheet-col" aria-label="Later filing" data-pane="later">
+    <article class="sheet">
+      <div class="sheet-h"><div class="row"><span class="t">FY2024 annual report, 10-K</span><button class="btn sec sm">SEC source</button></div><div class="row"><span class="s">Item 7, Liquidity and Capital Resources</span><span class="s num">Filed 2024-11-01</span></div><span class="acc">0000320193-24-000123</span></div>
+      <div class="sheet-b">
+        <button class="more ctx-toggle">Show 1 preceding paragraph</button>
+        <p><span class="hl">As of September 28, 2024, the Company had outstanding fixed-rate notes with varying maturities for an aggregate principal amount of <span class="n">$97.3 billion</span> (collectively the "Notes"), with $10.9 billion payable within 12 months.</span> Future interest payments associated with the Notes total $38.5 billion, with $2.6 billion payable within 12 months.</p>
+        <table class="tbl"><caption>Consolidated Statements of Cash Flows, financing activities (in millions)</caption><thead><tr><th style="text-align:left"></th><th>2024</th><th>2023</th></tr></thead><tbody><tr><td>Proceeds from issuance of term debt, net</td><td class="v">&mdash;</td><td class="v">5,228</td></tr><tr class="hit"><td>Repayments of term debt</td><td class="v">(9,958)</td><td class="v">(11,151)</td></tr></tbody></table>
+      </div>
+    </article>
+  </section>
+  <aside class="review" aria-label="Review">
+    <h2>Your decision</h2>
+    <div class="dec">
+      <button><span>&#10003;</span>Confirm discrepancy<kbd>C</kbd></button>
+      <button><span>&#10005;</span>Reject candidate<kbd>R</kbd></button>
+      <button><span style="color:var(--ok)">&#10003;</span>Legitimate change<kbd>L</kbd></button>
+      <button><span>&#8856;</span>Not comparable<kbd>N</kbd></button>
+      <button><span style="color:var(--warn)">&#9873;</span>Needs investigation<kbd>I</kbd></button>
+    </div>
+    <label class="f" for="note">Note for the record</label>
+    <textarea id="note" placeholder="Why you decided this"></textarea>
+    <div class="hist"><b>History</b><ul><li>Created by the system, run 1, 2026-12-21 12:40</li></ul></div>
+  </aside>
+  
+</main>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('[data-pane]').forEach(p=>p.classList.toggle('on',p.dataset.pane===b.dataset.t));}));
+</script>
+</body>
+</html>

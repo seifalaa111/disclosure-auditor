@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+import path from 'node:path';
+const [,, file, out, w='1600', h='1000', full='1'] = process.argv;
+const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
+const page = await browser.newPage({ viewport: { width: +w, height: +h } });
+await page.goto(file.startsWith('http') ? file : 'file:///' + path.resolve(file).replace(/\\/g,'/'));
+await page.waitForTimeout(500);
+await page.screenshot({ path: out, fullPage: full === '1' });
+await browser.close();
+console.log('saved', out);
