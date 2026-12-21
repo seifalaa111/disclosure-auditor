@@ -7,6 +7,8 @@ import type {
 } from "./types";
 
 const ACTIVE = new Set(["queued", "running", "fetching", "processing"]);
+/** A filing between fetch and processing is "fetched"; with process=true a job is about to pick it up. */
+const FILING_ACTIVE = new Set(["queued", "fetching", "fetched", "processing"]);
 
 export const useHealth = () => useQuery({ queryKey: ["health"], queryFn: () => get<Health>("/health"), refetchInterval: 15000, retry: false });
 export const useAiStatus = () => useQuery({ queryKey: ["ai-status"], queryFn: () => get<AiStatus>("/ai/status"), refetchInterval: 30000 });
@@ -31,7 +33,7 @@ export const useCompanyFilings = (cik: string, forms = "10-K") =>
     queryFn: () => get<Page<Filing> & { company: Company }>(`/companies/${cik}/filings${qs({ forms, page_size: 200 })}`),
     retry: false,
     enabled: !!cik,
-    refetchInterval: (q) => (q.state.data?.items.some((f) => ACTIVE.has(f.status)) ? 3000 : false),
+    refetchInterval: (q) => (q.state.data?.items.some((f) => FILING_ACTIVE.has(f.status)) ? 3000 : false),
   });
 
 export const useFilings = (p: Record<string, string | number | undefined>) =>
@@ -78,13 +80,18 @@ export const useJob = (id: number | null) =>
   });
 
 export const useInvestigations = (p: Record<string, string | number | undefined> = {}, enabled = true) =>
-  useQuery({ queryKey: ["investigations", p], queryFn: () => get<Page<Investigation>>(`/investigations${qs({ page_size: 100, ...p })}`), enabled });
+  useQuery({
+    queryKey: ["investigations", p],
+    queryFn: () => get<Page<Investigation>>(`/investigations${qs({ page_size: 100, ...p })}`),
+    enabled,
+    refetchInterval: (q) => (q.state.data?.items.some((i) => i.current_run && ACTIVE.has(i.current_run.status)) ? 3000 : false),
+  });
 
 export const useInvestigation = (id: number) =>
   useQuery({
     queryKey: ["investigation", id],
     queryFn: () => get<Investigation>(`/investigations/${id}`),
-    refetchInterval: (q) => (q.state.data?.latest_run && ACTIVE.has(q.state.data.latest_run.status) ? 1500 : false),
+    refetchInterval: (q) => (q.state.data?.current_run && ACTIVE.has(q.state.data.current_run.status) ? 1500 : false),
   });
 
 export const useRun = (id: number | null) =>

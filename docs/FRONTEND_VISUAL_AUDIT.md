@@ -10,6 +10,8 @@ Tools (all in `design/prototype/`, Edge through playwright-core):
 | `app-flows.mjs <outdir>` | Real clicks and keys: queue decision with J/K and L, toast Undo, confirm with a note on the evidence screen, rail undo, claim selection in the filing reader, URL filters. Checks the result through the API, not the toast text |
 | `app-ai.mjs <outdir> <finding>` | One real explanation request through the UI (provider from the server's `.env`) |
 | `app-search.mjs <outdir>` | Ctrl K company search against the SEC company index, Enter to open |
+| `app-e2e.mjs <outdir> <cik>` | A second company end to end through the UI with real SEC data, a re-run with review carry-over, and settings save, discard and reset; 17 checks, each confirmed through the API |
+| `app-progress.mjs <outdir> <investigation>` | Clicks Re-run and watches the page every 100 ms for the progress view and the switch to the new run |
 
 Screenshots: `design/screens/<screen>-<width>.png` at 1600, 1100, 900 and 390 px for 15 routes, plus `flow-*.png`, `ai-*.png`.
 
@@ -67,11 +69,27 @@ Report export through the dev proxy: HTML 200 (44,205 bytes), Markdown 200 (39,6
 
 ## Pass 3 (all 15 routes at 4 widths after the fixes)
 
-60 screenshots, no console errors and no failed requests on any route (the one expected 404 is the lookup of a company not yet in the library, which the page turns into the "Fetch filing index" prompt). Remaining layout note fixed in this pass: headline figures no longer break between "to" and the value on phones.
+60 screenshots, no console errors and no failed requests on any route. (The search flow, `app-search.mjs`, does produce one expected 404: the lookup of a company not yet in the library, which the page turns into the "Fetch filing index" prompt.) Remaining layout note fixed in this pass: headline figures no longer break between "to" and the value on phones.
+
+## Pass 4 (write paths end to end, after an independent review)
+
+The review pointed out that apart from review decisions no write path had been clicked. Code reading before the run found:
+
+| Found | Fix |
+|---|---|
+| The results page could never show a queued, running or failed run: the API's `latest_run` is the newest *succeeded* run, so the progress view, the failure panel and the polling never triggered | API: investigations now also return `current_run`, the newest run of any status (unit-tested in `_run` of `test_api.py`). UI: progress, failure and polling follow `current_run`; findings, ledger and queue refresh when a new run succeeds |
+| Filing polling stopped while a filing sat in "fetched" between download and processing | "fetched" counts as active for filings |
+| After "Fetch filing index" the company page kept the prompt until a manual reload | The page reloads the company, its filings and the lists when the index job succeeds |
+| An override could be set from Settings but not removed | "Reset N to environment defaults" sends null for every stored override |
+
+`app-e2e.mjs` with Microsoft (CIK 0000789019), final run, 78 s, all 17 checks passed, no page errors or failed requests: the company was added from the unknown-company page; "Fetch and process" took FY2024-FY2026 to Processed in 50 s with no reload; Start created investigation 3 and its run succeeded with 15 findings (list 15, API 15; threshold sent as 0.05); on investigation 1, F-0003 was confirmed with the C key, Re-run produced run 2, the decision carried over to the run 2 finding with the same fingerprint, the ledger showed the Run 2 column, and the rail undo returned it to unreviewed; Settings saved 20 calls per run, Discard restored the form, Reset removed the override (value back to 25, no overrides left).
+
+`app-progress.mjs` on investigation 3: progress view ("Run 2 in progress", stages, button "Running") shown 364 ms after Re-run; the page switched to run 2 by itself at 3.2 s (`design/screens/e2e-run-progress.png`).
+
+Engine observation for Phase 13 (not a UI defect): Microsoft F-0014 reads "Dividends: $13.9B to $847.0M, down 93.9% (FY2025 to FY2026)", which looks like a mismatched figure rather than a real change.
 
 ## Known limits (not fixed in Phase 11)
 
 - Engine wording, visible in the UI: some text-claim subjects are fragments ("which generally", "based on level 2 inputs"); titles lower-case proper nouns ("apple's motion"); some balance-sheet statements get a "future (FY2023)" period label while their numeric comparison uses instants. These come from extraction and alignment and belong to Phase 12/13 evaluation.
-- Keyboard: decision keys, J/K, Enter, M, Ctrl K and "/" were exercised; a full focus-order and screen-reader audit is Phase 14.
+- Keyboard: decision keys, J/K and Ctrl K were exercised by scripts (Enter, M and "/" are implemented but not scripted); a full focus-order and screen-reader audit is Phase 14.
 - The main JavaScript chunk is over 500 kB minified (no route splitting yet).
-- Adding a second company end to end through the UI (fetch index, fetch and process filings, run) was not done in Phase 11; the search and the "Fetch filing index" prompt were checked. Planned for Phase 12.

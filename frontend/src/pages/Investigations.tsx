@@ -1,5 +1,6 @@
 import { Archive, Download, Play, Plus, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { useArchiveInvestigation, useFindings, useInvestigation, useInvestigations, useLedger, useStartRun } from "../api/hooks";
 import type { Category, FindingSummary, Investigation, Run } from "../api/types";
@@ -46,6 +47,7 @@ export function InvestigationsPage() {
 function InvRow({ i }: { i: Investigation }) {
   const nav = useNavigate();
   const r = i.latest_run;
+  const cur = i.current_run;
   const by = r?.counts?.by_category ?? {};
   return (
     <tr data-link className={cx("cursor-pointer", i.archived && "opacity-60")} onClick={() => nav(`/investigations/${i.id}`)}>
@@ -63,7 +65,7 @@ function InvRow({ i }: { i: Investigation }) {
           ))}
         </span>
       </td>
-      <td className="whitespace-nowrap">{r ? (r.status === "succeeded" ? <span className="text-small text-ink-600">Run {r.run_number}, {ago(r.finished_at)}</span> : <ProcChip status={r.status} />) : <span className="text-small text-ink-500">Not run</span>}</td>
+      <td className="whitespace-nowrap">{cur && cur.id !== r?.id ? <ProcChip status={cur.status} /> : r ? (r.status === "succeeded" ? <span className="text-small text-ink-600">Run {r.run_number}, {ago(r.finished_at)}</span> : <ProcChip status={r.status} />) : <span className="text-small text-ink-500">Not run</span>}</td>
     </tr>
   );
 }
@@ -97,7 +99,14 @@ export function InvestigationPage() {
   const archive = useArchiveInvestigation();
   const [confirmArchive, setConfirmArchive] = useState(false);
   const r = inv.data?.latest_run;
-  const running = r && (r.status === "queued" || r.status === "running");
+  const cur = inv.data?.current_run ?? null;
+  const running = !!cur && (cur.status === "queued" || cur.status === "running");
+  const failed = cur?.status === "failed" ? cur : null;
+  // When a new run succeeds, the findings, ledger and queue shown here belong to the previous run: refresh them.
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (r?.id) ["findings", "ledger", "review-queue", "dashboard"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  }, [r?.id, qc]);
 
   if (inv.isError) return <div className="p-6"><ErrorPanel error={inv.error} onRetry={() => inv.refetch()} what="This investigation could not be loaded" /></div>;
   const items = all.data?.items ?? [];
@@ -146,8 +155,8 @@ export function InvestigationPage() {
           )
         }
       />
-      {running && r && <RunProgress run={r} />}
-      {r?.status === "failed" && <div className="px-6 pt-4"><ErrorPanel error={new Error(r.error ?? "The run failed")} what={`Run ${r.run_number} failed`} onRetry={() => start.mutate(invId)} /></div>}
+      {running && cur && <RunProgress run={cur} />}
+      {failed && <div className="px-6 pt-4"><ErrorPanel error={new Error(failed.error ?? "The run failed")} what={`Run ${failed.run_number} failed${r ? `; the findings below are from run ${r.run_number}` : ""}`} onRetry={() => start.mutate(invId)} /></div>}
 
       <div className="px-6 pt-3 max-md:px-4">
         <Tabs

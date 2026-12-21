@@ -4,7 +4,7 @@ import { useAiStatus, useSaveSettings, useSettings, useUsageSummary } from "../a
 import type { SettingItem } from "../api/types";
 import { PageHead } from "../components/Shell";
 import { ErrorPanel, SkeletonRows, useToast } from "../components/ui/feedback";
-import { Button, Field, Select, cx, inputCls } from "../components/ui/primitives";
+import { Button, Field, Select, Tip, cx, inputCls } from "../components/ui/primitives";
 import { int } from "../lib/format";
 
 const PROVIDERS = ["none", "gemini", "groq", "openrouter", "mistral", "ollama", "anthropic"];
@@ -48,6 +48,8 @@ export function SettingsPage() {
   const toast = useToast();
   const [draft, setDraft] = useState<Draft>({});
   const items = s.data?.items ?? [];
+  const overridden = items.filter((i) => i.overridden);
+  const [resetting, setResetting] = useState(false);
   const byKey = useMemo(() => new Map(items.map((i) => [i.key, i])), [items]);
 
   useEffect(() => { if (s.data) setDraft(toDraft(s.data.items)); }, [s.data]);
@@ -81,6 +83,13 @@ export function SettingsPage() {
         actions={
           <>
             {Object.keys(changes).length > 0 && <span className="text-small text-ink-600">{Object.keys(changes).length} unsaved {Object.keys(changes).length === 1 ? "change" : "changes"}</span>}
+            {overridden.length > 0 && (
+              <Tip content={`Stored here: ${overridden.map((i) => i.key).join(", ")}. Resetting removes them so the server's environment (.env) values apply.`}>
+                <Button variant="ghost" loading={save.isPending && resetting} onClick={() => { setResetting(true); save.mutate(Object.fromEntries(overridden.map((i) => [i.key, null])), { onSuccess: () => toast({ text: "Overrides removed. Environment values apply." }), onSettled: () => setResetting(false) }); }}>
+                  Reset {overridden.length} to environment defaults
+                </Button>
+              </Tip>
+            )}
             <Button onClick={() => s.data && setDraft(toDraft(s.data.items))} disabled={!Object.keys(changes).length}>Discard</Button>
             <Button variant="primary" disabled={!Object.keys(changes).length} loading={save.isPending} loadingText="Saving" onClick={() => save.mutate(changes, { onSuccess: () => toast({ text: "Settings saved." }) })}>Save changes</Button>
           </>

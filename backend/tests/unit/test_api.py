@@ -134,9 +134,17 @@ def _run(c, inv_id):
     assert r.status_code == 202, r.text
     run_id = r.json()["run"]["id"]
     assert c.get(f"/api/runs/{run_id}").json()["status"] == "queued"
+    # A queued run is visible as current_run while latest_run stays on the last succeeded run.
+    inv = c.get(f"/api/investigations/{inv_id}").json()
+    assert inv["current_run"]["id"] == run_id and inv["current_run"]["status"] == "queued"
+    assert inv["latest_run"] is None or inv["latest_run"]["id"] != run_id
+    listed = next(i for i in c.get("/api/investigations").json()["items"] if i["id"] == inv_id)
+    assert listed["current_run"]["id"] == run_id
     drain()
     run = c.get(f"/api/runs/{run_id}").json()
     assert run["status"] == "succeeded", run
+    inv = c.get(f"/api/investigations/{inv_id}").json()
+    assert inv["current_run"]["id"] == run_id == inv["latest_run"]["id"]
     return run
 
 

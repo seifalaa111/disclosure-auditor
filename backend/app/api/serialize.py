@@ -29,10 +29,14 @@ def run(r: InvestigationRun) -> dict:
     return columns(r)
 
 
-def investigation(i: Investigation, latest: InvestigationRun | None = None, company_obj: Company | None = None) -> dict:
+def investigation(i: Investigation, latest: InvestigationRun | None = None, company_obj: Company | None = None,
+                  current: InvestigationRun | None = None) -> dict:
+    """latest_run is the newest succeeded run (its findings are the ones shown); current_run is the newest run of any
+    status, so a queued, running or failed run is visible while latest_run still points at the last good one."""
     d = columns(i)
     d["archived"] = i.archived_at is not None
     d["latest_run"] = run(latest) if latest else None
+    d["current_run"] = run(current) if current else None
     if company_obj is not None:
         d["company"] = {"cik": company_obj.cik, "name": company_obj.name, "ticker": company_obj.ticker}
     return d

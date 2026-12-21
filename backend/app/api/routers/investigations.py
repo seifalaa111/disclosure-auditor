@@ -94,9 +94,14 @@ def create_investigation(req: InvestigationCreate, session: Session = DB):
     return _investigation_detail(session, inv)
 
 
+def _current_run(session: Session, inv_id: int) -> InvestigationRun | None:
+    return session.scalar(select(InvestigationRun).where(InvestigationRun.investigation_id == inv_id)
+                          .order_by(InvestigationRun.run_number.desc()).limit(1))
+
+
 def _investigation_detail(session: Session, inv: Investigation) -> dict:
     latest = review.latest_run(session, inv.id)
-    d = S.investigation(inv, latest, session.get(Company, inv.company_id))
+    d = S.investigation(inv, latest, session.get(Company, inv.company_id), _current_run(session, inv.id))
     filings = _comparison_filings(session, inv)
     d["filings"] = [S.filing(f) for f in filings]
     d["unprocessed"] = [f.accession_number for f in filings if f.status != "processed"]
@@ -119,7 +124,7 @@ def list_investigations(cik: str | None = None, include_archived: bool = False, 
     if not include_archived:
         stmt = stmt.where(Investigation.archived_at.is_(None))
     return paginate(session, stmt.order_by(Investigation.created_at.desc(), Investigation.id.desc()), page,
-                    lambda i: S.investigation(i, review.latest_run(session, i.id), session.get(Company, i.company_id)))
+                    lambda i: S.investigation(i, review.latest_run(session, i.id), session.get(Company, i.company_id), _current_run(session, i.id)))
 
 
 @router.get("/investigations/{inv_id}")

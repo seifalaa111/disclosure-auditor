@@ -1,5 +1,6 @@
 import { Download, Plus, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "react-router";
 import { ApiError } from "../api/client";
 import { useCompanies, useCompany, useCompanyFilings, useIngest, useInvestigations, useJob, useRefreshCompany } from "../api/hooks";
@@ -49,6 +50,11 @@ function RefreshButton({ cik, label = "Fetch filing index", primary }: { cik: st
   const job = useJob(jobId);
   const toast = useToast();
   const busy = refresh.isPending || (job.data && (job.data.status === "queued" || job.data.status === "running"));
+  // The index job runs in the background: when it finishes, reload what it changed.
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (job.data?.status === "succeeded") ["company", "company-filings", "companies", "filings"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  }, [job.data?.status, qc]);
   const thisYear = new Date().getFullYear();
   return (
     <span className="inline-flex flex-col items-start gap-1">

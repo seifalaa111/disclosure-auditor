@@ -114,13 +114,13 @@ Reviewed at the end of every phase. Verification column names the test, script o
 
 | ID | Requirement | Phase | Component | Status | Verification method | Result |
 |---|---|---|---|---|---|---|
-| R-FE-01 | Screens A-I implemented against real API | 11 | frontend/src/pages | PASS | Screenshots + flow scripts | 15 routes against the real backend; docs/FRONTEND_VISUAL_AUDIT.md lists each screen |
+| R-FE-01 | Screens A-I implemented against real API | 11 | frontend/src/pages | PASS | Screenshots + flow scripts | 15 routes against the real backend; write paths of every screen exercised end to end (app-flows, app-e2e with a second company from SEC); docs/FRONTEND_VISUAL_AUDIT.md |
 | R-FE-02 | Evidence comparison workspace with all 10 listed elements | 11 | frontend/src/pages/Evidence.tsx | PASS | Screenshots | Source text, highlights, filing dates, fiscal periods, section, SEC links, figures, AI interpretation (advisory), contextual explanations; plus blackline and why matched |
 | R-FE-03 | Loading, skeleton, empty, error states; validation; async feedback | 11 | frontend/src/components/ui/feedback.tsx | PASS | Screenshots + flows | Skeletons, empty states, error panel with cause and retry countdown, field validation (new investigation, settings), toasts with Undo, 409 conflict panel |
 | R-FE-04 | Responsive desktop/laptop/tablet/mobile | 11, 14 | frontend | PASS (Phase 11) | Screenshots at 4 widths | 15 routes at 1600, 1100, 900, 390 px; Phase 14 re-audits |
-| R-FE-05 | Keyboard nav, focus states, reduced motion | 11, 14 | frontend | PARTIAL | Flow script | Decision keys, J/K, Enter, M, Ctrl K exercised by app-flows.mjs; skip link and reduced-motion CSS present; full focus-order and screen-reader audit is Phase 14 |
+| R-FE-05 | Keyboard nav, focus states, reduced motion | 11, 14 | frontend | PARTIAL | Flow script | Decision keys, J/K and Ctrl K exercised by the flow scripts; skip link and reduced-motion CSS present; full focus-order and screen-reader audit is Phase 14 |
 | R-FE-06 | No fake numbers; all data from backend | 11 | frontend/src/api | PASS | Code review | Every figure comes from API responses; types in src/api/types.ts were written from real responses |
-| R-FE-07 | Three visual QA passes with screenshots | 11, 14 | docs/FRONTEND_VISUAL_AUDIT.md | PASS (Phase 11) | Screenshots | Three passes; 20 issues found and fixed, 4 known limits recorded |
+| R-FE-07 | Three visual QA passes with screenshots | 11, 14 | docs/FRONTEND_VISUAL_AUDIT.md | PASS (Phase 11) | Screenshots | Four passes; 24 issues found and fixed, known limits recorded |
 
 ## Testing, evaluation, security, delivery (MEP 15-20)
 

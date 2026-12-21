@@ -150,6 +150,8 @@ export interface Investigation {
   archived: boolean;
   created_at: string;
   latest_run: Run | null;
+  /** Newest run of any status (queued, running, failed or succeeded). */
+  current_run?: Run | null;
   company?: CompanyRef;
   filings?: Filing[];
   ready?: boolean;
