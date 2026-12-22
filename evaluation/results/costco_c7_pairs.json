@@ -1,0 +1,259 @@
+{
+  "alignment": {
+    "misaligned": 0,
+    "pairs": 91,
+    "precision": 1.0
+  },
+  "coverage": {
+    "labelled_items": 115,
+    "labelled_not_produced": [
+      "984da93304",
+      "b0a95315ec",
+      "b6e1d0b61c"
+    ],
+    "labelled_not_produced_count": 3,
+    "produced_not_labelled": [
+      "1bdf2edbf9",
+      "4d1e1af995",
+      "53cd59d72e",
+      "5838391d79",
+      "699cbce87c",
+      "78630f8b52",
+      "8afa4ae423",
+      "a14863c12e",
+      "cf3c9a7b57",
+      "f1b1993053",
+      "f44d843f47",
+      "f8ba38675e",
+      "f9fcb9b6d6"
+    ],
+    "produced_not_labelled_count": 13
+  },
+  "dataset": "costco",
+  "export": {
+    "commit": "f74072f",
+    "in_labelled_sheet": 112,
+    "items": 125,
+    "not_in_labelled_sheet": 13,
+    "runs": [
+      {
+        "config": {
+          "align_threshold": 0.62,
+          "change_threshold": 0.05,
+          "point_threshold": 1.0,
+          "use_nli": true
+        },
+        "investigation": "COSTCO WHOLESALE CORP /NEW: Share repurchases and dividends, FY2024-FY2026",
+        "run_id": 39,
+        "run_number": 5,
+        "topic": "capital_returns"
+      },
+      {
+        "config": {
+          "align_threshold": 0.62,
+          "change_threshold": 0.05,
+          "point_threshold": 1.0,
+          "use_nli": true
+        },
+        "investigation": "COSTCO WHOLESALE CORP /NEW: Debt and borrowings, FY2024-FY2026",
+        "run_id": 40,
+        "run_number": 5,
+        "topic": "debt"
+      }
+    ]
+  },
+  "items": 112,
+  "nli_ablation": {
+    "decisions_that_differ": 0,
+    "nli_assisted_accuracy": 0.9560439560439561,
+    "nli_scored_pairs": 3,
+    "rules_only_accuracy": 0.9560439560439561
+  },
+  "one_sided": {
+    "absent_precision": 0.4,
+    "absent_recall": 0.4,
+    "changed_recall": 0.6666666666666666,
+    "cleared": 15,
+    "cleared_but_absent": 3,
+    "cleared_but_changed": 2,
+    "cleared_truly_present": 10,
+    "flagged": 5,
+    "flagged_counterpart_changed": 3,
+    "flagged_counterpart_present": 0,
+    "flagged_truly_absent": 2,
+    "flagged_truly_absent_not_routine": 0,
+    "gold_absent": 5,
+    "gold_absent_routine": 3,
+    "gold_changed": 6,
+    "gold_present": 10,
+    "present_precision": 0.6666666666666666,
+    "shown_as_changed": 1,
+    "shown_as_changed_truly_changed": 1
+  },
+  "one_sided_confusion": {
+    "absent": {
+      "absent": 2,
+      "present": 3
+    },
+    "changed": {
+      "absent": 3,
+      "changed": 1,
+      "present": 2
+    },
+    "present": {
+      "present": 10
+    }
+  },
+  "one_sided_items": 21,
+  "pair_accuracy": 0.9560439560439561,
+  "pair_classes": {
+    "change": {
+      "f1": 0.8947368421052632,
+      "fn": 4,
+      "fp": 0,
+      "gold": 21,
+      "precision": 1.0,
+      "predicted": 17,
+      "recall": 0.8095238095238095,
+      "tp": 17
+    },
+    "contradiction": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "insufficient": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "not_comparable": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "numerical_inconsistency": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "same": {
+      "f1": 0.9722222222222222,
+      "fn": 0,
+      "fp": 4,
+      "gold": 70,
+      "precision": 0.9459459459459459,
+      "predicted": 74,
+      "recall": 1.0,
+      "tp": 70
+    }
+  },
+  "pair_confusion": {
+    "change": {
+      "change": 17,
+      "same": 4
+    },
+    "same": {
+      "same": 70
+    }
+  },
+  "pair_items": 91,
+  "pair_surfacing": {
+    "f1": 0.8947368421052632,
+    "fn": 4,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 0.8095238095238095,
+    "tp": 17
+  },
+  "retrieval_precision": {
+    "capital_returns": {
+      "on_topic": 28,
+      "precision": 0.7777777777777778,
+      "statements": 36
+    },
+    "debt": {
+      "on_topic": 112,
+      "precision": 0.9655172413793104,
+      "statements": 116
+    }
+  },
+  "shown_to_analyst": {
+    "items": 23,
+    "precision": 0.9130434782608695,
+    "worth_review": 21
+  },
+  "threshold_sweep": {
+    "0.010": {
+      "change_accuracy": 0.9230769230769231,
+      "f1": 0.8292682926829269,
+      "fn": 4,
+      "fp": 3,
+      "precision": 0.85,
+      "recall": 0.8095238095238095,
+      "surfaced": 20,
+      "tp": 17
+    },
+    "0.025": {
+      "change_accuracy": 0.9560439560439561,
+      "f1": 0.8947368421052632,
+      "fn": 4,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8095238095238095,
+      "surfaced": 17,
+      "tp": 17
+    },
+    "0.050": {
+      "change_accuracy": 0.9560439560439561,
+      "f1": 0.8947368421052632,
+      "fn": 4,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.8095238095238095,
+      "surfaced": 17,
+      "tp": 17
+    },
+    "0.100": {
+      "change_accuracy": 0.9340659340659341,
+      "f1": 0.8333333333333333,
+      "fn": 6,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.7142857142857143,
+      "surfaced": 15,
+      "tp": 15
+    },
+    "0.200": {
+      "change_accuracy": 0.8571428571428571,
+      "f1": 0.5517241379310345,
+      "fn": 13,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.38095238095238093,
+      "surfaced": 8,
+      "tp": 8
+    }
+  },
+  "variant": "c7"
+}

@@ -1,0 +1,20 @@
+{
+  "commit": "f74072f",
+  "in_labelled_sheet": 68,
+  "items": 70,
+  "not_in_labelled_sheet": 2,
+  "runs": [
+    {
+      "config": {
+        "align_threshold": 0.62,
+        "change_threshold": 0.05,
+        "point_threshold": 1.0,
+        "use_nli": true
+      },
+      "investigation": "TARGET CORP: Debt and borrowings, FY2023-FY2025",
+      "run_id": 41,
+      "run_number": 4,
+      "topic": "debt"
+    }
+  ]
+}

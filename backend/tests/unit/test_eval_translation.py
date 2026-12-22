@@ -64,3 +64,11 @@ def test_same_currency_restatement_keeps_its_role():
     # "$2,183 or $4.92 per share" is not a translation: both figures are dollars.
     a = claim("Net income was $2,183, or $4.92 per diluted share, in 2025.", 2025)
     assert all(n["role"] == "level" for n in a.numbers if n["unit_kind"] == "currency")
+
+
+def test_short_heading_is_not_a_claim_but_a_short_sentence_with_a_figure_is():
+    # c7 regression found in the Target and Starbucks rescores: section headings of 30-39 characters became claims.
+    for heading in ("Credit Facilities and Commercial Paper", "Commercial Paper and Long-Term Debt", "Available-for-Sale Debt Securities"):
+        assert build_claim(heading, 0, len(heading), SEC, (0, len(heading)), filing_fy=2025, period_end=YE[2025], fact_spans=[]) is None
+    short = "Revenue was $4.9 billion in 2025."
+    assert build_claim(short, 0, len(short), SEC, (0, len(short)), filing_fy=2025, period_end=YE[2025], fact_spans=[]) is not None

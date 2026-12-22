@@ -1,6 +1,6 @@
 {
   "cases": 40,
-  "commit": "4a49859",
+  "commit": "f74072f",
   "dataset": "SYNTHETIC",
   "items": [
     {
@@ -30,24 +30,24 @@
     {
       "expected": "contradiction",
       "id": "gen-4",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "genuine_contradiction",
       "variant": "rules_only"
     },
     {
       "expected": "contradiction",
       "id": "gen-5",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "genuine_contradiction",
       "variant": "rules_only"
     },
     {
       "expected": "contradiction",
       "id": "gen-6",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "genuine_contradiction",
       "variant": "rules_only"
     },
@@ -78,8 +78,8 @@
     {
       "expected": "change",
       "id": "leg-4",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "change",
+      "reason": "Change of -70.0% between 2024-01-01 to 2024-12-31 and 2025-01-01 to 2025-12-31",
       "type": "legitimate_business_change",
       "variant": "rules_only"
     },
@@ -102,8 +102,8 @@
     {
       "expected": "numerical_inconsistency",
       "id": "exp-1",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "numerical_inconsistency",
+      "reason": "Same period (2024-01-01 to 2024-12-31), values differ beyond rounding tolerance",
       "type": "explained_numerical_difference",
       "variant": "rules_only"
     },
@@ -142,8 +142,8 @@
     {
       "expected": "same",
       "id": "exp-6",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "explained_numerical_difference",
       "variant": "rules_only"
     },
@@ -158,8 +158,8 @@
     {
       "expected": "not_comparable",
       "id": "non-2",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: periods not comparable (as of 2024-12-31 vs 2025-01-01 to 2025-12-31)",
       "type": "non_comparable",
       "variant": "rules_only"
     },
@@ -222,24 +222,24 @@
     {
       "expected": "not_comparable",
       "id": "sim-4",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "change",
+      "reason": "Change of -45.5% between 2024-01-01 to 2024-12-31 and 2025-01-01 to 2025-12-31",
       "type": "similar_wording_different_meaning",
       "variant": "rules_only"
     },
     {
       "expected": "not_comparable",
       "id": "sim-5",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "similar_wording_different_meaning",
       "variant": "rules_only"
     },
     {
       "expected": "not_comparable",
       "id": "sim-6",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "similar_wording_different_meaning",
       "variant": "rules_only"
     },
@@ -278,8 +278,8 @@
     {
       "expected": "same",
       "id": "dif-5",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "different_wording_same_meaning",
       "variant": "rules_only"
     },
@@ -350,24 +350,24 @@
     {
       "expected": "contradiction",
       "id": "gen-4",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "contradiction",
+      "reason": "Statements about a comparable period conflict; NLI contradiction score 1.00",
       "type": "genuine_contradiction",
       "variant": "nli_assisted"
     },
     {
       "expected": "contradiction",
       "id": "gen-5",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "contradiction",
+      "reason": "Statements about a comparable period conflict; NLI contradiction score 1.00",
       "type": "genuine_contradiction",
       "variant": "nli_assisted"
     },
     {
       "expected": "contradiction",
       "id": "gen-6",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "contradiction",
+      "reason": "Statements about a comparable period conflict; NLI contradiction score 1.00",
       "type": "genuine_contradiction",
       "variant": "nli_assisted"
     },
@@ -398,8 +398,8 @@
     {
       "expected": "change",
       "id": "leg-4",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "change",
+      "reason": "Change of -70.0% between 2024-01-01 to 2024-12-31 and 2025-01-01 to 2025-12-31",
       "type": "legitimate_business_change",
       "variant": "nli_assisted"
     },
@@ -422,8 +422,8 @@
     {
       "expected": "numerical_inconsistency",
       "id": "exp-1",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "numerical_inconsistency",
+      "reason": "Same period (2024-01-01 to 2024-12-31), values differ beyond rounding tolerance",
       "type": "explained_numerical_difference",
       "variant": "nli_assisted"
     },
@@ -462,8 +462,8 @@
     {
       "expected": "same",
       "id": "exp-6",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "explained_numerical_difference",
       "variant": "nli_assisted"
     },
@@ -478,8 +478,8 @@
     {
       "expected": "not_comparable",
       "id": "non-2",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: periods not comparable (as of 2024-12-31 vs 2025-01-01 to 2025-12-31)",
       "type": "non_comparable",
       "variant": "nli_assisted"
     },
@@ -542,24 +542,24 @@
     {
       "expected": "not_comparable",
       "id": "sim-4",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "change",
+      "reason": "Change of -45.5% between 2024-01-01 to 2024-12-31 and 2025-01-01 to 2025-12-31",
       "type": "similar_wording_different_meaning",
       "variant": "nli_assisted"
     },
     {
       "expected": "not_comparable",
       "id": "sim-5",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "similar_wording_different_meaning",
       "variant": "nli_assisted"
     },
     {
       "expected": "not_comparable",
       "id": "sim-6",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "similar_wording_different_meaning",
       "variant": "nli_assisted"
     },
@@ -598,8 +598,8 @@
     {
       "expected": "same",
       "id": "dif-5",
-      "pred": "not_extracted",
-      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
       "type": "different_wording_same_meaning",
       "variant": "nli_assisted"
     },
@@ -646,19 +646,19 @@
   ],
   "variants": {
     "nli_assisted": {
-      "accuracy": 0.475,
+      "accuracy": 0.675,
       "by_type": {
         "different_wording_same_meaning": {
           "cases": 6,
-          "correct": 3
+          "correct": 4
         },
         "explained_numerical_difference": {
           "cases": 6,
-          "correct": 4
+          "correct": 6
         },
         "genuine_contradiction": {
           "cases": 6,
-          "correct": 2
+          "correct": 5
         },
         "insufficient_evidence": {
           "cases": 4,
@@ -666,11 +666,11 @@
         },
         "legitimate_business_change": {
           "cases": 6,
-          "correct": 4
+          "correct": 5
         },
         "non_comparable": {
           "cases": 6,
-          "correct": 4
+          "correct": 5
         },
         "similar_wording_different_meaning": {
           "cases": 6,
@@ -679,12 +679,12 @@
       },
       "confusion": {
         "change": {
-          "change": 4,
-          "not_extracted": 2
+          "change": 5,
+          "not_extracted": 1
         },
         "contradiction": {
-          "contradiction": 2,
-          "not_extracted": 4
+          "contradiction": 5,
+          "not_extracted": 1
         },
         "insufficient": {
           "change": 1,
@@ -692,45 +692,43 @@
           "same": 2
         },
         "not_comparable": {
-          "change": 1,
-          "not_comparable": 6,
-          "not_extracted": 4,
-          "same": 1
+          "change": 2,
+          "not_comparable": 7,
+          "same": 3
         },
         "numerical_inconsistency": {
-          "not_extracted": 1,
-          "numerical_inconsistency": 2
+          "numerical_inconsistency": 3
         },
         "same": {
           "not_comparable": 1,
-          "not_extracted": 3,
-          "same": 5
+          "not_extracted": 1,
+          "same": 7
         }
       },
       "false_alarms": {
-        "count": 1,
+        "count": 2,
         "of_cases_not_worth_surfacing": 21
       },
       "per_class": {
         "change": {
-          "f1": 0.6666666666666666,
-          "fn": 2,
-          "fp": 2,
+          "f1": 0.7142857142857143,
+          "fn": 1,
+          "fp": 3,
           "gold": 6,
-          "precision": 0.6666666666666666,
-          "predicted": 6,
-          "recall": 0.6666666666666666,
-          "tp": 4
+          "precision": 0.625,
+          "predicted": 8,
+          "recall": 0.8333333333333334,
+          "tp": 5
         },
         "contradiction": {
-          "f1": 0.5,
-          "fn": 4,
+          "f1": 0.9090909090909091,
+          "fn": 1,
           "fp": 0,
           "gold": 6,
           "precision": 1.0,
-          "predicted": 2,
-          "recall": 0.3333333333333333,
-          "tp": 2
+          "predicted": 5,
+          "recall": 0.8333333333333334,
+          "tp": 5
         },
         "insufficient": {
           "f1": null,
@@ -743,47 +741,47 @@
           "tp": 0
         },
         "not_comparable": {
-          "f1": 0.631578947368421,
-          "fn": 6,
+          "f1": 0.7000000000000001,
+          "fn": 5,
           "fp": 1,
           "gold": 12,
-          "precision": 0.8571428571428571,
-          "predicted": 7,
-          "recall": 0.5,
-          "tp": 6
+          "precision": 0.875,
+          "predicted": 8,
+          "recall": 0.5833333333333334,
+          "tp": 7
         },
         "numerical_inconsistency": {
-          "f1": 0.8,
-          "fn": 1,
+          "f1": 1.0,
+          "fn": 0,
           "fp": 0,
           "gold": 3,
           "precision": 1.0,
-          "predicted": 2,
-          "recall": 0.6666666666666666,
-          "tp": 2
+          "predicted": 3,
+          "recall": 1.0,
+          "tp": 3
         },
         "same": {
-          "f1": 0.5882352941176471,
-          "fn": 4,
-          "fp": 3,
+          "f1": 0.6666666666666666,
+          "fn": 2,
+          "fp": 5,
           "gold": 9,
-          "precision": 0.625,
-          "predicted": 8,
-          "recall": 0.5555555555555556,
-          "tp": 5
+          "precision": 0.5833333333333334,
+          "predicted": 12,
+          "recall": 0.7777777777777778,
+          "tp": 7
         }
       }
     },
     "rules_only": {
-      "accuracy": 0.425,
+      "accuracy": 0.55,
       "by_type": {
         "different_wording_same_meaning": {
           "cases": 6,
-          "correct": 3
+          "correct": 4
         },
         "explained_numerical_difference": {
           "cases": 6,
-          "correct": 4
+          "correct": 6
         },
         "genuine_contradiction": {
           "cases": 6,
@@ -795,11 +793,11 @@
         },
         "legitimate_business_change": {
           "cases": 6,
-          "correct": 4
+          "correct": 5
         },
         "non_comparable": {
           "cases": 6,
-          "correct": 4
+          "correct": 5
         },
         "similar_wording_different_meaning": {
           "cases": 6,
@@ -808,12 +806,12 @@
       },
       "confusion": {
         "change": {
-          "change": 4,
-          "not_extracted": 2
+          "change": 5,
+          "not_extracted": 1
         },
         "contradiction": {
-          "not_extracted": 4,
-          "same": 2
+          "not_extracted": 1,
+          "same": 5
         },
         "insufficient": {
           "change": 1,
@@ -821,35 +819,33 @@
           "same": 2
         },
         "not_comparable": {
-          "change": 1,
-          "not_comparable": 6,
-          "not_extracted": 4,
-          "same": 1
+          "change": 2,
+          "not_comparable": 7,
+          "same": 3
         },
         "numerical_inconsistency": {
-          "not_extracted": 1,
-          "numerical_inconsistency": 2
+          "numerical_inconsistency": 3
         },
         "same": {
           "not_comparable": 1,
-          "not_extracted": 3,
-          "same": 5
+          "not_extracted": 1,
+          "same": 7
         }
       },
       "false_alarms": {
-        "count": 1,
+        "count": 2,
         "of_cases_not_worth_surfacing": 21
       },
       "per_class": {
         "change": {
-          "f1": 0.6666666666666666,
-          "fn": 2,
-          "fp": 2,
+          "f1": 0.7142857142857143,
+          "fn": 1,
+          "fp": 3,
           "gold": 6,
-          "precision": 0.6666666666666666,
-          "predicted": 6,
-          "recall": 0.6666666666666666,
-          "tp": 4
+          "precision": 0.625,
+          "predicted": 8,
+          "recall": 0.8333333333333334,
+          "tp": 5
         },
         "contradiction": {
           "f1": null,
@@ -872,34 +868,34 @@
           "tp": 0
         },
         "not_comparable": {
-          "f1": 0.631578947368421,
-          "fn": 6,
+          "f1": 0.7000000000000001,
+          "fn": 5,
           "fp": 1,
           "gold": 12,
-          "precision": 0.8571428571428571,
-          "predicted": 7,
-          "recall": 0.5,
-          "tp": 6
+          "precision": 0.875,
+          "predicted": 8,
+          "recall": 0.5833333333333334,
+          "tp": 7
         },
         "numerical_inconsistency": {
-          "f1": 0.8,
-          "fn": 1,
+          "f1": 1.0,
+          "fn": 0,
           "fp": 0,
           "gold": 3,
           "precision": 1.0,
-          "predicted": 2,
-          "recall": 0.6666666666666666,
-          "tp": 2
+          "predicted": 3,
+          "recall": 1.0,
+          "tp": 3
         },
         "same": {
-          "f1": 0.5263157894736842,
-          "fn": 4,
-          "fp": 5,
+          "f1": 0.5384615384615384,
+          "fn": 2,
+          "fp": 10,
           "gold": 9,
-          "precision": 0.5,
-          "predicted": 10,
-          "recall": 0.5555555555555556,
-          "tp": 5
+          "precision": 0.4117647058823529,
+          "predicted": 17,
+          "recall": 0.7777777777777778,
+          "tp": 7
         }
       }
     }

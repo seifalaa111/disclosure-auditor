@@ -1,0 +1,231 @@
+{
+  "alignment": {
+    "misaligned": 0,
+    "pairs": 54,
+    "precision": 1.0
+  },
+  "coverage": {
+    "labelled_items": 68,
+    "labelled_not_produced": [],
+    "labelled_not_produced_count": 0,
+    "produced_not_labelled": [
+      "aa0ebe0d18",
+      "fafb025774"
+    ],
+    "produced_not_labelled_count": 2
+  },
+  "dataset": "target",
+  "export": {
+    "commit": "f74072f",
+    "in_labelled_sheet": 68,
+    "items": 70,
+    "not_in_labelled_sheet": 2,
+    "runs": [
+      {
+        "config": {
+          "align_threshold": 0.62,
+          "change_threshold": 0.05,
+          "point_threshold": 1.0,
+          "use_nli": true
+        },
+        "investigation": "TARGET CORP: Debt and borrowings, FY2023-FY2025",
+        "run_id": 41,
+        "run_number": 4,
+        "topic": "debt"
+      }
+    ]
+  },
+  "items": 68,
+  "nli_ablation": {
+    "decisions_that_differ": 0,
+    "nli_assisted_accuracy": 0.9259259259259259,
+    "nli_scored_pairs": 4,
+    "rules_only_accuracy": 0.9259259259259259
+  },
+  "one_sided": {
+    "absent_precision": 0.4,
+    "absent_recall": 0.4,
+    "changed_recall": 0.3333333333333333,
+    "cleared": 6,
+    "cleared_but_absent": 1,
+    "cleared_but_changed": 4,
+    "cleared_truly_present": 1,
+    "flagged": 5,
+    "flagged_counterpart_changed": 2,
+    "flagged_counterpart_present": 1,
+    "flagged_truly_absent": 2,
+    "flagged_truly_absent_not_routine": 0,
+    "gold_absent": 5,
+    "gold_absent_routine": 5,
+    "gold_changed": 6,
+    "gold_present": 3,
+    "present_precision": 0.16666666666666666,
+    "shown_as_changed": 3,
+    "shown_as_changed_truly_changed": 0
+  },
+  "one_sided_confusion": {
+    "absent": {
+      "absent": 2,
+      "changed": 2,
+      "present": 1
+    },
+    "changed": {
+      "absent": 2,
+      "present": 4
+    },
+    "present": {
+      "absent": 1,
+      "changed": 1,
+      "present": 1
+    }
+  },
+  "one_sided_items": 14,
+  "pair_accuracy": 0.9259259259259259,
+  "pair_classes": {
+    "change": {
+      "f1": 0.5,
+      "fn": 4,
+      "fp": 0,
+      "gold": 6,
+      "precision": 1.0,
+      "predicted": 2,
+      "recall": 0.3333333333333333,
+      "tp": 2
+    },
+    "contradiction": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "insufficient": {
+      "f1": null,
+      "fn": 0,
+      "fp": 2,
+      "gold": 0,
+      "precision": 0.0,
+      "predicted": 2,
+      "recall": null,
+      "tp": 0
+    },
+    "not_comparable": {
+      "f1": null,
+      "fn": 0,
+      "fp": 1,
+      "gold": 0,
+      "precision": 0.0,
+      "predicted": 1,
+      "recall": null,
+      "tp": 0
+    },
+    "numerical_inconsistency": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "same": {
+      "f1": 0.9896907216494846,
+      "fn": 0,
+      "fp": 1,
+      "gold": 48,
+      "precision": 0.9795918367346939,
+      "predicted": 49,
+      "recall": 1.0,
+      "tp": 48
+    }
+  },
+  "pair_confusion": {
+    "change": {
+      "change": 2,
+      "insufficient": 2,
+      "not_comparable": 1,
+      "same": 1
+    },
+    "same": {
+      "same": 48
+    }
+  },
+  "pair_items": 54,
+  "pair_surfacing": {
+    "f1": 0.8,
+    "fn": 2,
+    "fp": 0,
+    "precision": 1.0,
+    "recall": 0.6666666666666666,
+    "tp": 4
+  },
+  "retrieval_precision": {
+    "debt": {
+      "on_topic": 85,
+      "precision": 0.9042553191489362,
+      "statements": 94
+    }
+  },
+  "shown_to_analyst": {
+    "items": 12,
+    "precision": 0.5,
+    "worth_review": 6
+  },
+  "threshold_sweep": {
+    "0.010": {
+      "change_accuracy": 0.9259259259259259,
+      "f1": 0.8,
+      "fn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "surfaced": 4,
+      "tp": 4
+    },
+    "0.025": {
+      "change_accuracy": 0.9259259259259259,
+      "f1": 0.8,
+      "fn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "surfaced": 4,
+      "tp": 4
+    },
+    "0.050": {
+      "change_accuracy": 0.9259259259259259,
+      "f1": 0.8,
+      "fn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "surfaced": 4,
+      "tp": 4
+    },
+    "0.100": {
+      "change_accuracy": 0.9259259259259259,
+      "f1": 0.8,
+      "fn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "surfaced": 4,
+      "tp": 4
+    },
+    "0.200": {
+      "change_accuracy": 0.9259259259259259,
+      "f1": 0.8,
+      "fn": 2,
+      "fp": 0,
+      "precision": 1.0,
+      "recall": 0.6666666666666666,
+      "surfaced": 4,
+      "tp": 4
+    }
+  },
+  "variant": "c7"
+}
