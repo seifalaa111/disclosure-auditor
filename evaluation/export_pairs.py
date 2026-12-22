@@ -102,9 +102,10 @@ def main(name: str, run_ids: list[int], variant: str | None = None) -> None:
                                   "reason": c.outcome_reason, "key": st["key"]})
     out = EVAL / "real" / name
     if variant:
-        labelled = {r["id"] for r in read_jsonl(out / "sheet.jsonl")}
+        labelled = {r["id"] for r in read_jsonl(out / "labels.jsonl")}
         write_jsonl(out / f"predictions_{variant}.jsonl", sorted(preds, key=lambda p: p["id"]))
         write_jsonl(out / f"unlabelled_{variant}.jsonl", [x for x in sheet if x["id"] not in labelled])
+        write_jsonl(out / f"sheet_{variant}.jsonl", sheet)  # statements only, every item this variant produced
         write_json(out / f"export_meta_{variant}.json", {"runs": meta, "commit": commit_sha(), "items": len(sheet),
                                                           "in_labelled_sheet": sum(1 for x in sheet if x["id"] in labelled),
                                                           "not_in_labelled_sheet": sum(1 for x in sheet if x["id"] not in labelled)})

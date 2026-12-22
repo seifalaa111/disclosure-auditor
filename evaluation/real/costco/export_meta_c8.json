@@ -1,0 +1,32 @@
+{
+  "commit": "53337a5",
+  "in_labelled_sheet": 125,
+  "items": 125,
+  "not_in_labelled_sheet": 0,
+  "runs": [
+    {
+      "config": {
+        "align_threshold": 0.62,
+        "change_threshold": 0.05,
+        "point_threshold": 1.0,
+        "use_nli": true
+      },
+      "investigation": "COSTCO WHOLESALE CORP /NEW: Share repurchases and dividends, FY2024-FY2026",
+      "run_id": 43,
+      "run_number": 6,
+      "topic": "capital_returns"
+    },
+    {
+      "config": {
+        "align_threshold": 0.62,
+        "change_threshold": 0.05,
+        "point_threshold": 1.0,
+        "use_nli": true
+      },
+      "investigation": "COSTCO WHOLESALE CORP /NEW: Debt and borrowings, FY2024-FY2026",
+      "run_id": 44,
+      "run_number": 6,
+      "topic": "debt"
+    }
+  ]
+}

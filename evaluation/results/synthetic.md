@@ -1,6 +1,6 @@
 # SYNTHETIC case set: results
 
-Commit f74072f. 40 cases written by the build agent; controlled inputs, not evidence of accuracy on real filings.
+Commit 92c5a4d. 40 cases written by the build agent; controlled inputs, not evidence of accuracy on real filings.
 
 
 ## rules_only

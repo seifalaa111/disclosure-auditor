@@ -1,0 +1,223 @@
+{
+  "alignment": {
+    "misaligned": 0,
+    "pairs": 58,
+    "precision": 1.0
+  },
+  "coverage": {
+    "labelled_items": 102,
+    "labelled_not_produced": [],
+    "labelled_not_produced_count": 0,
+    "produced_not_labelled": [],
+    "produced_not_labelled_count": 0
+  },
+  "dataset": "starbucks",
+  "export": {
+    "commit": "53337a5",
+    "in_labelled_sheet": 102,
+    "items": 102,
+    "not_in_labelled_sheet": 0,
+    "runs": [
+      {
+        "config": {
+          "align_threshold": 0.62,
+          "change_threshold": 0.05,
+          "point_threshold": 1.0,
+          "use_nli": true
+        },
+        "investigation": "STARBUCKS CORP: Debt and borrowings, FY2024-FY2026",
+        "run_id": 46,
+        "run_number": 4,
+        "topic": "debt"
+      }
+    ]
+  },
+  "items": 102,
+  "nli_ablation": {
+    "decisions_that_differ": 0,
+    "nli_assisted_accuracy": 0.9310344827586207,
+    "nli_scored_pairs": 0,
+    "rules_only_accuracy": 0.9310344827586207
+  },
+  "one_sided": {
+    "absent_precision": 0.8,
+    "absent_recall": 0.8421052631578947,
+    "changed_recall": 0.5714285714285714,
+    "cleared": 24,
+    "cleared_but_absent": 3,
+    "cleared_but_changed": 3,
+    "cleared_truly_present": 18,
+    "flagged": 20,
+    "flagged_counterpart_changed": 4,
+    "flagged_counterpart_present": 0,
+    "flagged_truly_absent": 16,
+    "flagged_truly_absent_not_routine": 14,
+    "gold_absent": 19,
+    "gold_absent_routine": 5,
+    "gold_changed": 7,
+    "gold_present": 18,
+    "present_precision": 0.75,
+    "shown_as_changed": 0,
+    "shown_as_changed_truly_changed": 0
+  },
+  "one_sided_confusion": {
+    "absent": {
+      "absent": 16,
+      "present": 3
+    },
+    "changed": {
+      "absent": 4,
+      "present": 3
+    },
+    "present": {
+      "present": 18
+    }
+  },
+  "one_sided_items": 44,
+  "pair_accuracy": 0.9310344827586207,
+  "pair_classes": {
+    "change": {
+      "f1": null,
+      "fn": 2,
+      "fp": 0,
+      "gold": 2,
+      "precision": null,
+      "predicted": 0,
+      "recall": 0.0,
+      "tp": 0
+    },
+    "contradiction": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "insufficient": {
+      "f1": null,
+      "fn": 0,
+      "fp": 4,
+      "gold": 0,
+      "precision": 0.0,
+      "predicted": 4,
+      "recall": null,
+      "tp": 0
+    },
+    "not_comparable": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "numerical_inconsistency": {
+      "f1": null,
+      "fn": 0,
+      "fp": 0,
+      "gold": 0,
+      "precision": null,
+      "predicted": 0,
+      "recall": null,
+      "tp": 0
+    },
+    "same": {
+      "f1": 0.9818181818181818,
+      "fn": 2,
+      "fp": 0,
+      "gold": 56,
+      "precision": 1.0,
+      "predicted": 54,
+      "recall": 0.9642857142857143,
+      "tp": 54
+    }
+  },
+  "pair_confusion": {
+    "change": {
+      "insufficient": 2
+    },
+    "same": {
+      "insufficient": 2,
+      "same": 54
+    }
+  },
+  "pair_items": 58,
+  "pair_surfacing": {
+    "f1": 0.6666666666666666,
+    "fn": 0,
+    "fp": 2,
+    "precision": 0.5,
+    "recall": 1.0,
+    "tp": 2
+  },
+  "retrieval_precision": {
+    "debt": {
+      "on_topic": 118,
+      "precision": 0.9833333333333333,
+      "statements": 120
+    }
+  },
+  "shown_to_analyst": {
+    "items": 24,
+    "precision": 0.8333333333333334,
+    "worth_review": 20
+  },
+  "threshold_sweep": {
+    "0.010": {
+      "change_accuracy": 0.9310344827586207,
+      "f1": 0.6666666666666666,
+      "fn": 0,
+      "fp": 2,
+      "precision": 0.5,
+      "recall": 1.0,
+      "surfaced": 4,
+      "tp": 2
+    },
+    "0.025": {
+      "change_accuracy": 0.9310344827586207,
+      "f1": 0.6666666666666666,
+      "fn": 0,
+      "fp": 2,
+      "precision": 0.5,
+      "recall": 1.0,
+      "surfaced": 4,
+      "tp": 2
+    },
+    "0.050": {
+      "change_accuracy": 0.9310344827586207,
+      "f1": 0.6666666666666666,
+      "fn": 0,
+      "fp": 2,
+      "precision": 0.5,
+      "recall": 1.0,
+      "surfaced": 4,
+      "tp": 2
+    },
+    "0.100": {
+      "change_accuracy": 0.9310344827586207,
+      "f1": 0.6666666666666666,
+      "fn": 0,
+      "fp": 2,
+      "precision": 0.5,
+      "recall": 1.0,
+      "surfaced": 4,
+      "tp": 2
+    },
+    "0.200": {
+      "change_accuracy": 0.9310344827586207,
+      "f1": 0.6666666666666666,
+      "fn": 0,
+      "fp": 2,
+      "precision": 0.5,
+      "recall": 1.0,
+      "surfaced": 4,
+      "tp": 2
+    }
+  },
+  "variant": "c8"
+}

@@ -71,6 +71,11 @@ def main(name: str, variant: str | None = None) -> None:
     sheet = {r["id"]: r for r in read_jsonl(base / "sheet.jsonl")}
     labels = {r["id"]: r for r in read_jsonl(base / "labels.jsonl")}
     sfx = f"_{variant}" if variant else ""
+    if variant:
+        # Items a later engine produced and that were labelled afterwards (from unlabelled_<variant>.jsonl, blind).
+        for r in read_jsonl(base / f"sheet{sfx}.jsonl") or read_jsonl(base / f"unlabelled{sfx}.jsonl"):
+            if r["id"] in labels:
+                sheet.setdefault(r["id"], r)
     preds = {r["id"]: r for r in read_jsonl(base / f"predictions{sfx}.jsonl")}
     meta = json.loads((base / f"export_meta{sfx}.json").read_text(encoding="utf-8"))
     missing = sorted(set(sheet) - set(labels))

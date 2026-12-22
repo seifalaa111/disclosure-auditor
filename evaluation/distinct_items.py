@@ -23,6 +23,9 @@ def main() -> None:
     variant = sys.argv[sys.argv.index("--variant") + 1] if "--variant" in sys.argv else None
     base = EVAL / "real" / name
     sheet = {r["id"]: r for r in read_jsonl(base / "sheet.jsonl")}
+    if variant:
+        for r in read_jsonl(base / f"sheet_{variant}.jsonl"):
+            sheet.setdefault(r["id"], r)
     labels = {r["id"]: r["label"] for r in read_jsonl(base / "labels.jsonl")}
     preds = {r["id"]: r["pred"] for r in read_jsonl(base / (f"predictions_{variant}.jsonl" if variant else "predictions.jsonl"))}
 
@@ -36,6 +39,8 @@ def main() -> None:
     wrong_items, wrong_distinct = 0, set()
     pair_wrong_items, pair_wrong_distinct = 0, set()
     for i, it in sheet.items():
+        if i not in preds or i not in labels:
+            continue  # a rescore may not produce every labelled item; score_pairs reports those counts
         items[it["type"]].add(i)
         distinct[it["type"]].add(key(it))
         if i in labels and i in preds and labels[i] != preds[i]:
