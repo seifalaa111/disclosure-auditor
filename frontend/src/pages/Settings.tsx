@@ -147,31 +147,30 @@ export function SettingsPage() {
               </div>
               <h3 className="mb-1 mt-7 text-[14px] font-semibold">Provider credentials</h3>
               <p className="m-0 mb-2 text-small text-ink-600">Keys are read from the server's environment (.env) and are never shown, stored by this page or sent to the browser; only whether one is configured.</p>
-              <div className="overflow-x-auto rounded-[6px] border border-rule">
-                <table className="ledger">
-                  <thead><tr><th>Provider</th><th>Key</th><th>Verified</th><th>Data use</th></tr></thead>
-                  <tbody>
-                    {(ai.data?.providers ?? []).map((p) => (
-                      <tr key={p.name}>
-                        <td className="whitespace-nowrap font-semibold">{p.label}</td>
-                        <td className="whitespace-nowrap">{p.name === "ollama" ? <span className="text-small text-ink-600">Local, no key</span> : p.key_configured || sec[`${p.name}_api_key_configured`] ? <span className="text-small text-ok">Configured</span> : <span className="text-small text-ink-500">Not configured</span>}</td>
-                        <td className="max-w-[300px] text-small text-ink-600">{p.verified}</td>
-                        <td className="max-w-[360px] text-small text-ink-600">{p.data_note}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ul className="m-0 list-none divide-y divide-rule rounded-[6px] border border-rule p-0">
+                {(ai.data?.providers ?? []).map((p) => (
+                  <li key={p.name} className="px-4 py-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <span className="font-semibold">{p.label}</span>
+                      {p.name === "ollama" ? <span className="text-small text-ink-600">Local, no key</span> : p.key_configured || sec[`${p.name}_api_key_configured`] ? <span className="text-small text-ok">Key configured</span> : <span className="text-small text-ink-500">No key configured</span>}
+                    </div>
+                    <dl className="m-0 mt-1.5 grid gap-x-4 gap-y-1 text-small text-ink-600 sm:grid-cols-[5.5rem_minmax(0,1fr)]">
+                      <dt className="font-semibold text-ink-500">Verified</dt><dd className="m-0">{p.verified}</dd>
+                      <dt className="font-semibold text-ink-500">Data use</dt><dd className="m-0">{p.data_note}</dd>
+                    </dl>
+                  </li>
+                ))}
+              </ul>
             </Section>
 
             <Section id="usage" title="Usage and cost" sub="Token counts as reported by each provider. Cost is an estimate from published per-token prices, not a bill; free-tier calls are recorded at zero.">
-              {usage.isPending ? <SkeletonRows rows={2} cols={6} /> : usage.data && usage.data.items.length ? (
+              {usage.isPending ? <SkeletonRows rows={2} cols={4} /> : usage.data && usage.data.items.length ? (
                 <div className="overflow-x-auto rounded-[6px] border border-rule">
                   <table className="ledger">
-                    <thead><tr><th>Model</th><th>Task</th><th className="r">Calls</th><th className="r">Succeeded</th><th className="r">Input tokens</th><th className="r">Output tokens</th><th className="r">Estimated cost</th></tr></thead>
+                    <thead><tr><th>Model and task</th><th className="r">Succeeded</th><th className="r">Tokens in / out</th><th className="r">Estimated cost</th></tr></thead>
                     <tbody>
                       {usage.data.items.map((u, i) => (
-                        <tr key={i}><td className="code">{u.model}</td><td className="text-small">{TASK[u.task] ?? u.task}</td><td className="r">{int(u.calls)}</td><td className="r">{int(u.succeeded)}</td><td className="r">{int(u.input_tokens)}</td><td className="r">{int(u.output_tokens)}</td><td className="r">{u.cost_usd_estimate === 0 ? "None (free tier)" : `$${u.cost_usd_estimate.toFixed(4)}`}</td></tr>
+                        <tr key={i}><td><span className="code block whitespace-nowrap">{u.model}</span><span className="block text-small text-ink-600">{TASK[u.task] ?? u.task}</span></td><td className="r whitespace-nowrap">{int(u.succeeded)} of {int(u.calls)}</td><td className="r whitespace-nowrap">{int(u.input_tokens)} / {int(u.output_tokens)}</td><td className="r whitespace-nowrap">{u.cost_usd_estimate === 0 ? "None (free tier)" : `$${u.cost_usd_estimate.toFixed(4)}`}</td></tr>
                       ))}
                     </tbody>
                   </table>

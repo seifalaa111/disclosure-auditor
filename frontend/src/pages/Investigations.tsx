@@ -375,34 +375,34 @@ function RunsTab({ invId }: { invId: number }) {
   const runs = [...(ledger.data?.runs ?? [])].reverse();
   if (!runs.length) return <EmptyState text="This investigation has not been run yet." />;
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6 max-xl:grid-cols-1">
-      <section aria-labelledby="runlog">
-        <h3 id="runlog" className="mb-2 text-[13.5px] font-semibold">Run log</h3>
-        <ol className="m-0 flex list-none flex-col gap-3 p-0">
-          {runs.map((r) => <RunCard key={r.id} r={r} />)}
-        </ol>
-      </section>
+    <div className="flex flex-col gap-7">
       <section aria-labelledby="across">
         <h3 id="across" className="mb-1 text-[13.5px] font-semibold">Findings across runs</h3>
         <p className="mb-2 text-small text-ink-600">A finding keeps its number and fingerprint when the same evidence is found again, so its review carries over to the next run.</p>
         <div className="panel overflow-x-auto">
           <table className="ledger">
-            <thead><tr><th>Finding</th><th>Subject</th>{ledger.data.runs.map((r) => <th key={r.id} className="text-center">Run {r.run_number}</th>)}<th>Review</th></tr></thead>
+            <thead><tr><th>Finding</th><th>Subject</th><th>Review</th>{ledger.data.runs.map((r) => <th key={r.id} className="text-center">Run {r.run_number}</th>)}</tr></thead>
             <tbody>
               {ledger.data.items.map((l) => (
                 <tr key={l.fingerprint} className={cx(!l.in_latest_run && "text-ink-500")}>
                   <td className="ident whitespace-nowrap"><Link to={`/investigations/${invId}/findings/${l.last_finding_id}`}>{l.display_id}</Link></td>
-                  <td className="max-w-[340px] truncate">{l.title.split(":")[0]}</td>
+                  <td className="max-w-[200px] truncate xl:max-w-[420px]">{l.title.split(":")[0]}</td>
+                  <td className="whitespace-nowrap">{l.status !== "unreviewed" ? <StatusChip status={l.status} compact /> : <span className="text-small text-ink-500">Unreviewed</span>}</td>
                   {ledger.data.runs.map((r) => {
                     const a = l.appearances.find((x) => x.run_number === r.run_number);
                     return <td key={r.id} className="text-center">{a ? <Tip content={`${CATEGORY[a.category].label}, ${STATUS[a.status].label}`}><span tabIndex={0} className="inline-flex"><CategoryGlyph category={a.category} /></span></Tip> : <span className="text-small text-ink-300">absent</span>}</td>;
                   })}
-                  <td>{l.status !== "unreviewed" ? <StatusChip status={l.status} compact /> : <span className="text-small text-ink-500">Unreviewed</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      </section>
+      <section aria-labelledby="runlog">
+        <h3 id="runlog" className="mb-2 text-[13.5px] font-semibold">Run log</h3>
+        <ol className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,540px),1fr))] gap-3 p-0">
+          {runs.map((r) => <RunCard key={r.id} r={r} />)}
+        </ol>
       </section>
     </div>
   );

@@ -130,8 +130,8 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-TST-02 | Integration tests (8 areas) | 5-12 | backend/tests/integration | DONE | pytest -m live output | Real SEC: 14 passed on SQLite (121 s) and on PostgreSQL (156 s), 2026-12-22; map in docs/TESTING.md |
 | R-TST-03 | E2E real journey (10 steps) | 12 | design/prototype/app-e2e.mjs, app-search.mjs, app-flows.mjs | DONE | Script output | Twice back to back: Nike (never ingested; fetched and processed through the UI) 15 of 15, Microsoft 15 of 15; search 4 of 4; evidence and review flows 13 of 13; step map in docs/TESTING.md |
 | R-TST-04 | 18 critical edge cases | 5-12 | backend/tests | DONE | Named tests | All 18 mapped to named tests in docs/TESTING.md; 6 written in Phase 12 (test_edge_cases.py) |
-| R-EVL-01 | Labeled dataset, 7 case types, synthetic and real clearly labelled | 13 | evaluation/ | NOT STARTED | Dataset files | |
-| R-EVL-02 | Precision, recall, F1, alignment, numeric fidelity, retrieval, evidence coverage, class-level | 13 | evaluation/ | NOT STARTED | Eval report | |
+| R-EVL-01 | Labeled dataset, 7 case types, synthetic and real clearly labelled | 13 | evaluation/ | DONE | Dataset files | `evaluation/synthetic/cases.jsonl`: 40 SYNTHETIC cases over all 7 case types (6 each, insufficient evidence 4); REAL: 205 Costco, Target and Starbucks pairs plus one-sided items, blind labels committed before predictions (`evaluation/real/`, LABEL_GUIDE.md); retrieval pool of 103 labelled statements; DATASET_CARD.md |
+| R-EVL-02 | Precision, recall, F1, alignment, numeric fidelity, retrieval, evidence coverage, class-level | 13 | evaluation/ | DONE | Eval report | docs/EVALUATION_REPORT.md: P/R/F1 and class-level tables per set (held-out and development kept apart), alignment precision 1.00 (0 of 205 misaligned), numeric fidelity 1,407 of 1,407 figures at stored offsets and XBRL agreement, retrieval P@k/recall/nDCG on a pooled set, evidence coverage 79 of 79, baselines on the same items, error analysis; contradiction and numerical inconsistency measured on SYNTHETIC only (absent from the real sets, stated) |
 | R-SECU-01 | Env secrets, input validation, secure logging, API protection, timeouts, rate limit, sanitization, prompt-injection defenses, LLM output validation | 5-14 | backend | PARTIAL | Tests + audit | Env-only secrets, redacted logs, settings API reports only whether secrets are configured, optional bearer token, 127.0.0.1 bind, CORS to the dev origin, identity-based rate limits on mutating calls with trusted-proxy handling (R-RATE-01), idempotent reviews, request validation, LIKE-escaped search, escaped HTML report with CSP, LLM data blocks + output validation. Independent audit in Phase 14 |
 | R-SECU-02 | Never assert fraud | 1-11 | copy, engine | PARTIAL | Copy review | Engine titles and explanations, LLM validation (misconduct assertions rejected) and report disclaimer checked by tests; UI copy in Phase 11 |
 | R-AUD-01 | FINAL_TECHNICAL_AUDIT.md matrix with 20 areas | 14 | docs | NOT STARTED | Doc | |
@@ -155,7 +155,7 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | 12 | Frontend exceptional and complete | R-FE-01..07 | NOT STARTED |
 | 13 | Backend and frontend together | R-FE-01, R-TST-03 | NOT STARTED |
 | 14 | Edge cases tested | R-TST-04 | NOT STARTED |
-| 15 | Evaluation produces measurable results | R-EVL-01..02 | NOT STARTED |
+| 15 | Evaluation produces measurable results | R-EVL-01..02 | DONE (Phase 13, docs/EVALUATION_REPORT.md) |
 | 16 | Independent audit done | R-AUD-01 | NOT STARTED |
 | 17 | Reproducible setup | R-DEL-01 | NOT STARTED |
 | 18 | Limitations documented | R-DEL-01 | NOT STARTED |

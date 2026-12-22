@@ -68,7 +68,7 @@ export function FilingsPage() {
               <tbody>
                 {q.data.items.map((f) => (
                   <tr key={f.accession_number} data-link className="cursor-pointer" onClick={() => nav(`/filings/${f.accession_number}`)}>
-                    <td className="whitespace-nowrap font-semibold">{f.company?.name}</td>
+                    <td className="min-w-[150px] font-semibold">{f.company?.name}</td>
                     <td><FormTag form={f.form} /></td>
                     <td className="r">{f.fiscal_year ? `FY${f.fiscal_year}` : "n/a"}</td>
                     <td className="whitespace-nowrap text-small">{longDate(f.report_date)}</td>
