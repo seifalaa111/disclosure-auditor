@@ -47,7 +47,7 @@ from .temporal import claim_period, is_multi_period, number_period, period_menti
 
 logger = logging.getLogger(__name__)
 
-EXTRACTOR_VERSION = "c4"  # c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
+EXTRACTOR_VERSION = "c5"  # c5: "by $X" is a change only after a verb of change ("exceeded ... by $450 million" is a level). Earlier, c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
 TARGET_ITEMS = {"1", "1A", "1C", "3", "7", "7A", "8", "I-1", "I-2", "I-3", "II-1", "II-1A"}
 # expectation: management states what it expects ("expects", "anticipates");
 # forward_looking: a plan, target or projection ("will", "plans to", "projected").
@@ -154,7 +154,14 @@ def find_scope(text: str) -> dict:
 
 CHANGE_BEFORE_RE = re.compile(
     r"\b(increased|decreased|grew|declined|rose|fell|dropped|up|down|higher|lower|increase of|decrease of|growth of|"
-    r"decline of|change of|improved|reduced|by)\s+(?:by\s+)?(?:approximately\s+|about\s+)?[$\u20ac\u00a3]?\s*$",
+    r"decline of|change of|improved|reduced)\s+(?:by\s+)?(?:approximately\s+|about\s+)?[$\u20ac\u00a3]?\s*$",
+    re.I,
+)
+# "by $X" is a change only after a verb of change ("would increase our earnings before income taxes by $5 million",
+# "partially offset by $200 million"); "exceeded our floating rate debt by approximately $450 million" is a level.
+BY_CHANGE_RE = re.compile(
+    r"\b(?:increas\w*|decreas\w*|grew|grow\w*|declin\w*|rose|rise[sn]?|fell|fall\w*|dropped|improv\w*|reduc\w*|lower\w*|"
+    r"rais\w*|chang\w*|offset|driven)\s+(?:[\w'()/,-]+\s+){0,6}?by\s+(?:approximately\s+|about\s+)?[$\u20ac\u00a3]?\s*$",
     re.I,
 )
 
@@ -175,7 +182,7 @@ def number_role(text: str, start: int, end: int | None = None) -> str:
         off = max(0, start - 60)
         return number_role(text, off + m.start(1), off + m.end(1))
     window = text[max(0, start - 40): start]
-    if CHANGE_BEFORE_RE.search(window):
+    if CHANGE_BEFORE_RE.search(window) or BY_CHANGE_RE.search(text[max(0, start - 90): start]):
         return "change"
     if end is not None and CHANGE_AFTER_RE.search(text[end: end + 30]):
         return "change"

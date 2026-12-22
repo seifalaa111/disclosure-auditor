@@ -320,6 +320,16 @@ def text_track(rc: RunContext) -> None:
                 _unmatched(rc, a, b, c, vecs.get(c.id), earlier_side=False)
 
 
+@dataclass
+class _Found:
+    """Alignment record for a counterpart found by the filing-wide search (same fields _text_pair reads)."""
+    identical: bool
+    ambiguous: bool
+    score: float
+    components: dict
+    alternatives: list
+
+
 def _weak(al) -> bool:
     """An alignment whose statements only share a topic: low meaning similarity, or ambiguous and not clearly the same."""
     d = (al.components or {}).get("dense")
@@ -328,8 +338,11 @@ def _weak(al) -> bool:
     return d < WEAK_DENSE or (al.ambiguous and d < COUNTERPART_DENSE)
 
 
-def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al) -> None:
-    rc.counts["text_pairs"] += 1
+def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al, *, figures_only: bool = False) -> int | None:
+    """Compare two aligned statements and record the comparison. With figures_only (a counterpart found by the
+    filing-wide search), nothing is recorded unless the figures show a change or an inconsistency: the statement
+    already counts as moved or reworded, and only a figure that moved with it needs a finding. Returns the
+    comparison id when one was recorded."""
     pa, pb = claim_periods(ca, cb, rc.cal, a.report_date, b.report_date)
     rel = relation(ca, cb, pa, pb, rc.cal)
     pairing = pair_numbers(ca.numbers or [], cb.numbers or [], rc.cal, a.report_date, b.report_date)
@@ -339,6 +352,11 @@ def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al) -
                                a_scope=ca.scope, b_scope=cb.scope, relation=rel, pairing=pairing, semantic=sem,
                                threshold=rc.cfg["change_threshold"], use_nli=use_nli, a_has_numbers=bool(ca.numbers), b_has_numbers=bool(cb.numbers),
                                point_threshold=rc.cfg["point_threshold"])
+    if figures_only and dec.category not in (C.MATERIAL_CHANGE, C.NUMERICAL_INCONSISTENCY):
+        return None
+    rc.counts["text_pairs"] += 1
+    if figures_only:
+        rc.counts["moved_with_changed_figures"] = rc.counts.get("moved_with_changed_figures", 0) + 1
     # Rules-only decision recorded next to the NLI-assisted one, for the Phase 13 ablation.
     rules_only = C.classify_text_pair(identical=al.identical, ambiguous=al.ambiguous, a_modality=ca.modality, b_modality=cb.modality,
                                       a_scope=ca.scope, b_scope=cb.scope, relation=rel, pairing=pairing, semantic=sem,
@@ -352,7 +370,7 @@ def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al) -
                             outcome_reason="; ".join(dec.reasons))
     if dec.outcome == "stable":
         rc.counts["stable"] += 1
-        return
+        return cmp_row.id
     if dec.outcome == "suppressed":
         rc.counts["suppressed"] += 1
     # A text change on a tagged figure is the same event as the XBRL change: attach instead of duplicating.
@@ -363,7 +381,7 @@ def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al) -
         fd.evidence.append(claim_evidence("context", ca, da, a, label=f"Related statement, {_fy(a)}"))
         fd.evidence.append(claim_evidence("context", cb, db, b, label=f"Related statement, {_fy(b)}"))
         cmp_row.outcome_reason += f"; attached to XBRL finding for fact {later_fact}"
-        return
+        return cmp_row.id
     direction = None
     delta = None
     if dec.numeric:
@@ -401,6 +419,7 @@ def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al) -
             of = a if oc.filing_id == a.id else b
             d.evidence.append(claim_evidence("context", oc, rc.docs[of.id], of, label=f"Alternative match (score {alt['score']:.2f})"))
     rc.drafts.append(d)
+    return cmp_row.id
 
 
 def _matching_fact_draft(rc: RunContext, dec: C.Decision) -> Draft | None:
@@ -520,15 +539,26 @@ def _unmatched(rc: RunContext, a: Filing, b: Filing, c: Claim, vec, *, earlier_s
     # A near-duplicate sentence that is not a claim (reworded out of the topic filter, or a table footnote) is not an absence.
     in_text = None if found or in_table else rc.sentences(other.id).best(c.text)
     kind = "omission" if earlier_side else "new_disclosure"
+    # A counterpart found elsewhere is not an absence, but its figures may still have moved ("$5 million" one year,
+    # "$17 million" the next in the reworded sentence): compare them as a pair.
+    followup = None
+    if found:
+        ca, cb = (c, best) if earlier_side else (best, c)
+        fa, fb = (a, b) if ca.filing_id == a.id else (b, a)
+        al = _Found(identical=normalize_for_hash(ca.text) == normalize_for_hash(cb.text), ambiguous=False, score=best_score,
+                    components={**best_comp, "found_by": "filing_wide_search"}, alternatives=[])
+        followup = _text_pair(rc, fa, fb, ca, cb, al, figures_only=True)
     cmp_row = rc.comparison(kind=kind, earlier_claim_id=c.id if earlier_side else (best.id if best else None),
                             later_claim_id=(best.id if best else None) if earlier_side else c.id, earlier_fiscal_year=a.fiscal_year,
                             later_fiscal_year=b.fiscal_year, subject=c.subject, alignment_score=best_score,
                             components={"best_counterpart": best.id if best else None, "best_score": best_score, "best_components": best_comp,
                                         "search": trace, "table_counterpart": in_table.as_dict() if in_table else None,
-                                        "text_counterpart": in_text.as_dict() if in_text else None},
+                                        "text_counterpart": in_text.as_dict() if in_text else None,
+                                        "followup_comparison_id": followup},
                             temporal_relation=None, numeric={}, semantic={},
                             outcome="stable" if found or in_table or in_text else "finding",
-                            outcome_reason=("Found elsewhere in the other filing (moved or reworded)" if found else
+                            outcome_reason=(("Found elsewhere in the other filing (moved or reworded)" +
+                                             (f"; its figures changed, compared as a pair in comparison {followup}" if followup else "")) if found else
                                             f"Found in a table of the other filing: row '{in_table.label}' carries {in_table.figure}" if in_table else
                                             f"Found as a near-identical sentence outside the topic's statements (word coverage {in_text.coverage:.2f})" if in_text else
                                             "No counterpart found filing-wide"))

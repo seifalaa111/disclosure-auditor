@@ -121,7 +121,9 @@ def main(name: str, variant: str | None = None) -> None:
     op = [preds[i]["pred"] for i in ones]
     routine = [bool(labels[i].get("routine")) for i in ones]
     res["one_sided_confusion"] = confusion(og, op)
+    # Surfaced one-sided items: flagged as absent, or the counterpart found and its figures shown as changed.
     flagged = [i for i, p in zip(ones, op) if p == "absent"]
+    changed = [i for i, p in zip(ones, op) if p == "changed"]
     cleared = [i for i, p in zip(ones, op) if p == "present"]
     res["one_sided"] = {
         "flagged": len(flagged),
@@ -129,6 +131,8 @@ def main(name: str, variant: str | None = None) -> None:
         "flagged_truly_absent_not_routine": sum(1 for i in flagged if labels[i]["label"] == "absent" and not labels[i].get("routine")),
         "flagged_counterpart_changed": sum(1 for i in flagged if labels[i]["label"] == "changed"),
         "flagged_counterpart_present": sum(1 for i in flagged if labels[i]["label"] == "present"),
+        "shown_as_changed": len(changed),
+        "shown_as_changed_truly_changed": sum(1 for i in changed if labels[i]["label"] == "changed"),
         "cleared": len(cleared),
         "cleared_truly_present": sum(1 for i in cleared if labels[i]["label"] == "present"),
         "cleared_but_absent": sum(1 for i in cleared if labels[i]["label"] == "absent"),
@@ -140,9 +144,10 @@ def main(name: str, variant: str | None = None) -> None:
     o["absent_precision"] = o["flagged_truly_absent"] / o["flagged"] if o["flagged"] else None
     o["absent_recall"] = o["flagged_truly_absent"] / o["gold_absent"] if o["gold_absent"] else None
     o["present_precision"] = o["cleared_truly_present"] / o["cleared"] if o["cleared"] else None
+    o["changed_recall"] = (o["shown_as_changed_truly_changed"] + o["flagged_counterpart_changed"]) / o["gold_changed"] if o["gold_changed"] else None
 
     # Everything shown to an analyst by default (pairs surfaced plus one-sided flagged): how much deserves review?
-    shown = [i for i in aligned if preds[i]["pred"] in SURFACED] + flagged + [i for i in mis if preds[i]["pred"] in SURFACED]
+    shown = [i for i in aligned if preds[i]["pred"] in SURFACED] + flagged + changed + [i for i in mis if preds[i]["pred"] in SURFACED]
     worth = [i for i in shown if labels[i]["label"] in SHOULD_SURFACE or (labels[i]["label"] in ("absent", "changed") and not labels[i].get("routine"))]
     res["shown_to_analyst"] = {"items": len(shown), "worth_review": len(worth), "precision": len(worth) / len(shown) if shown else None}
 

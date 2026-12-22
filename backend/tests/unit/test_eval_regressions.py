@@ -130,3 +130,28 @@ def test_restated_or_figure_keeps_the_role_of_the_figure_before_it():
     assert [n["role"] for n in a.numbers] == ["change", "change"]
     a = claim("Cash dividends declared in 2025 totaled $2,183 or $4.92 per share.", 2025)
     assert [n["role"] for n in a.numbers] == ["level", "level"]
+
+
+def test_exceeded_by_an_amount_is_a_level_that_can_change():
+    # Target 1aa4a11727 (Phase 13 held-out set; gold: change). "by approximately $450 million" after "exceeded" is the
+    # size of the net position, a level; it was read as a delta and so never compared. Fixed after the Target scoring.
+    from app.claims.extractor import number_role
+    ye = {2023: date(2024, 2, 3), 2024: date(2025, 2, 1)}
+    cal = FiscalCalendar(ye)
+    ta = "As of February 3, 2024, our floating rate short-term investments exceeded our floating rate debt by approximately $450 million."
+    tb = ("As of February 1, 2025, our floating rate short-term investments exceeded our floating rate debt obligations by "
+          "approximately $1.7 billion.")
+    a = build_claim(ta, 0, len(ta), SEC, (0, len(ta)), filing_fy=2023, period_end=ye[2023], fact_spans=[])
+    b = build_claim(tb, 0, len(tb), SEC, (0, len(tb)), filing_fy=2024, period_end=ye[2024], fact_spans=[])
+    assert a.numbers[0]["role"] == b.numbers[0]["role"] == "level"
+    pairing = pair_numbers(a.numbers, b.numbers, cal, ye[2023], ye[2024])
+    dec = C.classify_text_pair(identical=False, ambiguous=False, a_modality=a.modality, b_modality=b.modality, a_scope=a.scope,
+                               b_scope=b.scope, relation="different", pairing=pairing, semantic={}, threshold=0.05, use_nli=False,
+                               a_has_numbers=True, b_has_numbers=True, point_threshold=1.0)
+    assert dec.category == C.MATERIAL_CHANGE, dec.reasons
+    # A verb of change before "by" still makes a change figure.
+    t = "A 1 percentage point increase in floating interest rates would increase our earnings before income taxes by $5 million."
+    i = t.index("$5")
+    assert number_role(t, i, i + 2) == "change"
+    t = "Revenue increased by $3.1 billion in 2024."
+    assert number_role(t, t.index("$3.1"), t.index("$3.1") + 4) == "change"

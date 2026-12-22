@@ -61,6 +61,8 @@ def main(name: str, run_ids: list[int], variant: str | None = None) -> None:
                     return {"fiscal_year": cl.fiscal_year, "section": cl.section_code, "text": cl.text,
                             "accession": acc[cl.filing_id], "key": claim_key(acc[cl.filing_id], cl.start_offset, cl.end_offset)}
 
+                if c.kind == "text_pair" and (c.components or {}).get("found_by") == "filing_wide_search":
+                    continue  # scored through the one-sided item whose counterpart it is (followup_comparison_id)
                 if c.kind == "text_pair":
                     a, b = side(ca, c.earlier_fiscal_year), side(cb, c.later_fiscal_year)
                     iid = item_id("pair", inv.topic_key, a["key"], b["key"])
@@ -92,8 +94,11 @@ def main(name: str, run_ids: list[int], variant: str | None = None) -> None:
                                   "statement": st, "other_fiscal_year": other_fy,
                                   "other_filing_id": other_filing.id if other_filing else None,
                                   "other_accession": other_filing.accession_number if other_filing else None})
+                    fu = (c.components or {}).get("followup_comparison_id")
+                    fuc = s.get(Comparison, fu) if fu else None
+                    pred = "absent" if c.outcome == "finding" else ("changed" if fuc is not None and fuc.outcome == "finding" else "present")
                     preds.append({"id": iid, "run_id": rid, "comparison_id": c.id, "kind": c.kind, "outcome": c.outcome,
-                                  "pred": "absent" if c.outcome == "finding" else "present", "category": f.category if f else None,
+                                  "pred": pred, "category": f.category if f else None, "followup_comparison_id": fu,
                                   "reason": c.outcome_reason, "key": st["key"]})
     out = EVAL / "real" / name
     if variant:
