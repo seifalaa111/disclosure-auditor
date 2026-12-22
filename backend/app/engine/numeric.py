@@ -74,7 +74,75 @@ def _comparable_kinds(a: Period, b: Period) -> bool:
     return True
 
 
-def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_end: date | None, b_end: date | None) -> NumberPairing:
+LABEL_STOP = frozenset("""the and was were for of in on at to our its with from by as an is are which that this these those
+fiscal year years total approximately about million billion thousand compared respectively also had has have been be
+than while during including include includes related other new prior period ended ending end net""".split())
+WORD_RE = re.compile(r"[a-z]{3,}")
+SCALE_STEPS = (3, 6, 9)
+
+
+def _labels(nums: list[dict], text: str | None, base: int) -> list[frozenset]:
+    """The words just before each figure ("net sales were", "operating income was"), back to the previous figure or
+    at most 60 characters: what the figure measures, used to pair figures when a sentence is reordered."""
+    if not text:
+        return [frozenset() for _ in nums]
+    order = sorted(range(len(nums)), key=lambda i: nums[i].get("start") or 0)
+    out: list[frozenset] = [frozenset()] * len(nums)
+    prev_end = 0
+    for i in order:
+        start = (nums[i].get("start") or 0) - base
+        if not 0 <= start <= len(text):
+            return [frozenset() for _ in nums]
+        lo = max(prev_end, start - 60)
+        out[i] = frozenset(w for w in WORD_RE.findall(text[lo:start].lower()) if w not in LABEL_STOP)
+        prev_end = max(prev_end, (nums[i].get("end") or start) - base)
+    return out
+
+
+def _by_label(A: list, ia: list[int], B: list, ib: list[int]) -> list[tuple[int, int]] | None:
+    """The one-to-one pairing of equal-sized groups that maximises label overlap, when it beats the positional
+    pairing; None when labels do not tell the figures apart better than their order does."""
+    from itertools import permutations
+
+    if len(ia) != len(ib) or len(ia) < 2 or len(ia) > 6:
+        return None
+
+    def sim(i: int, j: int) -> float:
+        la, lb = A[i][2], B[j][2]
+        return len(la & lb) / len(la | lb) if la and lb else 0.0
+
+    positional = sum(sim(i, j) for i, j in zip(ia, ib))
+    best, best_score = None, positional
+    for perm in permutations(ib):
+        score = sum(sim(i, j) for i, j in zip(ia, perm))
+        if score > best_score + 1e-9:
+            best, best_score = list(zip(ia, perm)), score
+    return best
+
+
+def _scale_convention_differs(na: dict, nb: dict) -> bool:
+    """"$2,183 million" against "$2,183" written in a table in millions: the scales differ and the values differ by
+    exactly a power of a thousand, which is a presentation convention, not a change."""
+    if (na.get("scale") or 0) == (nb.get("scale") or 0):
+        return False
+    va, vb = abs(na.get("value") or 0), abs(nb.get("value") or 0)
+    if not va or not vb:
+        return False
+    ratio = max(va, vb) / min(va, vb)
+    return any(abs(ratio / 10 ** k - 1) <= 0.005 for k in SCALE_STEPS)
+
+
+def _add(out: "NumberPairing", relation: str, na: dict, nb: dict, pa: Period, pb: Period, key: tuple) -> None:
+    if _scale_convention_differs(na, nb):
+        out.not_comparable.append({"key": list(key), "reason": f"scale convention differs ({na.get('raw')} vs {nb.get('raw')}): "
+                                   "one figure states its scale, the other is written in a table's units"})
+        return
+    out.pairs.append(NumberPair(relation, na, nb, pa, pb,
+                                compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
+
+
+def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_end: date | None, b_end: date | None, *,
+                 a_text: str | None = None, b_text: str | None = None, a_base: int = 0, b_base: int = 0) -> NumberPairing:
     """Pair figures of two aligned claims.
 
     Within one key (unit, currency, basis, role): figures for the same period are paired (restatement check);
@@ -88,10 +156,10 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
     out = NumberPairing()
     ga: dict[tuple, list] = defaultdict(list)
     gb: dict[tuple, list] = defaultdict(list)
-    for n in a_nums:
-        ga[number_key(n)].append((n, from_claim_period(n.get("period") or {}, cal, a_end)))
-    for n in b_nums:
-        gb[number_key(n)].append((n, from_claim_period(n.get("period") or {}, cal, b_end)))
+    for n, lab in zip(a_nums, _labels(a_nums, a_text, a_base)):
+        ga[number_key(n)].append((n, from_claim_period(n.get("period") or {}, cal, a_end), lab))
+    for n, lab in zip(b_nums, _labels(b_nums, b_text, b_base)):
+        gb[number_key(n)].append((n, from_claim_period(n.get("period") or {}, cal, b_end), lab))
     for key in set(ga) | set(gb):
         A, B = ga.get(key, []), gb.get(key, [])
         if not A or not B:
@@ -112,16 +180,15 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
                             out.not_comparable.append({"key": list(key), "reason": "different number of figures for the same period", "period": pa.label()})
                         else:
                             for i, j in matched:
-                                na, nb = A[i][0], B[j][0]
-                                out.pairs.append(NumberPair("same_period", na, nb, pa, pb,
-                                                            compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
+                                _add(out, "same_period", A[i][0], B[j][0], pa, pb, key)
                         used_a.update(ia)
                         used_b.update(ib)
                         continue
-                    for i, j in zip(ia, ib):
-                        na, nb = A[i][0], B[j][0]
-                        out.pairs.append(NumberPair("same_period", na, nb, pa, pb,
-                                                    compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
+                    # Several figures for one period: equal values pair first (a reordered sentence restates nothing),
+                    # then what each figure measures, and only then their order.
+                    order = (_match_by_value(A, ia, B, ib) if len(ia) > 1 else None) or _by_label(A, ia, B, ib) or list(zip(ia, ib))
+                    for i, j in order:
+                        _add(out, "same_period", A[i][0], B[j][0], pa, pb, key)
                         used_a.add(i)
                         used_b.add(j)
         # Within-period pairs: a dated figure inside the other side's fiscal-year span, same value.
@@ -140,9 +207,7 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
                     continue
                 for x, y in matched:
                     i, j = (x, y) if inner is ia else (y, x)
-                    na, nb = A[i][0], B[j][0]
-                    out.pairs.append(NumberPair("within_period", na, nb, pa, pb,
-                                                compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
+                    _add(out, "within_period", A[i][0], B[j][0], pa, pb, key)
                 used_a.update(ia)
                 used_b.update(ib)
                 within.update({("a", id(ia)), ("b", id(ib))})
@@ -154,10 +219,8 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
                 continue  # the latest figures were already explained as one event inside the other side's year
             if pb.end > pa.end and _comparable_kinds(pa, pb):
                 if len(ia) == len(ib):
-                    for i, j in zip(ia, ib):
-                        na, nb = A[i][0], B[j][0]
-                        out.pairs.append(NumberPair("change", na, nb, pa, pb,
-                                                    compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
+                    for i, j in _by_label(A, ia, B, ib) or list(zip(ia, ib)):
+                        _add(out, "change", A[i][0], B[j][0], pa, pb, key)
                 else:
                     out.not_comparable.append({"key": list(key), "reason": "different number of figures; positions cannot be matched"})
             elif pb.end > pa.end:
@@ -191,9 +254,9 @@ def _inside(p: Period, q: Period) -> bool:
     return ANNUAL_DAYS[0] <= days <= ANNUAL_DAYS[1] and q.start <= p.end <= q.end
 
 
-def _buckets(items: list[tuple[dict, Period]]) -> list[tuple[Period, list[int]]]:
+def _buckets(items: list[tuple]) -> list[tuple[Period, list[int]]]:
     buckets: list[tuple[Period, list[int]]] = []
-    for i, (_, p) in enumerate(items):
+    for i, (_, p, *_) in enumerate(items):
         if p.kind not in ("instant", "duration"):
             continue
         for bp, ix in buckets:
@@ -224,6 +287,7 @@ class FactRow:
     start_offset: int | None
     end_offset: int | None
     decimals: int | None
+    scale: int | None = None  # inline XBRL scale attribute: the displayed number times 10**scale is the value
 
 
 def load_facts(session: Session, filings: list[Filing], concepts: tuple[str, ...]) -> dict[int, list[FactRow]]:
@@ -238,7 +302,7 @@ def load_facts(session: Session, filings: list[Filing], concepts: tuple[str, ...
         src = "inline" if has_inline else "companyfacts"
         out[f.id] = [
             FactRow(r.id, f.id, r.concept, r.unit, r.value_float, r.tolerance or 0.0, bool(r.tolerance_inferred), r.period_start, r.period_end,
-                    r.dims_key or "", r.source, r.start_offset, r.end_offset, r.decimals)
+                    r.dims_key or "", r.source, r.start_offset, r.end_offset, r.decimals, r.scale_attr)
             for r in rows if r.source == src and r.period_end is not None
         ]
     return out

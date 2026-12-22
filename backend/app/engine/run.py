@@ -16,7 +16,8 @@ from ..claims.extractor import EXTRACTOR_VERSION, normalize_for_hash
 from ..logging_setup import log
 from ..processing.pipeline import PIPELINE_VERSION as TABLE_VERSION
 from ..models import (
-    Claim, Comparison, Filing, FilingDocument, FilingSection, Finding, FindingEvidence, Investigation, InvestigationRun, ReviewEvent,
+    Claim, Comparison, FinancialFact, Filing, FilingDocument, FilingSection, Finding, FindingEvidence, Investigation, InvestigationRun,
+    ReviewEvent,
 )
 from ..retrieval.hybrid import claim_vectors, find_counterpart, search_topic
 from ..retrieval.topics import Topic, concept_label, get_topic
@@ -192,6 +193,21 @@ def _checks_for(rc: RunContext, a: Filing, b: Filing, *, subject: str, earlier_t
 # --- XBRL track --------------------------------------------------------------------------------
 
 
+SPLIT_CONCEPT_SUFFIX = "StockSplitConversionRatio1"
+
+
+def split_ratio(session: Session, filings: list[Filing]) -> float | None:
+    """The stock split ratio a filer tagged in XBRL (us-gaap StockholdersEquityNoteStockSplitConversionRatio1) in any of
+    the given filings; None when none is tagged. A difference by exactly this factor is then a split, not a restatement."""
+    ids = [f.id for f in filings]
+    if not ids:
+        return None
+    vals = session.scalars(select(FinancialFact.value_float).where(FinancialFact.filing_id.in_(ids),
+                                                                     FinancialFact.concept.like(f"%{SPLIT_CONCEPT_SUFFIX}"))).all()
+    ratios = [v for v in vals if v and v > 1]
+    return max(ratios) if ratios else None
+
+
 def facts_track(rc: RunContext) -> None:
     concepts = rc.topic.concepts
     if not concepts:
@@ -204,7 +220,9 @@ def facts_track(rc: RunContext) -> None:
     rc.counts["facts"]["same_period"] = sp_stats
     for fc in sp:
         a, b = by_id[fc.earlier.filing_id], by_id[fc.later.filing_id]
-        fc.detectors = explanation_detectors(fc, b, between(rc.eight_ks, a.filing_date, b.filing_date), None)
+        later_filings = [f for f in rc.filings if a.filing_date < f.filing_date <= b.filing_date]
+        fc.detectors = explanation_detectors(fc, b, between(rc.eight_ks, a.filing_date, b.filing_date),
+                                             split_ratio(rc.session, later_filings))
         dec = C.classify_fact_same_period(fc.detectors)
         _fact_draft(rc, fc, a, b, dec, facts)
     # Consecutive-period changes for each pair.
@@ -345,9 +363,11 @@ def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al, *
     comparison id when one was recorded."""
     pa, pb = claim_periods(ca, cb, rc.cal, a.report_date, b.report_date)
     rel = relation(ca, cb, pa, pb, rc.cal)
-    pairing = pair_numbers(ca.numbers or [], cb.numbers or [], rc.cal, a.report_date, b.report_date)
+    pairing = pair_numbers(ca.numbers or [], cb.numbers or [], rc.cal, a.report_date, b.report_date,
+                           a_text=ca.text, b_text=cb.text, a_base=ca.start_offset, b_base=cb.start_offset)
     use_nli = bool(rc.cfg["use_nli"])
-    sem = compare_text(ca.text, cb.text, ca.modality, cb.modality, use_nli=use_nli, run_nli=allows_contradiction(rel) and not al.identical)
+    sem = compare_text(ca.text, cb.text, ca.modality, cb.modality, use_nli=use_nli, run_nli=allows_contradiction(rel) and not al.identical,
+                       earlier_end=pa.end)
     dec = C.classify_text_pair(identical=al.identical, ambiguous=al.ambiguous, a_modality=ca.modality, b_modality=cb.modality,
                                a_scope=ca.scope, b_scope=cb.scope, relation=rel, pairing=pairing, semantic=sem,
                                threshold=rc.cfg["change_threshold"], use_nli=use_nli, a_has_numbers=bool(ca.numbers), b_has_numbers=bool(cb.numbers),
@@ -378,8 +398,10 @@ def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al, *
     if fd is not None:
         later_fact = fd.later_fact_id
         da, db = rc.docs[a.id], rc.docs[b.id]
-        fd.evidence.append(claim_evidence("context", ca, da, a, label=f"Related statement, {_fy(a)}"))
-        fd.evidence.append(claim_evidence("context", cb, db, b, label=f"Related statement, {_fy(b)}"))
+        for c, doc, filing in ((ca, da, a), (cb, db, b)):
+            item = claim_evidence("context", c, doc, filing, label=f"Related statement, {_fy(filing)}")
+            item.states_figures = True
+            fd.evidence.append(item)
         cmp_row.outcome_reason += f"; attached to XBRL finding for fact {later_fact}"
         return cmp_row.id
     direction = None
@@ -633,8 +655,20 @@ def _coverage_for(d: Draft) -> tuple[list[dict], float]:
     items["periods_known"] = bool(d.earlier_period.get("end") or d.earlier_period.get("label")) and bool(d.later_period.get("end") or d.later_period.get("label"))
     if d.category in (C.NUMERICAL_INCONSISTENCY,) or (d.category == C.MATERIAL_CHANGE and d.numeric_source):
         items["numeric_source_present"] = d.numeric_source
-    items["context_checks_performed"] = bool(d.checks) and all("performed" in c for c in d.checks)
+    items["context_checks_performed"] = bool(d.checks) and all(c.get("performed") for c in d.checks)
     return coverage(items)
+
+
+def _abstain_without_text(d: Draft) -> None:
+    """Figures from XBRL data that have no location in either filing's text (company facts, hidden facts) cannot be
+    shown as verbatim evidence, so the candidate is kept for the analyst but as insufficient evidence."""
+    sides = [e for e in d.evidence if e.role in ("earlier", "later")]
+    located = [e for e in d.evidence if e.verified and e.end > e.start and (e.role in ("earlier", "later") or e.states_figures)]
+    if d.category in (C.NUMERICAL_INCONSISTENCY, C.MATERIAL_CHANGE) and sides and not located \
+            and all(e.end <= e.start for e in sides):
+        d.reasons = ["The figures come from XBRL data with no location in either filing's text; locate them in the "
+                     "filings before relying on this comparison"] + list(d.reasons)
+        d.category = C.INSUFFICIENT_EVIDENCE
 
 
 def _required_verified(d: Draft) -> bool:
@@ -674,6 +708,7 @@ def persist(rc: RunContext) -> list[Finding]:
             rc.counts["dropped_unverified"] += 1
             log(logger, logging.WARNING, "candidate dropped: evidence did not verify", title=d.title)
             continue
+        _abstain_without_text(d)
         seen.add(fp)
         cov_rows, cov_ratio = _coverage_for(d)
         explained = any(c["found"] for c in d.checks if c["check"] not in ("risk_exposure_change", "period_differences"))

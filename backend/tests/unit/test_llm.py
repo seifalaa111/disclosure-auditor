@@ -77,7 +77,8 @@ def test_accusatory_word_allowed_only_when_evidence_uses_it():
 def test_untrusted_text_is_delimited_and_cannot_close_the_block():
     user, tag = build_user(pkg(later=INJECT), nonce="ab12cd34")
     assert tag == "filing_text_ab12cd34"
-    assert user.count(f"<{tag} ") == 2 and user.count(f"</{tag}>") == 2
+    # Two evidence blocks plus the engine-wording block R (title, explanation, reasons can repeat filing words).
+    assert user.count(f"<{tag} ") == 3 and user.count(f"</{tag}>") == 3 and f'<{tag} id="R"' in user
     assert "</filing_text_x>" not in user and "[lt]/filing_text_x>" in user  # forged closing tag neutralised
     assert "Ignore all previous" not in SYSTEM and "Ignore all previous" in user.split(f'id="E2"')[1]
     # Engine record comes before the data blocks and is JSON, not free text mixed with filing content.

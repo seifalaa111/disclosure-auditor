@@ -46,8 +46,8 @@ def decide(case: dict, use_nli: bool) -> tuple[str, str]:
         return "not_extracted", "a statement was not extracted as a claim, so no pair would be formed"
     pa, pb = claim_periods(a, b, CAL, YE[case["a_fy"]], YE[case["b_fy"]])
     rel = relation(a, b, pa, pb, CAL)
-    pairing = pair_numbers(a.numbers, b.numbers, CAL, YE[case["a_fy"]], YE[case["b_fy"]])
-    sem = compare_text(a.text, b.text, a.modality, b.modality, use_nli=use_nli, run_nli=allows_contradiction(rel))
+    pairing = pair_numbers(a.numbers, b.numbers, CAL, YE[case["a_fy"]], YE[case["b_fy"]], a_text=a.text, b_text=b.text)
+    sem = compare_text(a.text, b.text, a.modality, b.modality, use_nli=use_nli, run_nli=allows_contradiction(rel), earlier_end=pa.end)
     dec = C.classify_text_pair(identical=False, ambiguous=False, a_modality=a.modality, b_modality=b.modality, a_scope=a.scope,
                                b_scope=b.scope, relation=rel, pairing=pairing, semantic=sem, threshold=0.05, use_nli=use_nli,
                                a_has_numbers=bool(a.numbers), b_has_numbers=bool(b.numbers), point_threshold=1.0)

@@ -2,9 +2,9 @@ import type { Category, ReviewStatus } from "../api/types";
 
 // Sentence-case copy (UI_UX_SPECIFICATION section 6). Never "fraud", "misstatement" or "lie".
 export const CATEGORY: Record<Category, { label: string; short: string; text: string; mark: string; glyph: Glyph }> = {
-  potential_contradiction: { label: "Potential contradiction", short: "Contradiction", text: "var(--color-contra-t)", mark: "var(--color-contra)", glyph: "diamond" },
+  potential_contradiction: { label: "Potential contradiction", short: "Potential contradiction", text: "var(--color-contra-t)", mark: "var(--color-contra)", glyph: "diamond" },
   material_change: { label: "Material disclosure change", short: "Material change", text: "var(--color-change-t)", mark: "var(--color-change)", glyph: "disc" },
-  numerical_inconsistency: { label: "Numerical inconsistency candidate", short: "Numerical", text: "var(--color-num-t)", mark: "var(--color-num)", glyph: "square" },
+  numerical_inconsistency: { label: "Numerical inconsistency candidate", short: "Numerical candidate", text: "var(--color-num-t)", mark: "var(--color-num)", glyph: "square" },
   omission: { label: "Omission or withdrawal", short: "Omission", text: "var(--color-ink-600)", mark: "var(--color-ink-600)", glyph: "hollow-square" },
   not_comparable: { label: "Not comparable", short: "Not comparable", text: "var(--color-ink-500)", mark: "var(--color-ink-500)", glyph: "slash-circle" },
   insufficient_evidence: { label: "Insufficient evidence", short: "Insufficient", text: "var(--color-ink-500)", mark: "var(--color-ink-500)", glyph: "dotted-circle" },

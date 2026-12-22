@@ -146,7 +146,8 @@ BASIS_PATTERNS = [
     ("current", r"\bcurrent portion\b|\bpayable within (12|twelve) months\b|\bdue within one year\b"),
     ("noncurrent", r"\bnon-?current\b|\blong-term portion\b"),
     ("gross", r"\bgross\b(?! margin)"),
-    ("net", r"\bnet of\b|\b, net\b"),
+    # ", net" is a label suffix ("Property and equipment, net"), not a sentence comma before "net sales".
+    ("net", r"\bnet of\b|\b, net\b(?!\s+(?:sales|revenues?|income|loss(?:es)?|earnings|cash|interest|proceeds|increase|decrease|change|operating))"),
     ("non_gaap", r"\bnon-gaap\b|\badjusted (ebitda|earnings|operating)\b"),
     ("total", r"\btotal\b"),
 ]

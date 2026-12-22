@@ -6,12 +6,26 @@ evidence fails verification is dropped (logged), never shown.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from ..models import Claim, Filing, FilingDocument
 from .numeric import FactRow
 
 MAX_CONTEXT = 420
+SPAN_NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def span_shows_value(raw: str, value: float, scale: int | None) -> bool:
+    """The number displayed in an inline fact's span, times 10**scale, equals the tagged value (sign aside: filers
+    show negatives in parentheses or flip them with ix:sign). Spans without digits ("two", a dash for nil) pass:
+    there is no displayed number to compare. Measured on 24,952 stored facts: every span with digits matched."""
+    m = SPAN_NUMBER_RE.search(raw)
+    if not m:
+        return True
+    step = 10.0 ** (scale or 0)
+    shown = float(m.group(0).replace(",", "")) * step
+    return abs(shown - abs(value)) <= max(0.5 * step, 1e-9) + 1e-6 * abs(value)
 
 
 @dataclass
@@ -27,6 +41,7 @@ class EvidenceItem:
     label: str | None = None
     verified: bool = False
     source_url: str | None = None
+    states_figures: bool = False  # a filing sentence that states the compared figures (attached to an XBRL finding)
 
 
 def verify_slice(doc: FilingDocument, start: int, end: int, quote: str) -> bool:
@@ -59,7 +74,8 @@ def fact_evidence(role: str, r: FactRow, doc: FilingDocument | None, filing: Fil
     quote = text[s:e]
     hl = [{"start": r.start_offset, "end": r.end_offset, "kind": "xbrl_fact", "raw": text[r.start_offset:r.end_offset], "concept": r.concept}]
     item = EvidenceItem(role, filing.id, doc.id, section_id, s, e, quote, hl, label, source_url=filing.primary_document_url)
-    item.verified = verify_slice(doc, s, e, quote)
+    # The slice check alone would be circular (the quote was cut from this text); the span must also show the value.
+    item.verified = verify_slice(doc, s, e, quote) and span_shows_value(hl[0]["raw"], r.value, r.scale)
     return item
 
 

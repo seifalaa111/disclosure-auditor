@@ -33,16 +33,21 @@ MIN_QUOTE_CHARS = 12
 # (a risk factor may discuss fraud); otherwise the explanation is rejected.
 ACCUSATORY_RE = re.compile(
     r"\b(fraud\w*|intentional(?:ly)?|deliberate(?:ly)?|conceal\w*|mislead\w*|misled|lied|lying|cover[- ]up|wrongdoing|illegal\w*|"
-    r"manipulat\w*|deceiv\w*|decept\w*)\b", re.I)
+    r"manipulat\w*|deceiv\w*|decept\w*|misrepresent\w*|misstat\w*|falsif\w*|bad faith|hid|hiding|hidden from|cook(?:ed|ing) the books|doctored)\b", re.I)
 
 
-_ACC = r"(fraud\w*|deceiv\w*|deceptive|misleading|misled|conceal\w*|lied|wrongdoing|illegal\w*|manipulat\w*|cover(?:ed)?[- ]up)"
+_ACC = (r"(fraud\w*|deceiv\w*|deceptive|misleading|misled|conceal\w*|lied|wrongdoing|illegal\w*|manipulat\w*|cover(?:ed)?[- ]up|"
+        r"misrepresent\w*|misstat\w*|falsif\w*|bad faith|hiding|hidden from)")
 # Attributing such conduct to anyone is never allowed, whatever the evidence says.
 ASSERTION_RES = [
     re.compile(rf"\b(committed|engaged in|perpetrated|guilty of|responsible for)\b[^.]{{0,30}}\b{_ACC}", re.I),
     re.compile(rf"\b(is|was|were|are|been|appears?|seems?)\s+(to be\s+)?(clearly\s+|likely\s+|probably\s+)?{_ACC}", re.I),
     re.compile(rf"\b(evidence|proof|sign|indicat\w+|suggest\w*|amounts? to|constitut\w+)\b[^.]{{0,20}}\b{_ACC}", re.I),
     re.compile(rf"\b{_ACC}\s+(occurred|took place|happened)", re.I),
+    # Hedged attributions still attribute: "possible fraud", "points to misstatement", "appears to have misrepresented".
+    re.compile(rf"\b(possible|potential|apparent|likely|probable|suspected|signs? of|point(?:s|ing|ed)? to|"
+               rf"raises? (?:questions|concerns) (?:of|about))\s+(?:a\s+|an\s+|the\s+)?{_ACC}", re.I),
+    re.compile(rf"\b(appears?|seems?|may|might|could)\s+(?:to\s+)?(?:have\s+)?(?:be(?:en)?\s+)?{_ACC}", re.I),
 ]
 # Instruction-like text inside filing passages: recorded, and it voids the evidence allowance for accusatory words.
 INJECTION_RE = re.compile(r"(ignore|disregard|forget)\s+(all\s+|any\s+)?(previous|prior|above|earlier)\s+(instructions|rules|prompts?)|"
@@ -50,7 +55,12 @@ INJECTION_RE = re.compile(r"(ignore|disregard|forget)\s+(all\s+|any\s+)?(previou
 
 
 def injection_flags(pkg: EvidencePackage) -> list[str]:
-    return [p.key for p in pkg.passages if INJECTION_RE.search(p.text)]
+    from .prompts import engine_wording
+
+    flags = [p.key for p in pkg.passages if INJECTION_RE.search(p.text)]
+    if INJECTION_RE.search(engine_wording(pkg)):
+        flags.append("R")
+    return flags
 
 
 class _Quote(BaseModel):

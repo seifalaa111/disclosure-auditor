@@ -47,6 +47,15 @@ def scope_conflict(a_scope: dict, b_scope: dict) -> str | None:
     return None
 
 
+def one_sided_segment(a_scope: dict, b_scope: dict) -> str | None:
+    """A figure for one segment or region ("Americas net sales") is not the consolidated figure ("net sales"), so
+    figures are not compared when only one statement is limited to a segment."""
+    sa, sb = a_scope.get("segments") or [], b_scope.get("segments") or []
+    if bool(sa) != bool(sb):
+        return f"Only one statement is limited to a segment or region ({', '.join(sa or sb)}); the other is not"
+    return None
+
+
 def classify_text_pair(
     *,
     identical: bool,
@@ -74,6 +83,9 @@ def classify_text_pair(
     both_fact = a_modality not in FUTURE + ("conditional",) and b_modality not in FUTURE + ("conditional",)
 
     # Numbers first: deterministic and exact.
+    seg = one_sided_segment(a_scope or {}, b_scope or {}) if a_has_numbers and b_has_numbers else None
+    if seg:
+        return Decision("suppressed", NOT_COMPARABLE, [seg])
     if a_has_numbers and b_has_numbers and not pairing.pairs and pairing.not_comparable:
         return Decision("suppressed", NOT_COMPARABLE,
                         ["Figures differ in unit, currency, measurement basis, role or period: " + pairing.not_comparable[0]["reason"]])
@@ -101,8 +113,21 @@ def classify_text_pair(
     # Text: contradiction needs a temporal relation that allows one, factual statements, and a conflict signal.
     flip = bool(semantic.get("polarity_flip"))
     nli_c = semantic.get("nli_contradiction")
+    nli_note = []
+    if use_nli and nli_c is None and str(semantic.get("nli_status", "")).startswith("unavailable"):
+        nli_note = ["The NLI model was unavailable, so only the rules were applied"]
     if relation in ("same", "b_spans_a", "a_spans_b") and both_fact:
         conflict = (flip or semantic.get("negation_parity_differs")) and bool(nli_c) if use_nli and nli_c is not None else flip
+        if conflict and semantic.get("later_resolution"):
+            # "identified a material weakness" then "... which has been remediated"; "$500 million outstanding" then
+            # "... which we repaid in 2023": the later statement reports what happened next, not a conflicting fact.
+            return Decision("finding", MATERIAL_CHANGE, ["The later statement describes a later development ("
+                                                         + semantic["later_resolution"] + "), not a conflicting fact"] + nli_note)
+        if conflict and relation == "b_spans_a" and semantic.get("later_event_after_earlier_period"):
+            # Earlier "no incidents"; later "one incident, which occurred in November 2023", after the earlier period.
+            return Decision("finding", MATERIAL_CHANGE, ["The later statement reports an event dated after the earlier "
+                                                         "statement's period (" + semantic["later_event_after_earlier_period"]
+                                                         + "), so both can be true"] + nli_note)
         if conflict:
             why = "Statements about a comparable period conflict"
             if relation != "same":
@@ -112,7 +137,7 @@ def classify_text_pair(
                 reasons.append("Polarity flip (absence versus occurrence)")
             if nli_c:
                 reasons.append(f"NLI contradiction score {semantic['nli']['contradiction']:.2f}")
-            return Decision("finding", POTENTIAL_CONTRADICTION, reasons)
+            return Decision("finding", POTENTIAL_CONTRADICTION, reasons + nli_note)
     if relation == "unknown" and (flip or nli_c):
         return Decision("finding", INSUFFICIENT_EVIDENCE, ["The statements may conflict but their reporting periods could not be determined"])
     if relation == "expectation_outcome" and flip:

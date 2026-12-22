@@ -1,6 +1,6 @@
 # SYNTHETIC case set: results
 
-Commit 92c5a4d. 40 cases written by the build agent; controlled inputs, not evidence of accuracy on real filings.
+Commit 01cea18+uncommitted engine changes. 40 cases written by the build agent; controlled inputs, not evidence of accuracy on real filings.
 
 
 ## rules_only

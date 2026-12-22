@@ -47,7 +47,7 @@ from .temporal import claim_period, is_multi_period, number_period, period_menti
 
 logger = logging.getLogger(__name__)
 
-EXTRACTOR_VERSION = "c8"  # c8: a sentence of 30-39 characters must end like a sentence (c7 let headings such as "Credit Facilities and Commercial Paper" in). Earlier, c7: claim-type patterns for share repurchases, dividends paid, goodwill impairment, letters of credit, "cash and cash equivalents", cash flow, off-balance sheet arrangements; sentences of 30-39 characters kept with a figure or a strong topic signal. Earlier, c6: "\u00a5X, or $Y" marks $Y as a translation, never compared for a change. Earlier, c5: "by $X" is a change only after a verb of change ("exceeded ... by $450 million" is a level). Earlier, c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
+EXTRACTOR_VERSION = "c9"  # c9: ", net" marks a net basis only as a label suffix, not before "net sales" ("In 2022, net sales were"); 0 of 51 stored net figures changed. Earlier, c8: a sentence of 30-39 characters must end like a sentence (c7 let headings such as "Credit Facilities and Commercial Paper" in). Earlier, c7: claim-type patterns for share repurchases, dividends paid, goodwill impairment, letters of credit, "cash and cash equivalents", cash flow, off-balance sheet arrangements; sentences of 30-39 characters kept with a figure or a strong topic signal. Earlier, c6: "\u00a5X, or $Y" marks $Y as a translation, never compared for a change. Earlier, c5: "by $X" is a change only after a verb of change ("exceeded ... by $450 million" is a level). Earlier, c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
 TARGET_ITEMS = {"1", "1A", "1C", "3", "7", "7A", "8", "I-1", "I-2", "I-3", "II-1", "II-1A"}
 # expectation: management states what it expects ("expects", "anticipates");
 # forward_looking: a plan, target or projection ("will", "plans to", "projected").
@@ -194,7 +194,7 @@ def number_role(text: str, start: int, end: int | None = None) -> str:
 FORWARD_BASIS = [
     ("per_share", re.compile(r"^\S*\s+per\s+(?:diluted\s+|basic\s+)?(?:common\s+)?share\b", re.I)),
     ("current", re.compile(r"^\S*\s+(?:of which \S+ )?(?:is |was |are |were )?(?:payable|due) within (?:the next )?(?:12|twelve) months|^\S*\s+(?:is |was )?(?:classified as )?current\b", re.I)),
-    ("net", re.compile(r"^\S*\s+(?:\w+\s+){0,2}net of\b|^\S*,? net\b", re.I)),
+    ("net", re.compile(r"^\S*\s+(?:\w+\s+){0,2}net of\b|^\S*,? net\b(?!\s+(?:sales|revenues?|income|loss(?:es)?|earnings|cash|interest|proceeds|increase|decrease|change|operating))", re.I)),
     ("fair_value", re.compile(r"^\S*\s+(?:\w+\s+){0,3}(?:at|in) fair value\b", re.I)),
 ]
 
