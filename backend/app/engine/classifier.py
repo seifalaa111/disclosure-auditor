@@ -78,9 +78,12 @@ def classify_text_pair(
         return Decision("suppressed", NOT_COMPARABLE,
                         ["Figures differ in unit, currency, measurement basis, role or period: " + pairing.not_comparable[0]["reason"]])
     for p in pairing.pairs:
-        if p.relation == "same_period" and not p.comparison["within_tolerance"] and both_fact:
+        if (p.relation == "same_period" and not p.comparison["within_tolerance"] and both_fact
+                and (p.earlier.get("role") or "level") != "translation"):
             return Decision("finding", NUMERICAL_INCONSISTENCY,
                             [f"Same period ({p.earlier_period.label()}), values differ beyond rounding tolerance"], p.as_dict())
+    # A currency translation ("\u00a55.0 billion, or $33.4 million") differs with the exchange rate, so it never makes a
+    # numerical inconsistency or a change on its own; the figure in its own currency is compared.
     # A change between periods compares levels. Two stated increments ("increased $13.9 billion" one year, "increased
     # $847 million" the next) are not the same figure moving, so change-role figures never make a material change.
     changes = [p for p in pairing.pairs if p.relation == "change" and (p.earlier.get("role") or "level") == "level"

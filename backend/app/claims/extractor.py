@@ -47,7 +47,7 @@ from .temporal import claim_period, is_multi_period, number_period, period_menti
 
 logger = logging.getLogger(__name__)
 
-EXTRACTOR_VERSION = "c5"  # c5: "by $X" is a change only after a verb of change ("exceeded ... by $450 million" is a level). Earlier, c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
+EXTRACTOR_VERSION = "c6"  # c6: "\u00a5X, or $Y" marks $Y as a translation, never compared for a change. Earlier, c5: "by $X" is a change only after a verb of change ("exceeded ... by $450 million" is a level). Earlier, c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
 TARGET_ITEMS = {"1", "1A", "1C", "3", "7", "7A", "8", "I-1", "I-2", "I-3", "II-1", "II-1A"}
 # expectation: management states what it expects ("expects", "anticipates");
 # forward_looking: a plan, target or projection ("will", "plans to", "projected").
@@ -169,8 +169,10 @@ BY_CHANGE_RE = re.compile(
 CHANGE_AFTER_RE = re.compile(r"^\s*(?:net\s+)?(?:increase|decrease|decline|reduction|rise|growth|drop|improvement|change)s?\b", re.I)
 
 
-OR_RESTATED_RE = re.compile(r"([$\u20ac\u00a3]?\d[\d,]*(?:\.\d+)?\s*(?:%|percent\b|billion\b|million\b|thousand\b)?)\s*,?\s*or\s+"
-                            r"(?:approximately\s+|about\s+)?[$\u20ac\u00a3]?\s*$", re.I)
+OR_RESTATED_RE = re.compile(r"([$\u20ac\u00a3\u00a5]?\d[\d,]*(?:\.\d+)?\s*(?:%|percent\b|billion\b|million\b|thousand\b)?)\s*,?\s*or\s+"
+                            r"(?:approximately\s+|about\s+)?[$\u20ac\u00a3\u00a5]?\s*$", re.I)
+# "\u00a55.0 billion, or $33.4 million": the second figure translates the first into another currency at that year's rate.
+TRANSLATION_GAP_RE = re.compile(r"^\s*,?\s*or\s+(?:approximately\s+|about\s+)?$", re.I)
 
 
 def number_role(text: str, start: int, end: int | None = None) -> str:
@@ -279,6 +281,7 @@ def build_claim(
     numbers = []
     resp = respectively_periods(sentence, filing_fy=filing_fy, period_end=period_end)
     by_kind: dict[str, int] = {}
+    prev_amt = None
     for a in amounts:
         gs, ge = start + a.start, start + a.end
         linked = next((f for f in fact_spans if f[1] >= gs - 2 and f[2] <= ge + 2), None)
@@ -299,6 +302,11 @@ def build_claim(
             "unit_kind": a.unit_kind, "negative": a.negative, "tolerance": a.tolerance, "start": gs, "end": ge,
             "basis": number_basis(sentence, a.start, a.end), "role": number_role(sentence, a.start, a.end), "period": np, "fact_id": linked[0] if linked else None,
         })
+        if (prev_amt is not None and a.unit_kind == "currency" and prev_amt.unit_kind == "currency" and a.currency
+                and prev_amt.currency and a.currency != prev_amt.currency and TRANSLATION_GAP_RE.match(sentence[prev_amt.end:a.start])):
+            # A translation moves with the exchange rate; the figure in its own currency is the one compared.
+            numbers[-1]["role"] = "translation"
+        prev_amt = a
     # "$88.4 billion and $90.8 billion" share the basis named before the first figure.
     for prev, cur in zip(numbers, numbers[1:]):
         if cur["basis"] == "unspecified" and prev["basis"] != "unspecified" and cur["unit_kind"] == prev["unit_kind"]:
