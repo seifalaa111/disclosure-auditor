@@ -6,7 +6,8 @@ Real results with dates are in `docs/PHASE_STATUS.md` (test results log).
 ## Layers and commands
 
 All backend commands run from `backend/` with the Python 3.12 virtual environment (`py -3.12 -m venv .venv`, then
-`.venv\Scripts\python -m pip install -r requirements.txt`).
+`.venv\Scripts\python -m pip install -r requirements.lock` for the exact tested versions, or `requirements.txt` for
+the ranges).
 
 | Layer | Command | Network | What it proves |
 |---|---|---|---|
@@ -45,6 +46,10 @@ Prerequisites: the API on 127.0.0.1:8020 (`cd backend; .venv\Scripts\python -m a
 127.0.0.1:5180 (`cd frontend; npm run dev`), Microsoft Edge at its default path, and `playwright-core` installed in
 `design/prototype`. On Git Bash prefix the commands with `MSYS_NO_PATHCONV=1`.
 
+Other ports: set `API_PORT` in `.env` (and `CORS_ORIGINS` to the web address), start Vite with `WEB_PORT` and
+`API_PORT` set, and run the scripts with `APP_URL=http://127.0.0.1:<web port>` and `API_URL=http://127.0.0.1:<api port>`.
+The fresh-clone check in `docs/FINAL_TECHNICAL_AUDIT.md` ran this way on 5190 and 8030.
+
 | Script | Arguments | Checks |
 |---|---|---|
 | `app-e2e.mjs` | `<outdir> <cik>` | The spec section 15 journey on a real company: library, ingestion until processed, investigation, run, findings list against the API, a decision by keyboard, re-run with the decision carried over, undo, settings save, discard and reset. Creates an investigation; archive it afterwards. |
@@ -54,6 +59,7 @@ Prerequisites: the API on 127.0.0.1:8020 (`cd backend; .venv\Scripts\python -m a
 | `app-progress.mjs` | `<outdir> <inv_id>` | The progress view appears while a run is active and the page moves to the new run. |
 | `app-ai.mjs` | `<outdir> <finding_id>` | A real AI explanation through the UI (uses provider quota). |
 | `app-shots.mjs` | `<outdir> <width> <path>=<name> ...` | Screenshots for visual review; fails on console errors or failed requests. |
+| `app-demo.mjs` | `<outdir> [normal_inv=8] [difficult_inv=10] [foreign_cik]` | The three moments of `docs/DEMO.md`: normal use with verified evidence, an abstention with its reason, and a 20-F filer refused with a clear message. |
 
 Each script prints PASS or FAIL per check and exits non-zero on any failure, page error or failed request.
 
@@ -108,4 +114,17 @@ Each script prints PASS or FAIL per check and exits non-zero on any failure, pag
 
 ## Results
 
-Filled from real runs at the end of Phase 12; see `docs/PHASE_STATUS.md` for the dated log.
+Latest full rerun, 2026-12-22, after the Phase 14 audit fixes (the dated history is in `docs/PHASE_STATUS.md`).
+
+| Layer | Result |
+|---|---|
+| Unit, SQLite | 211 passed, 23 deselected, 19.27 s |
+| Unit, PostgreSQL 17 | 211 passed, 23 deselected, 45.15 s |
+| Live SEC, SQLite | `-m "live and not ai_live"`: 13 passed, 115.22 s (the fourteenth live test also carries `ai_live` and runs with the next row) |
+| Live AI | `-m ai_live`, prompt p3: 9 passed, 1 skipped, 117.92 s |
+| SYNTHETIC set (`evaluation/run_synthetic.py`) | 40 cases: rules only 0.55, NLI assisted 0.675 (unchanged by the fixes) |
+| Browser scripts | On the development instance: app-progress 2 of 2, app-ai 3 of 3, app-shots without console errors. On the fresh clone: app-e2e 15 of 15, app-search 4 of 4, app-flows 13 of 13, app-a11y 25 of 25 |
+| Fresh clone | Set up from the README on ports 8030 and 5190 with an empty database and model cache; see `docs/FINAL_TECHNICAL_AUDIT.md` |
+
+The audit regressions are in `tests/unit/test_audit_findings.py`; each one runs a trigger from the independent review
+and failed on the code before its fix.

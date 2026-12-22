@@ -1,0 +1,20 @@
+{
+  "commit": "e0cc838+uncommitted engine changes",
+  "in_labelled_sheet": 102,
+  "items": 102,
+  "not_in_labelled_sheet": 0,
+  "runs": [
+    {
+      "config": {
+        "align_threshold": 0.62,
+        "change_threshold": 0.05,
+        "point_threshold": 1.0,
+        "use_nli": true
+      },
+      "investigation": "STARBUCKS CORP: Debt and borrowings, FY2024-FY2026",
+      "run_id": 55,
+      "run_number": 5,
+      "topic": "debt"
+    }
+  ]
+}

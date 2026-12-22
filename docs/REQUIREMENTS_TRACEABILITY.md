@@ -10,8 +10,8 @@ Reviewed at the end of every phase. Verification column names the test, script o
 |---|---|---|---|---|---|---|
 | R-PROC-01 | Repository audit doc | 0 | docs/REPOSITORY_AUDIT.md | DONE | Doc review | Greenfield + env findings recorded |
 | R-PROC-02 | Phase status doc with exit criteria and test results | 0-15 | docs/PHASE_STATUS.md | IN PROGRESS | Updated each phase | |
-| R-PROC-03 | CLAUDE.md, focused skills, subagents, hooks (MEP 0) | 0, 3, 14 | .claude/ | NOT STARTED | Files exist and are used | |
-| R-PROC-04 | Token limits, token/cost tracking, cheap vs strong model (MEP 0.13-15) | 9-10 | llm/, model_usage table, Settings screen | PARTIAL | Unit tests + API | Token limits, per-run call cap, model_usage rows with token counts and cost estimates, strong/cheap tiers; GET /api/usage and /api/usage/summary; editable through PUT /api/settings (keys checked, secrets refused). Settings screen in Phase 11. Exercised against real Gemini and Groq calls (token counts from the providers recorded per call); see R-AI-07 |
+| R-PROC-03 | CLAUDE.md, focused skills, subagents, hooks (MEP 0) | 0, 3, 14 | .claude/ | DONE | Files exist and are used | CLAUDE.md (project rules); skills `.claude/skills/verify-gates`, `rescore-evaluation` (the Phase 14 rescore followed it); read-only agents `code-auditor` (ran the Phase 14 independent review), `design-reviewer`, `test-validator`; PreToolUse hook `.claude/hooks/check_staged.py` blocks a commit that stages `.env` or key patterns (pipe-tested: clean 0, .env 2, key 2, placeholder 0) |
+| R-PROC-04 | Token limits, token/cost tracking, cheap vs strong model (MEP 0.13-15) | 9-10 | llm/, model_usage table, Settings screen | DONE | Unit tests + API + UI | Token limits, per-run call cap, model_usage rows with token counts and cost estimates, strong/cheap tiers; GET /api/usage and /api/usage/summary; editable through PUT /api/settings (keys checked, secrets refused); Settings screen shows usage per model and task (screenshots `settings-*.png`, app-e2e saves, discards and resets an override). Exercised against real Gemini and Groq calls; see R-AI-07 |
 | R-PROC-05 | Cache claims, embeddings, filing metadata (MEP 0.9) | 5-8 | raw cache, DB | DONE | Re-run shows cache hits | Raw SEC responses cached on disk with sha256 (test_cache_prevents_duplicate_download); filing upsert idempotent (test_upsert_filings_is_idempotent_and_preserves_provenance); processing, claims and embeddings keyed by pipeline version and skipped when present (live tests) |
 | R-DISC-01 | PRODUCT_DISCOVERY.md with all 11 listed parts, answers to 2.6 questions | 1 | docs | DONE | Doc review | All parts present |
 | R-DISC-02 | SOLUTION_DESIGN.md: flow steps with input/output/logic/component/failures/validation; 8 Mermaid diagrams; challenge section | 2 | docs | DONE | Doc review + independent review | 6 review issues incorporated; real-data calibration |
@@ -70,13 +70,13 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-ENG-03 | 10 context checks (business change, repayment, risk change, revised estimates, accounting changes, restatements, period differences, definitions, new circumstances, subsidiaries/segments) | 9 | engine/context | DONE | Unit tests | All 10 checks recorded on every finding with performed/found/evidence/note (test_all_ten_checks_always_recorded) |
 | R-ENG-04 | Debt 100 -> 70 recognized as possible repayment | 9 | engine | DONE | Named unit test | test_r_eng_04_debt_100_to_70_is_possible_repayment (with and without a repayment fact) and the synthetic run; live: Apple term debt 'Possible repayment ... reconciles' |
 | R-ENG-05 | Finding output has all 15 fields | 9 | models, API | DONE | Schema test | test_r_eng_05_every_finding_carries_the_15_fields on stored findings; API shape checked in Phase 10 |
-| R-ENG-06 | Confidence not presented as calibrated probability | 9, 11 | engine, UI | PARTIAL | UI review | Signal is a labelled heuristic (low/medium/high, components stored), not a probability; UI wording reviewed in Phase 11 |
+| R-ENG-06 | Confidence not presented as calibrated probability | 9, 11 | engine, UI | DONE | UI review | Signal is a labelled heuristic (low/medium/high, components stored), not a probability; UI shows the words and the components, never a percentage (screens `ev-*.png`, Phase 14 visual audit) |
 
 ## Review (MEP 11)
 
 | ID | Requirement | Phase | Component | Status | Verification method | Result |
 |---|---|---|---|---|---|---|
-| R-REV-01 | Review queue | 10-11 | API, UI G | PARTIAL | E2E | GET /api/review-queue (unreviewed + needs investigation in latest runs, not-comparable excluded, by signal) tested in test_full_workflow_review_rerun_and_report; UI G in Phase 11 |
+| R-REV-01 | Review queue | 10-11 | API, UI G | DONE | E2E | GET /api/review-queue tested in test_full_workflow_review_rerun_and_report; the Review queue screen is driven by keyboard in app-flows.mjs (J, K, L, toast Undo; 13 of 13, also on the fresh clone) |
 | R-REV-02 | Confirm / reject / legitimate change / not comparable / needs investigation / comment | 10 | review/ | DONE | Unit transitions + E2E | review/service.py: 6 statuses, actions status/comment/undo, any-to-any transitions, expected_status optimistic check (conditional UPDATE, 409 when stale); unit API tests and live Apple workflow |
 | R-REV-03 | Persist action, timestamp, previous status, new status, notes | 10 | review_events | DONE | Integration test | Append-only review_events (SQLite triggers block update/delete; test_discard_partial_removes_failed_run_rows_but_review_history_stays_append_only) with action, actor, timestamp, previous/new status, note; carried to later runs by fingerprint; a review sent to a superseded run's finding lands on the latest run's finding (unit + live) |
 | R-REV-04 | AI candidates visually distinct from analyst-confirmed | 11 | frontend/src/components/ui/badges.tsx, review.tsx | PASS | Screenshots | Unreviewed is an outline chip, analyst decisions a solid stamp; AI text sits in a dashed panel labelled Advisory and "Not reviewed by an analyst" (design/screens/ai-explained.png) |
@@ -89,7 +89,7 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-ARC-02 | Persistent jobs, retry, provider abstraction | 5, 10 | jobs/, llm/ | DONE | Tests | Persistent jobs with dedupe, retry with backoff, recovery of interrupted jobs (Phase 5); run jobs retry-safe (test_run_handler_is_retry_safe); AI provider abstraction with six adapters and a registry (R-AI-02) |
 | R-ARC-03 | Env config, structured logging | 4-5 | config, logging | DONE | Test | pydantic-settings from environment/.env; JSON logs with secret redaction (test_logs_redact_secrets_and_settings_never_return_them) |
 | R-DB-01 | 14 entities with keys, constraints, indexes; migrations | 4-5 | models, alembic | DONE | Migration round trip | upgrade/downgrade/upgrade OK |
-| R-DB-02 | Version-aware, history not overwritten | 4-10 | models | NOT STARTED | Test | |
+| R-DB-02 | Version-aware, history not overwritten | 4-10 | models | DONE | Test | Runs, findings and review events are append-only per run (`test_engine.py::test_rerun_and_later_reviews_leave_the_earlier_run_unchanged`; append-only triggers tested on SQLite and PostgreSQL); claims are stored per extractor version and older versions are kept (c2 to c10 side by side in the development database); filings reprocess when `EXTRACTOR_VERSION` changes (`requeue_stale`) |
 | R-API-01 | 13 API groups | 10 | api/ | DONE | API tests | All 13 groups under /api (37 OpenAPI paths since /ai/status): health, company search, discovery, ingestion, jobs, filings/sections/tables/facts, claims, topics, investigations (runs, ledger, report, archive), findings, evidence, reviews + queue, dashboard, settings, usage. Unit tests (tests/unit/test_api.py) and live workflow (tests/integration/test_api_live.py); real uvicorn start on 8020 checked |
 | R-API-02 | Validation, pagination, errors, status codes, OpenAPI docs | 10 | api/ | DONE | API tests | One error shape for 400/401/404/409/429/502/503/500 (one test each); pagination with page_size <= 200; Pydantic request validation; OpenAPI at /api/docs |
 
@@ -132,31 +132,31 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-TST-04 | 18 critical edge cases | 5-12 | backend/tests | DONE | Named tests | All 18 mapped to named tests in docs/TESTING.md; 6 written in Phase 12 (test_edge_cases.py) |
 | R-EVL-01 | Labeled dataset, 7 case types, synthetic and real clearly labelled | 13 | evaluation/ | DONE | Dataset files | `evaluation/synthetic/cases.jsonl`: 40 SYNTHETIC cases over all 7 case types (6 each, insufficient evidence 4); REAL: 205 Costco, Target and Starbucks pairs plus one-sided items, blind labels committed before predictions (`evaluation/real/`, LABEL_GUIDE.md); retrieval pool of 103 labelled statements; DATASET_CARD.md |
 | R-EVL-02 | Precision, recall, F1, alignment, numeric fidelity, retrieval, evidence coverage, class-level | 13 | evaluation/ | DONE | Eval report | docs/EVALUATION_REPORT.md: P/R/F1 and class-level tables per set (held-out and development kept apart), alignment precision 1.00 (0 of 205 misaligned), numeric fidelity 1,407 of 1,407 figures at stored offsets and XBRL agreement, retrieval P@k/recall/nDCG on a pooled set, evidence coverage 79 of 79, baselines on the same items, error analysis; contradiction and numerical inconsistency measured on SYNTHETIC only (absent from the real sets, stated) |
-| R-SECU-01 | Env secrets, input validation, secure logging, API protection, timeouts, rate limit, sanitization, prompt-injection defenses, LLM output validation | 5-14 | backend | PARTIAL | Tests + audit | Env-only secrets, redacted logs, settings API reports only whether secrets are configured, optional bearer token, 127.0.0.1 bind, CORS to the dev origin, identity-based rate limits on mutating calls with trusted-proxy handling (R-RATE-01), idempotent reviews, request validation, LIKE-escaped search, escaped HTML report with CSP, LLM data blocks + output validation. Independent audit in Phase 14 |
-| R-SECU-02 | Never assert fraud | 1-11 | copy, engine | PARTIAL | Copy review | Engine titles and explanations, LLM validation (misconduct assertions rejected) and report disclaimer checked by tests; UI copy in Phase 11 |
-| R-AUD-01 | FINAL_TECHNICAL_AUDIT.md matrix with 20 areas | 14 | docs | NOT STARTED | Doc | |
-| R-DEL-01 | README, setup, .env.example, migrations, test instructions, demo workflow, eval report, audit, limitations | 15 | repo | NOT STARTED | Fresh-setup run | |
+| R-SECU-01 | Env secrets, input validation, secure logging, API protection, timeouts, rate limit, sanitization, prompt-injection defenses, LLM output validation | 5-14 | backend | DONE | Tests + audit | Env-only secrets, redacted logs, settings API reports only whether secrets are configured, optional bearer token, 127.0.0.1 bind, CORS to the dev origin, identity-based rate limits with trusted-proxy handling (R-RATE-01), idempotent reviews, request validation, LIKE-escaped search, escaped HTML report with CSP, LLM data blocks (engine wording too, prompt p3) and output validation. Phase 14 audit: gitleaks, bandit, npm audit clean or explained; starlette advisories recorded and not upgraded by owner decision (docs/FINAL_TECHNICAL_AUDIT.md, Security PARTIAL for that reason) |
+| R-SECU-02 | Never assert fraud | 1-11 | copy, engine | DONE | Copy review | Engine titles and explanations, LLM validation (direct, hedged and new accusation forms rejected; `test_audit_findings.py`) and report disclaimer checked by tests; a grep over frontend/src finds no accusation wording; short labels keep "Potential" and "candidate" |
+| R-AUD-01 | FINAL_TECHNICAL_AUDIT.md matrix with 20 areas | 14 | docs | DONE | Doc | docs/FINAL_TECHNICAL_AUDIT.md: 20 areas (18 PASS, 2 PARTIAL with root cause: contradiction logic, no real contradictions in the labelled data; security, dependency advisories by owner decision), 13 independent findings fixed with regression tests, fresh-clone run |
+| R-DEL-01 | README, setup, .env.example, migrations, test instructions, demo workflow, eval report, audit, limitations | 15 | repo | DONE | Fresh-setup run | README (setup from the lock file, ports, models, tests, demo, evaluation, docs); a fresh clone set up from it on ports 8030 and 5190 passed app-e2e, app-search, app-flows and app-a11y (docs/FINAL_TECHNICAL_AUDIT.md, Fresh clone) |
 
 ## Definition of Done (MEP 19)
 
 | # | Criterion | Requirement IDs | Status |
 |---|---|---|---|
-| 1 | Search real SEC company | R-SEC-01, R-FE-01 | NOT STARTED |
-| 2 | Retrieve real filings | R-SEC-02 | NOT STARTED |
-| 3 | Store and process filings | R-SEC-05, R-DOC-01 | NOT STARTED |
+| 1 | Search real SEC company | R-SEC-01, R-FE-01 | DONE (app-search 4 of 4; app-e2e on the fresh clone) |
+| 2 | Retrieve real filings | R-SEC-02 | DONE (live SEC suite; app-e2e fetched Microsoft's filings into an empty database) |
+| 3 | Store and process filings | R-SEC-05, R-DOC-01 | DONE (22 of 22 filings reprocessed for c10; fresh clone processed 3) |
 | 4 | Sections and tables preserved | R-DOC-01..03 | DONE |
 | 5 | Structured claims | R-CLM-01..04 | DONE |
 | 6 | Cross-year alignment | R-RAG-03 | DONE |
 | 7 | Potential contradictions generated | R-ENG-02 | DONE |
 | 8 | Values compared with context | R-ENG-03, R-ENG-04 | DONE |
 | 9 | Findings carry source evidence | R-ENG-05 | DONE |
-| 10 | Analyst can review | R-REV-01..02 | PARTIAL (API done, UI in Phase 11) |
+| 10 | Analyst can review | R-REV-01..02 | DONE (review queue and evidence page by keyboard, app-flows 13 of 13) |
 | 11 | Decisions persist | R-REV-03 | DONE |
-| 12 | Frontend exceptional and complete | R-FE-01..07 | NOT STARTED |
-| 13 | Backend and frontend together | R-FE-01, R-TST-03 | NOT STARTED |
-| 14 | Edge cases tested | R-TST-04 | NOT STARTED |
+| 12 | Frontend exceptional and complete | R-FE-01..07 | DONE (16 routes at four widths, docs/FRONTEND_VISUAL_AUDIT.md; app-a11y 25 of 25) |
+| 13 | Backend and frontend together | R-FE-01, R-TST-03 | DONE (browser scripts against the real API, also on a fresh clone) |
+| 14 | Edge cases tested | R-TST-04 | DONE (docs/TESTING.md, critical edge cases; 211 unit tests) |
 | 15 | Evaluation produces measurable results | R-EVL-01..02 | DONE (Phase 13, docs/EVALUATION_REPORT.md) |
-| 16 | Independent audit done | R-AUD-01 | NOT STARTED |
-| 17 | Reproducible setup | R-DEL-01 | NOT STARTED |
-| 18 | Limitations documented | R-DEL-01 | NOT STARTED |
+| 16 | Independent audit done | R-AUD-01 | DONE (docs/FINAL_TECHNICAL_AUDIT.md) |
+| 17 | Reproducible setup | R-DEL-01 | DONE (fresh clone from the README) |
+| 18 | Limitations documented | R-DEL-01 | DONE (FINAL_TECHNICAL_AUDIT.md, Remaining limitations; EVALUATION_REPORT.md section 9; MODEL_CARD.md) |
 

@@ -117,6 +117,11 @@ translation role), c7 (SYNTHETIC: lexicon additions), c8 (a regression from c7: 
 tested). The Starbucks c6 rescore lowered one-sided changed recall from 0.71 to 0.57: item 9d714ca4e7 had been "changed"
 at a62da17 only because the filing-wide counterpart was the wrong facility.
 
+Phase 14 rescore (c10, prompt p3; runs 52 to 55): after the fixes from the independent audit
+(`docs/FINAL_TECHNICAL_AUDIT.md`), 0 of 295 labelled items changed prediction against c8 (Costco 125, Target 68,
+Starbucks 102), and every re-run produced the same findings as the run before it. The c8 rows above therefore also
+describe c10. The fixes close failure modes these filings do not contain; they are covered by regression tests.
+
 ## 4. Baselines on the same items (controlled comparison)
 
 `evaluation/baselines.py`, results in `evaluation/results/baselines.md`. Every system sees the same labelled items and is

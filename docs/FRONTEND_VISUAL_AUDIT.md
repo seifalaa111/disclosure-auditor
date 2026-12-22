@@ -125,6 +125,24 @@ tables, settings, investigations), 1100 px (review queue, investigation) and 390
 queue), with no console errors or failed requests. Script results at the end of Phase 12 (2026-12-22): e2e 15 of 15 on
 two companies, flows 13 of 13, search 4 of 4, accessibility 25 of 25 (docs/TESTING.md, docs/PHASE_STATUS.md).
 
+## Phase 14 audit (2026-12-22)
+
+All 16 routes retaken at 1600, 1100, 900 and 390 px on the c8 engine (64 screenshots, no console errors or failed
+requests), then four layout defects fixed:
+
+- Settings: the usage table had five narrow columns; it is now four (model and task, succeeded as "N of M", tokens in
+  and out, estimated cost), and provider credentials are a list instead of a table.
+- Investigation, Runs tab: "Findings across runs" comes first at full width; the run log is a card grid.
+- Filing library: the company column wraps instead of forcing a side-scroll.
+- Investigation summary band: six category labels in six columns overlapped between 1280 and 1599 px, a range the
+  screenshot widths skip. Six columns now start at 1600 px; below that the band uses three. Checked at 1280, 1440
+  and 1600 px; `inv-*.png` retaken.
+
+The short category labels now keep their qualifiers ("Potential contradiction", "Numerical candidate"), so no chip or
+legend says "Contradiction" alone. No route overflows horizontally at 390 px; at 390 px the runs ledger, the filings
+table and the settings usage table scroll inside their own box. The fresh clone ran app-flows (13 of 13) and app-a11y
+(25 of 25) against a database holding only Microsoft.
+
 ## Known limits
 
 Resolved since Phase 11: the engine-wording limits (fragment subjects, lower-cased proper nouns, "future" labels on

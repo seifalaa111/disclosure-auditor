@@ -70,9 +70,9 @@ const omissions = items.filter((x) => x.category === 'omission').length;
 check(rows === omissions, `category filter from the URL lists ${rows} omissions, API has ${omissions}`);
 
 // 4. Filing library
-const acc = (await api(`/filings?cik=0000320193&form=10-K&status=processed&page_size=5`)).items[0].accession_number;
+const acc = (await api(`/filings?${process.env.CIK ? `cik=${process.env.CIK}&` : ''}form=10-K&status=processed&page_size=5`)).items[0].accession_number;
 await page.goto(`${B}/filings/${acc}`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: /Item 1A\. Risk Factors/ }).click();
+await page.getByRole('button', { name: /Item 1A\. Risk Factors/i }).click();
 await page.waitForTimeout(1500);
 const statements = page.locator('.source [role="button"]');
 const n = await statements.count();

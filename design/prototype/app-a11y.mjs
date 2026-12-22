@@ -16,12 +16,14 @@ const check = (ok, what) => { console.log(ok ? 'PASS' : 'FAIL', what); if (!ok) 
 
 const finding = (await api('/findings?investigation=1&page_size=1')).items[0].id;
 const omission = (await api('/findings?investigation=1&category=omission&page_size=1')).items[0]?.id ?? finding;
-const acc = (await api('/filings?cik=0000320193&form=10-K&status=processed&page_size=1')).items[0].accession_number;
+// Any processed 10-K and its company, so the script runs on whatever the database holds (CIK overrides).
+const filing = (await api(`/filings?${process.env.CIK ? `cik=${process.env.CIK}&` : ''}form=10-K&status=processed&page_size=1`)).items[0];
+const acc = filing.accession_number, cik = filing.company.cik;
 const pages = {
   Desk: '/', 'Review queue': '/review', Investigations: '/investigations', Investigation: '/investigations/1',
   'Investigation findings': '/investigations/1?tab=findings', 'Evidence (figure)': `/investigations/1/findings/${finding}`,
-  'Evidence (omission)': `/investigations/1/findings/${omission}`, Companies: '/companies', Company: '/companies/0000320193',
-  'New investigation': '/investigations/new?cik=0000320193', 'Filing library': '/filings', Filing: `/filings/${acc}`,
+  'Evidence (omission)': `/investigations/1/findings/${omission}`, Companies: '/companies', Company: `/companies/${cik}`,
+  'New investigation': `/investigations/new?cik=${cik}`, 'Filing library': '/filings', Filing: `/filings/${acc}`,
   'Filing tables': `/filings/${acc}?tab=tables`, Settings: '/settings',
 };
 const ROLES = 'button|link|textbox|combobox|checkbox|radio|tab|option|searchbox|spinbutton|switch|menuitem';

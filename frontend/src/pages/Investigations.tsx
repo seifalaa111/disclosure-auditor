@@ -115,7 +115,7 @@ function SummaryBand({ items }: { items: FindingSummary[] }) {
   const share = items.length ? (reviewed / items.length) * 100 : 0;
   return (
     <div className="panel grid grid-cols-[minmax(0,1fr)_270px] max-lg:grid-cols-1">
-      <ul className="m-0 grid list-none grid-cols-3 p-0 max-sm:grid-cols-2 xl:grid-cols-6" aria-label="Findings by category">
+      <ul className="m-0 grid list-none grid-cols-3 p-0 max-sm:grid-cols-2 min-[1600px]:grid-cols-6" aria-label="Findings by category">
         {CATEGORY_ORDER.map((c) => {
           const n = count(c);
           return (

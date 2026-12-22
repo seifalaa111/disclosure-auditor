@@ -147,7 +147,7 @@ BASIS_PATTERNS = [
     ("noncurrent", r"\bnon-?current\b|\blong-term portion\b"),
     ("gross", r"\bgross\b(?! margin)"),
     # ", net" is a label suffix ("Property and equipment, net"), not a sentence comma before "net sales".
-    ("net", r"\bnet of\b|\b, net\b(?!\s+(?:sales|revenues?|income|loss(?:es)?|earnings|cash|interest|proceeds|increase|decrease|change|operating))"),
+    ("net", r"\bnet of\b|\b, net\b(?!\s+(?:sales|revenues?|income|loss(?:es)?|earnings|cash|interest|proceeds|increase|decrease|change|operating)\b)"),
     ("non_gaap", r"\bnon-gaap\b|\badjusted (ebitda|earnings|operating)\b"),
     ("total", r"\btotal\b"),
 ]
