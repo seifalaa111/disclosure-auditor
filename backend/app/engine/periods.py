@@ -104,6 +104,10 @@ def from_claim_period(p: dict, cal: FiscalCalendar, filing_period_end: date | No
         if end is None:
             return Period("unknown", fiscal_year=int(fy))
         return Period("duration", start=start, end=end, approx=approx, fiscal_year=int(fy))
+    if kind == "year_end":
+        fy = p.get("fiscal_year")
+        _, end, approx = cal.year_range(int(fy)) if fy else (None, None, True)
+        return Period("instant", end=end, approx=approx, fiscal_year=int(fy)) if end else Period("unknown", fiscal_year=fy)
     if kind == "future":
         return Period("future", fiscal_year=p.get("fiscal_year"))
     if kind == "spanning":

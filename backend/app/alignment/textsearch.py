@@ -12,6 +12,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from ..claims.lexicon import mask_month_may
 from .tables import words
 
 # A sentence ends at . ! or ? followed by whitespace: decimals ("$4.1 billion") and "U.S." stay inside.
@@ -33,7 +34,7 @@ def polarity(t: str) -> tuple[bool, frozenset[str], frozenset[str]]:
     """What the content-word overlap cannot see: whether the statement is negated, its modal verbs and its direction words.
     "The Company does not expect" and "The Company expects" share every content word; they are not the same statement."""
     return (bool(NEGATION_RE.search(t)),
-            frozenset(m.lower().rstrip("s") for m in MODAL_RE.findall(t)),
+            frozenset(m.lower().rstrip("s") for m in MODAL_RE.findall(mask_month_may(t))),
             frozenset(m.lower()[:5] for m in DIRECTION_RE.findall(t)))
 
 

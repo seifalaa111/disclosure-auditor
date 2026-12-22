@@ -40,7 +40,7 @@ def number_key(n: dict) -> tuple:
 
 @dataclass
 class NumberPair:
-    relation: str  # same_period | change
+    relation: str  # same_period | within_period | change
     earlier: dict
     later: dict
     earlier_period: Period
@@ -79,7 +79,11 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
 
     Within one key (unit, currency, basis, role): figures for the same period are paired (restatement check);
     the latest figure of each side is paired when the later side's period is later (change check). Positional
-    pairing happens only inside one key and one period bucket with equal counts.
+    pairing happens only inside one key and one period bucket with equal counts. With unequal counts for one period,
+    figures pair only by equal value ("$94 and $63" restated inside "$94, $63 and $45"); a difference is then never
+    attributed to a position. A figure dated inside the other side's fiscal year ("on May 18, 2024 ... $1,000" and
+    "repayments in 2024 included $1,000") is paired as within_period only when the values agree: an event amount and a
+    period total are not the same measure, so a difference between them is not comparable rather than a change.
     """
     out = NumberPairing()
     ga: dict[tuple, list] = defaultdict(list)
@@ -103,7 +107,14 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
             for pb, ib in b_buckets:
                 if same_period(pa, pb):
                     if len(ia) != len(ib):
-                        out.not_comparable.append({"key": list(key), "reason": "different number of figures for the same period", "period": pa.label()})
+                        matched = _match_by_value(A, ia, B, ib)
+                        if matched is None:
+                            out.not_comparable.append({"key": list(key), "reason": "different number of figures for the same period", "period": pa.label()})
+                        else:
+                            for i, j in matched:
+                                na, nb = A[i][0], B[j][0]
+                                out.pairs.append(NumberPair("same_period", na, nb, pa, pb,
+                                                            compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
                         used_a.update(ia)
                         used_b.update(ib)
                         continue
@@ -113,10 +124,34 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
                                                     compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
                         used_a.add(i)
                         used_b.add(j)
+        # Within-period pairs: a dated figure inside the other side's fiscal-year span, same value.
+        within = set()
+        for pa, ia in a_buckets:
+            for pb, ib in b_buckets:
+                if any(i in used_a for i in ia) or any(j in used_b for j in ib):
+                    continue
+                if not (_inside(pa, pb) or _inside(pb, pa)):
+                    continue
+                inner, outer = (ia, ib) if _inside(pa, pb) else (ib, ia)
+                if len(inner) > len(outer):
+                    continue
+                matched = _match_by_value(A, inner, B, outer) if inner is ia else _match_by_value(B, inner, A, outer)
+                if matched is None:
+                    continue
+                for x, y in matched:
+                    i, j = (x, y) if inner is ia else (y, x)
+                    na, nb = A[i][0], B[j][0]
+                    out.pairs.append(NumberPair("within_period", na, nb, pa, pb,
+                                                compare_values(na["value"], na.get("tolerance") or 0, nb["value"], nb.get("tolerance") or 0)))
+                used_a.update(ia)
+                used_b.update(ib)
+                within.update({("a", id(ia)), ("b", id(ib))})
         # Change pair: each side's latest period (a comparative restated by the later filing does not count as its latest).
         if a_buckets and b_buckets:
             pa, ia = max(a_buckets, key=lambda x: x[0].end)
             pb, ib = max(b_buckets, key=lambda x: x[0].end)
+            if ("a", id(ia)) in within or ("b", id(ib)) in within:
+                continue  # the latest figures were already explained as one event inside the other side's year
             if pb.end > pa.end and _comparable_kinds(pa, pb):
                 if len(ia) == len(ib):
                     for i, j in zip(ia, ib):
@@ -128,6 +163,32 @@ def pair_numbers(a_nums: list[dict], b_nums: list[dict], cal: FiscalCalendar, a_
             elif pb.end > pa.end:
                 out.not_comparable.append({"key": list(key), "reason": f"periods not comparable ({pa.label()} vs {pb.label()})"})
     return out
+
+
+def _match_by_value(X: list, ix: list[int], Y: list, iy: list[int]) -> list[tuple[int, int]] | None:
+    """Pair every figure of the smaller group with a distinct figure of equal value (within rounding) in the other
+    group; None when any figure of the smaller group has no equal counterpart."""
+    small_is_x = len(ix) <= len(iy)
+    small, big, S, Bg = (ix, iy, X, Y) if small_is_x else (iy, ix, Y, X)
+    free = list(big)
+    out = []
+    for i in small:
+        ni = S[i][0]
+        j = next((j for j in free if compare_values(ni["value"], ni.get("tolerance") or 0, Bg[j][0]["value"],
+                                                    Bg[j][0].get("tolerance") or 0)["within_tolerance"]), None)
+        if j is None:
+            return None
+        free.remove(j)
+        out.append((i, j) if small_is_x else (j, i))
+    return out
+
+
+def _inside(p: Period, q: Period) -> bool:
+    """A dated figure (an instant) that falls inside a duration of fiscal-year length."""
+    if p.kind != "instant" or q.kind != "duration" or not (p.end and q.start and q.end):
+        return False
+    days = (q.end - q.start).days
+    return ANNUAL_DAYS[0] <= days <= ANNUAL_DAYS[1] and q.start <= p.end <= q.end
 
 
 def _buckets(items: list[tuple[dict, Period]]) -> list[tuple[Period, list[int]]]:

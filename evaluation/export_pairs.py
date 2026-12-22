@@ -1,17 +1,21 @@
 """Export the comparisons of investigation runs as a blind labelling sheet and a separate predictions file.
 
-Usage: python evaluation/export_pairs.py <dataset_name> <run_id> [<run_id> ...]
+Usage: python evaluation/export_pairs.py <dataset_name> <run_id> [<run_id> ...] [--variant <name>]
 
 Writes evaluation/real/<dataset>/sheet.md and sheet.jsonl (statements only, shuffled with a fixed seed) and
 predictions.jsonl (the system's outcome per item, joined only by score_pairs.py). XBRL fact pairs are not labelled here:
 their values are checked by numeric_fidelity.py.
+
+With --variant, the existing blind sheet and its labels are left untouched: the runs' predictions go to
+predictions_<variant>.jsonl (with export_meta_<variant>.json), and items the sheet does not hold go to
+unlabelled_<variant>.jsonl, so a later engine can be rescored on the same labels without relabelling.
 """
 from __future__ import annotations
 
 import random
 import sys
 
-from common import EVAL, claim_key, commit_sha, item_id, session_scope, write_json, write_jsonl
+from common import EVAL, claim_key, commit_sha, item_id, read_jsonl, session_scope, write_json, write_jsonl
 from sqlalchemy import select
 
 from app.models import Claim, Comparison, Filing, Finding, Investigation, InvestigationRun
@@ -33,7 +37,7 @@ def level_changes(numeric: dict) -> list[dict]:
     return out
 
 
-def main(name: str, run_ids: list[int]) -> None:
+def main(name: str, run_ids: list[int], variant: str | None = None) -> None:
     sheet, preds = [], []
     with session_scope() as s:
         acc = {f.id: f.accession_number for f in s.scalars(select(Filing))}
@@ -91,11 +95,20 @@ def main(name: str, run_ids: list[int]) -> None:
                     preds.append({"id": iid, "run_id": rid, "comparison_id": c.id, "kind": c.kind, "outcome": c.outcome,
                                   "pred": "absent" if c.outcome == "finding" else "present", "category": f.category if f else None,
                                   "reason": c.outcome_reason, "key": st["key"]})
+    out = EVAL / "real" / name
+    if variant:
+        labelled = {r["id"] for r in read_jsonl(out / "sheet.jsonl")}
+        write_jsonl(out / f"predictions_{variant}.jsonl", sorted(preds, key=lambda p: p["id"]))
+        write_jsonl(out / f"unlabelled_{variant}.jsonl", [x for x in sheet if x["id"] not in labelled])
+        write_json(out / f"export_meta_{variant}.json", {"runs": meta, "commit": commit_sha(), "items": len(sheet),
+                                                          "in_labelled_sheet": sum(1 for x in sheet if x["id"] in labelled),
+                                                          "not_in_labelled_sheet": sum(1 for x in sheet if x["id"] not in labelled)})
+        print(f"{len(sheet)} items ({sum(1 for x in sheet if x['id'] in labelled)} labelled) -> {out} variant {variant}")
+        return
     rnd = random.Random(20261222)
     order = list(range(len(sheet)))
     rnd.shuffle(order)
     sheet = [sheet[i] for i in order]
-    out = EVAL / "real" / name
     write_jsonl(out / "sheet.jsonl", sheet)
     write_jsonl(out / "predictions.jsonl", sorted(preds, key=lambda p: p["id"]))
     write_json(out / "export_meta.json", {"runs": meta, "commit": commit_sha(), "items": len(sheet),
@@ -116,4 +129,10 @@ def main(name: str, run_ids: list[int]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], [int(x) for x in sys.argv[2:]])
+    args = sys.argv[1:]
+    v = None
+    if "--variant" in args:
+        k = args.index("--variant")
+        v = args[k + 1]
+        args = args[:k] + args[k + 2:]
+    main(args[0], [int(x) for x in args[1:]], v)

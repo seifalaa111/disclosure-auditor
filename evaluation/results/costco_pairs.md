@@ -2,7 +2,7 @@
 
 Export commit e0feafd; runs 25 (capital_returns), 26 (debt).
 
-Items 115: 93 pairs, 22 one-sided.
+Items scored 115: 93 pairs, 22 one-sided. Labelled items 115; labelled but not produced by these runs 0; produced but never labelled 0.
 
 Alignment precision 1.00 (0 of 93 pairs misaligned).
 

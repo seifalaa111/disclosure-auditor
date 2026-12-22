@@ -1,7 +1,9 @@
 """Join blind labels with the system's predictions and compute the metrics. The only place the two files meet.
 
-Usage: python evaluation/score_pairs.py <dataset_name>
-Writes evaluation/results/<dataset>_pairs.json and .md.
+Usage: python evaluation/score_pairs.py <dataset_name> [--variant <name>]
+Writes evaluation/results/<dataset>_pairs.json and .md (with a variant: <dataset>_<variant>_pairs.*). A variant scores
+predictions_<variant>.jsonl against the same blind labels; labelled items the variant's runs no longer produce, and
+items the runs produce that were never labelled, are counted and reported, never dropped silently.
 """
 from __future__ import annotations
 
@@ -64,18 +66,25 @@ def fmt(x) -> str:
     return "n/a" if x is None else f"{x:.2f}"
 
 
-def main(name: str) -> None:
+def main(name: str, variant: str | None = None) -> None:
     base = EVAL / "real" / name
     sheet = {r["id"]: r for r in read_jsonl(base / "sheet.jsonl")}
     labels = {r["id"]: r for r in read_jsonl(base / "labels.jsonl")}
-    preds = {r["id"]: r for r in read_jsonl(base / "predictions.jsonl")}
-    meta = json.loads((base / "export_meta.json").read_text(encoding="utf-8"))
+    sfx = f"_{variant}" if variant else ""
+    preds = {r["id"]: r for r in read_jsonl(base / f"predictions{sfx}.jsonl")}
+    meta = json.loads((base / f"export_meta{sfx}.json").read_text(encoding="utf-8"))
     missing = sorted(set(sheet) - set(labels))
     if missing:
         raise SystemExit(f"{len(missing)} items have no label: {missing[:5]}")
+    coverage = {"labelled_items": len(sheet), "labelled_not_produced": sorted(set(sheet) - set(preds)),
+                "produced_not_labelled": sorted(set(preds) - set(sheet))}
+    sheet = {i: r for i, r in sheet.items() if i in preds}
     pairs = [i for i in sheet if sheet[i]["type"] == "pair"]
     ones = [i for i in sheet if sheet[i]["type"] == "one_sided"]
-    res: dict = {"dataset": name, "export": meta, "items": len(sheet), "pair_items": len(pairs), "one_sided_items": len(ones)}
+    res: dict = {"dataset": name, "variant": variant, "export": meta, "coverage": {**coverage,
+                 "labelled_not_produced_count": len(coverage["labelled_not_produced"]),
+                 "produced_not_labelled_count": len(coverage["produced_not_labelled"])},
+                 "items": len(sheet), "pair_items": len(pairs), "one_sided_items": len(ones)}
 
     # Alignment: every pair the system made, judged as a counterpart or not.
     mis = [i for i in pairs if labels[i]["label"] == "misaligned"]
@@ -149,9 +158,11 @@ def main(name: str) -> None:
     res["retrieval_precision"] = {t: {"statements": len(v), "on_topic": sum(v.values()), "precision": sum(v.values()) / len(v)} for t, v in sorted(topic_stmt.items())}
 
     out = EVAL / "results"
-    write_json(out / f"{name}_pairs.json", res)
-    md = [f"# Results: {name}", "", f"Export commit {meta['commit']}; runs " + ", ".join(f"{r['run_id']} ({r['topic']})" for r in meta["runs"]) + ".", "",
-          f"Items {res['items']}: {res['pair_items']} pairs, {res['one_sided_items']} one-sided.", "",
+    write_json(out / f"{name}{sfx}_pairs.json", res)
+    cv = res["coverage"]
+    md = [f"# Results: {name}" + (f" ({variant})" if variant else ""), "", f"Export commit {meta['commit']}; runs " + ", ".join(f"{r['run_id']} ({r['topic']})" for r in meta["runs"]) + ".", "",
+          f"Items scored {res['items']}: {res['pair_items']} pairs, {res['one_sided_items']} one-sided. Labelled items {cv['labelled_items']}; "
+          f"labelled but not produced by these runs {cv['labelled_not_produced_count']}; produced but never labelled {cv['produced_not_labelled_count']}.", "",
           f"Alignment precision {fmt(res['alignment']['precision'])} ({res['alignment']['misaligned']} of {res['alignment']['pairs']} pairs misaligned).", "",
           "| Class | Gold | Predicted | Precision | Recall | F1 |", "|---|---|---|---|---|---|"]
     for c, v in res["pair_classes"].items():
@@ -163,9 +174,10 @@ def main(name: str) -> None:
     for t, v in sweep.items():
         md.append(f"| {float(t) * 100:g}% | {v['surfaced']} | {fmt(v['precision'])} | {fmt(v['recall'])} | {fmt(v['f1'])} |")
     md += ["", "Retrieval precision: " + json.dumps(res["retrieval_precision"])]
-    (out / f"{name}_pairs.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
+    (out / f"{name}{sfx}_pairs.md").write_text("\n".join(md) + "\n", encoding="utf-8", newline="\n")
     print("\n".join(md))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    a = sys.argv[1:]
+    main(a[0], a[a.index("--variant") + 1] if "--variant" in a else None)

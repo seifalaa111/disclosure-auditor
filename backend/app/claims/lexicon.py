@@ -84,6 +84,15 @@ SECTION_PRIOR = {
 }
 
 # Modality, in precedence order.
+_MONTH_MAY = re.compile(r"\bMay(?=\s+\d)|(?<=[ (])May(?=,?\s+(?:19|20)\d\d)|\b((?i:in|on|of|since|until|through|from|by|during|early|mid|late|and|or|to|between|before|after|due|until))(\s+)May\b")
+
+
+def mask_month_may(text: str) -> str:
+    """The month May is not the modal "may": "On May 18, 2024, the Company paid" is a fact. Capitalised May before a
+    day or year, or after a date preposition, becomes a neutral word before modal patterns are applied."""
+    return _MONTH_MAY.sub(lambda m: (m.group(1) + m.group(2) + "Month") if m.group(1) else "Month", text)
+
+
 CONDITIONAL_RE = re.compile(r"\b(if|could|can|may|might|would|in the event|unless|should (the|we|it|there))\b", re.I)
 EXPECTATION_RE = re.compile(r"\b(expects?|expected to|anticipates?|anticipated to|believes? (?:that )?(?:it|the company|we) will)\b", re.I)
 FORWARD_RE = re.compile(r"\b(plans? to|intends? to|will|projects?|projected|targets?|outlook|forecasts?|going forward)\b", re.I)

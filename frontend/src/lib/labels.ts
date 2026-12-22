@@ -51,3 +51,12 @@ export const JOB_KIND: Record<string, string> = {
 };
 
 export const CHECK_LABEL_FALLBACK = "Context check";
+
+/** Measurement basis of an extracted figure (backend claims/lexicon.py BASIS_PATTERNS plus the per-share and
+ *  forward qualifiers in claims/extractor.py). Unknown keys fall back to the key itself. */
+export const BASIS_LABEL: Record<string, string> = {
+  unspecified: "Not stated", principal: "Principal", carrying: "Carrying amount", fair_value: "Fair value",
+  current: "Current portion", noncurrent: "Non-current", gross: "Gross", net: "Net", non_gaap: "Non-GAAP",
+  total: "Total", per_share: "Per share",
+};
+export const basisLabel = (b: unknown): string => BASIS_LABEL[String(b ?? "unspecified")] ?? String(b ?? "");

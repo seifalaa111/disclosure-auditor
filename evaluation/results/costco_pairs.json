@@ -4,6 +4,13 @@
     "pairs": 93,
     "precision": 1.0
   },
+  "coverage": {
+    "labelled_items": 115,
+    "labelled_not_produced": [],
+    "labelled_not_produced_count": 0,
+    "produced_not_labelled": [],
+    "produced_not_labelled_count": 0
+  },
   "dataset": "costco",
   "export": {
     "commit": "e0feafd",
@@ -228,5 +235,6 @@
       "surfaced": 8,
       "tp": 7
     }
-  }
+  },
+  "variant": null
 }

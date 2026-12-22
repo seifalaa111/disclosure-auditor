@@ -31,6 +31,7 @@ from .lexicon import (
     COMPILED_TYPES,
     CONDITION_RE,
     CONDITIONAL_RE,
+    mask_month_may,
     ESTIMATE_RE,
     EXPECTATION_RE,
     FORWARD_RE,
@@ -46,7 +47,7 @@ from .temporal import claim_period, is_multi_period, number_period, period_menti
 
 logger = logging.getLogger(__name__)
 
-EXTRACTOR_VERSION = "c3"  # c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
+EXTRACTOR_VERSION = "c4"  # c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
 TARGET_ITEMS = {"1", "1A", "1C", "3", "7", "7A", "8", "I-1", "I-2", "I-3", "II-1", "II-1A"}
 # expectation: management states what it expects ("expects", "anticipates");
 # forward_looking: a plan, target or projection ("will", "plans to", "projected").
@@ -76,6 +77,7 @@ def text_hash(text: str) -> str:
 
 
 def classify_modality(text: str) -> str:
+    text = mask_month_may(text)
     if CONDITIONAL_RE.search(text):
         return "conditional"
     if EXPECTATION_RE.search(text):
@@ -152,7 +154,7 @@ def find_scope(text: str) -> dict:
 
 CHANGE_BEFORE_RE = re.compile(
     r"\b(increased|decreased|grew|declined|rose|fell|dropped|up|down|higher|lower|increase of|decrease of|growth of|"
-    r"decline of|change of|improved|reduced|by)\s+(?:by\s+)?(?:approximately\s+|about\s+)?[$\u20ac\u00a3]?\s*$|\bor\s+$",
+    r"decline of|change of|improved|reduced|by)\s+(?:by\s+)?(?:approximately\s+|about\s+)?[$\u20ac\u00a3]?\s*$",
     re.I,
 )
 
@@ -160,8 +162,18 @@ CHANGE_BEFORE_RE = re.compile(
 CHANGE_AFTER_RE = re.compile(r"^\s*(?:net\s+)?(?:increase|decrease|decline|reduction|rise|growth|drop|improvement|change)s?\b", re.I)
 
 
+OR_RESTATED_RE = re.compile(r"([$\u20ac\u00a3]?\d[\d,]*(?:\.\d+)?\s*(?:%|percent\b|billion\b|million\b|thousand\b)?)\s*,?\s*or\s+"
+                            r"(?:approximately\s+|about\s+)?[$\u20ac\u00a3]?\s*$", re.I)
+
+
 def number_role(text: str, start: int, end: int | None = None) -> str:
-    """level (an amount at/for a period) or change (a delta between periods): "increased $X" and "a $X decrease"."""
+    """level (an amount at/for a period) or change (a delta between periods): "increased $X" and "a $X decrease".
+    A figure introduced by "or" restates the figure before it ("increased $1.2 billion, or 5%"; "$2,183 or $4.92 per
+    share") and takes that figure's role."""
+    m = OR_RESTATED_RE.search(text[max(0, start - 60): start])
+    if m:
+        off = max(0, start - 60)
+        return number_role(text, off + m.start(1), off + m.end(1))
     window = text[max(0, start - 40): start]
     if CHANGE_BEFORE_RE.search(window):
         return "change"
@@ -171,6 +183,7 @@ def number_role(text: str, start: int, end: int | None = None) -> str:
 
 
 FORWARD_BASIS = [
+    ("per_share", re.compile(r"^\S*\s+per\s+(?:diluted\s+|basic\s+)?(?:common\s+)?share\b", re.I)),
     ("current", re.compile(r"^\S*\s+(?:of which \S+ )?(?:is |was |are |were )?(?:payable|due) within (?:the next )?(?:12|twelve) months|^\S*\s+(?:is |was )?(?:classified as )?current\b", re.I)),
     ("net", re.compile(r"^\S*\s+(?:\w+\s+){0,2}net of\b|^\S*,? net\b", re.I)),
     ("fair_value", re.compile(r"^\S*\s+(?:\w+\s+){0,3}(?:at|in) fair value\b", re.I)),

@@ -9,6 +9,7 @@ import { FormTag, ProcChip } from "../components/ui/badges";
 import { EmptyState, ErrorPanel, Skeleton, SkeletonRows } from "../components/ui/feedback";
 import { Button, Select, TabPanel, Tabs, cx, inputCls } from "../components/ui/primitives";
 import { int, longDate, money } from "../lib/format";
+import { basisLabel } from "../lib/labels";
 
 const CLAIM_TYPE: Record<string, string> = {
   risk_disclosure: "Risk disclosure",
@@ -29,7 +30,6 @@ const MODALITY: Record<string, string> = {
   conditional: "Conditional",
   opinion: "Opinion or belief",
 };
-const BASIS: Record<string, string> = { unspecified: "Not stated", total: "Total", gaap: "GAAP", non_gaap: "Non-GAAP", net: "Net", gross: "Gross" };
 const STATUS_LABEL: Record<string, string> = { discovered: "Not fetched", queued: "Queued", fetching: "Fetching", fetched: "Fetched", processing: "Processing", processed: "Processed", failed: "Failed" };
 
 export function Pager({ page, onPage }: { page?: Page<unknown>; onPage: (n: number) => void }) {
@@ -159,7 +159,7 @@ function ClaimInspector({ c }: { c: Claim | null }) {
                 <tr key={i} className="border-t border-rule">
                   <td className="num py-1.5 font-semibold">{n.raw}</td>
                   <td>{String(n.role ?? "").replace(/_/g, " ")}</td>
-                  <td>{BASIS[String(n.basis)] ?? String(n.basis ?? "")}</td>
+                  <td>{basisLabel(n.basis)}</td>
                   <td className="text-right">{n.period?.fiscal_year ? `FY${n.period.fiscal_year}` : n.period?.end ? longDate(n.period.end) : ""}</td>
                 </tr>
               ))}

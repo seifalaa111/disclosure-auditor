@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import { useSection } from "../api/hooks";
 import type { Claim, Evidence, Filing } from "../api/types";
 import { date } from "../lib/format";
+import { basisLabel } from "../lib/labels";
 import { Tip, cx } from "./ui/primitives";
 
 /** Text-fragment link to the passage in the original SEC document (opens at the sentence where the browser supports it). */
@@ -158,7 +159,7 @@ function Verified({ e }: { e: Evidence }) {
 export function EvidenceSheet({ e, filing, claim, side }: { e: Evidence; filing?: Filing; claim?: Claim | null; side: "Earlier filing" | "Later filing" }) {
   const spans: Span[] = [
     ...e.highlights.map((h) => ({ start: h.start, end: h.end, title: h.concept ? `XBRL ${h.concept}` : h.kind })),
-    ...((claim && claim.numbers) || []).map((n) => ({ start: n.start, end: n.end, title: `${n.basis !== "unspecified" ? n.basis + ", " : ""}${n.role}` })),
+    ...((claim && claim.numbers) || []).map((n) => ({ start: n.start, end: n.end, title: `${n.basis !== "unspecified" ? basisLabel(n.basis).toLowerCase() + ", " : ""}${n.role}` })),
   ];
   return (
     <article className="sheet flex flex-col" aria-label={`${side}, FY${e.fiscal_year}`}>

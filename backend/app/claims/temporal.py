@@ -19,6 +19,8 @@ AS_OF_RE = re.compile(rf"\b(?:as of|as at|at|on)\s+({MONTH_ALT})\s+(\d{{1,2}}),?
 DATE_RE = re.compile(rf"\b({MONTH_ALT})\s+(\d{{1,2}}),?\s+((?:19|20)\d\d)\b", re.I)
 YEAR_ENDED_RE = re.compile(rf"\b(?:fiscal )?years? ended\s+({MONTH_ALT})\s+(\d{{1,2}}),?\s+((?:19|20)\d\d)\b", re.I)
 SCHEDULED_RE = re.compile(r"\b(scheduled|will|is expected|are expected|is set to|are set to|planned|anticipated to)\b", re.I)
+END_OF_YEAR_RE = re.compile(r"\b(?:at|as of|as at)\s+(?:the\s+)?end\s+of\s+(?:fiscal\s+(?:year\s+)?)?((?:19|20)\d\d)\b", re.I)
+COMPARATOR_RE = re.compile(r"\b(?:as\s+)?compared\s+(?:to|with)\b|\bversus\b|\bvs\.?(?=\s)", re.I)
 MONTH_YEAR_RE = re.compile(rf"\b(?:in|during|since|as of)\s+({MONTH_ALT})\s+((?:19|20)\d\d)\b", re.I)
 FISCAL_YEAR_RE = re.compile(r"\b(?:fiscal(?: year)?|FY)\s?((?:19|20)\d\d)\b", re.I)
 DURING_YEAR_RE = re.compile(r"\b(?:during|in|for|throughout)\s+(?:calendar\s+)?((?:19|20)\d\d)\b", re.I)
@@ -29,7 +31,7 @@ SPANNING_RE = re.compile(r"\b(never|to date|historically|since (its|our|the Comp
 
 @dataclass
 class TemporalRef:
-    kind: str  # point | fiscal_year | future | spanning | current | unknown
+    kind: str  # point | fiscal_year | year_end | future | spanning | current | unknown
     start: str | None = None  # ISO date
     end: str | None = None  # ISO date
     fiscal_year: int | None = None
@@ -75,6 +77,17 @@ def period_mentions(text: str, *, filing_fy: int | None, period_end: date | None
             out.append((m.start(), m.end(), TemporalRef("future", end=d.isoformat(), text=m.group(0), resolved_from="explicit")))
             continue
         out.append((m.start(), m.end(), TemporalRef("point", end=d.isoformat(), text=m.group(0), resolved_from="explicit")))
+    for m in END_OF_YEAR_RE.finditer(text):
+        if any(s <= m.start() < e for s, e, _ in out):
+            continue
+        fy = int(m.group(1))
+        if filing_fy and fy > filing_fy:
+            ref = TemporalRef("future", fiscal_year=fy, text=m.group(0), resolved_from="explicit")
+        elif filing_fy == fy and period_end:
+            ref = TemporalRef("point", end=period_end.isoformat(), text=m.group(0), resolved_from="explicit")
+        else:  # the end of an earlier fiscal year: the calendar knows its date
+            ref = TemporalRef("year_end", fiscal_year=fy, text=m.group(0), resolved_from="explicit")
+        out.append((m.start(), m.end(), ref))
     for rx in (FISCAL_YEAR_RE, DURING_YEAR_RE):
         for m in rx.finditer(text):
             if any(s <= m.start() < e for s, e, _ in out):
@@ -119,13 +132,19 @@ def claim_period(text: str, *, modality: str, filing_fy: int | None, period_end:
 
 
 def number_period(text: str, number_start: int, mentions: list[tuple[int, int, TemporalRef]], default: TemporalRef) -> TemporalRef:
-    """Period of one figure: nearest preceding period phrase within the sentence, else the claim's period."""
-    before = [t for s, e, t in mentions if e <= number_start and t.kind != "spanning"]
+    """Period of one figure: nearest preceding period phrase within the sentence, else the claim's period. In a
+    comparative clause ("$2,458 in 2026, as compared to $2,183 in 2025") a figure after the comparator takes the period
+    phrase that follows it, not the one before the comparator."""
+    before = [(s, e, t) for s, e, t in mentions if e <= number_start and t.kind != "spanning"]
+    after = [(s, e, t) for s, e, t in mentions if s >= number_start and t.kind in ("point", "fiscal_year", "year_end")]
     if before:
-        return before[-1]
-    after = [t for s, e, t in mentions if s >= number_start and t.kind in ("point", "fiscal_year")]
-    if after and (after[0].text or "") and text.find(after[0].text, number_start) - number_start < 60:
-        return after[0]
+        e0, t0 = before[-1][1], before[-1][2]
+        if after and COMPARATOR_RE.search(text[e0:number_start]) and after[0][0] - number_start < 80 \
+                and not COMPARATOR_RE.search(text[number_start:after[0][0]]):
+            return after[0][2]
+        return t0
+    if after and after[0][0] - number_start < 60:
+        return after[0][2]
     return default
 
 

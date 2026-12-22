@@ -10,6 +10,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date
 
+from ..claims.lexicon import mask_month_may
 from ..models import Claim, Filing
 from ..sec.discovery import RELEVANT_8K_ITEMS
 from .numeric import FactRow
@@ -158,7 +159,7 @@ def check_risk_exposure_change(ci: ContextInput) -> dict:
     if not ci.earlier_text or not ci.later_text:
         return _result("risk_exposure_change", False, False, [], "Not a text pair")
     ia, ib = len(INTENSITY_RE.findall(ci.earlier_text)), len(INTENSITY_RE.findall(ci.later_text))
-    ha, hb = len(HEDGE_RE.findall(ci.earlier_text)), len(HEDGE_RE.findall(ci.later_text))
+    ha, hb = len(HEDGE_RE.findall(mask_month_may(ci.earlier_text))), len(HEDGE_RE.findall(mask_month_may(ci.later_text)))
     found = ia != ib or (ha > 0) != (hb > 0)
     note = f"Intensity words {ia} -> {ib}; hedging words {ha} -> {hb}"
     return _result("risk_exposure_change", True, found, [], note)
