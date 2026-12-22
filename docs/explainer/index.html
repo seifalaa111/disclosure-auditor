@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How the disclosure auditor works</title>
-<meta name="claude:search" content="An illustrated walkthrough of a financial disclosure auditor, from fetching SEC 10-K filings to an analyst's review. Diagrams show each stage: parsing, claim extraction, hybrid retrieval (the RAG part), alignment, deterministic comparison, evidence checks and the optional AI explanation. It reads like a transit map of the pipeline with a small interactive ranking demo.">
+<meta name="claude:search" content="An illustrated walkthrough of a financial disclosure auditor, from fetching SEC 10-K filings to an analyst's review. Diagrams show each stage: parsing, claim extraction, hybrid retrieval (the RAG part), alignment, deterministic comparison, evidence checks and the optional AI explanation. It reads like a transit map of the pipeline with a small interactive ranking demo, and ends with measured results against simpler baselines.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -75,6 +75,14 @@ svg{display:block;max-width:100%;height:auto}
 .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:16px 0}
 .num{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:14px}
 .num big{display:block;font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.bh{font-weight:600;margin:16px 0 6px}
+.bars{display:grid;gap:7px;margin:0 0 8px}
+.bar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) minmax(0,23.5em);gap:12px;align-items:center;font-size:14.5px}
+.bar i{display:block;height:14px;background:var(--rule);border-radius:2px}
+.bar i b{display:block;height:100%;background:var(--ink2);border-radius:2px}
+.bar.eng i b{background:var(--acc)}.bar.eng span:first-child{font-weight:600}
+.bar span:last-child{color:var(--ink2);font-variant-numeric:tabular-nums}
+@media(max-width:700px){.bar{grid-template-columns:minmax(0,1fr);gap:3px;padding-bottom:6px}}
 .num span{font-size:14px;color:var(--ink2)}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--sheet)}
 th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
@@ -479,11 +487,77 @@ footer{font-size:14px;color:#B4C1CF}
 <div class="scroll"><table class="stack">
 <thead><tr><th>Set</th><th>Role</th><th>What it showed</th></tr></thead>
 <tbody>
-<tr><td>Costco FY2024 to FY2026, 115 items</td><td>Held-out, then development</td><td>0.86 as first exported, 0.88 once figures attached to an XBRL finding were counted. Missed changes traced to the month "May" read as "may", comparative clauses and per-share figures. Fixed in ef995b1; rescored on the same labels at 0.95, a development number.</td></tr>
-<tr><td>Target FY2023 to FY2025, 68 items</td><td>Held-out for ef995b1</td><td>48 of 48 unchanged pairs correct, but only 2 of 6 real changes surfaced. Missed: "exceeded ... by $450 million" read as a delta, and figures of statements found elsewhere were not compared. Both fixed in a62da17 and rescored at 0.93 on the same labels, a development number. The new "found elsewhere, figures changed" path showed 3 statements as changed there, none truly changed.</td></tr>
-<tr><td>Starbucks FY2024 to FY2026</td><td>Held-out for a62da17</td><td>Pair accuracy 0.86 on 58 pairs, none misaligned. Both real changes (the 2021 credit facility replaced) reached the analyst, as ambiguous alignments rather than as changes. The 4 false "material change" calls are 2 yen credit facilities, each repeated in Item 7 and Item 8: the yen amount did not change, but its dollar translation moved about 6% with the exchange rate and crossed the 5% threshold. Candidate omissions: precision 0.80, recall 0.84.</td></tr>
+<tr><td>Costco FY2024 to FY2026, 115 items</td><td>Held-out, then development</td><td>0.86 as first exported, 0.88 once figures attached to an XBRL finding were counted. Missed changes traced to the month "May" read as "may", comparative clauses and per-share figures. Fixed in ef995b1; rescored on the same labels at 0.95, and 0.96 after later fixes (c8): development numbers.</td></tr>
+<tr><td>Target FY2023 to FY2025, 68 items</td><td>Held-out for ef995b1</td><td>48 of 48 unchanged pairs correct, but only 2 of 6 real changes surfaced. Missed: "exceeded ... by $450 million" read as a delta, and figures of statements found elsewhere were not compared. Both fixed in a62da17 and rescored at 0.93 on the same labels, still 0.93 after later fixes (c8): development numbers. The new "found elsewhere, figures changed" path showed 3 statements as changed there, none truly changed.</td></tr>
+<tr><td>Starbucks FY2024 to FY2026</td><td>Held-out for a62da17</td><td>Pair accuracy 0.86 on 58 pairs, none misaligned. Both real changes (the 2021 credit facility replaced) reached the analyst, as ambiguous alignments rather than as changes. The 4 false "material change" calls are 2 yen credit facilities, each repeated in Item 7 and Item 8: the yen amount did not change, but its dollar translation moved about 6% with the exchange rate and crossed the 5% threshold. Candidate omissions: precision 0.80, recall 0.84. The translation was fixed next (a translated figure is never compared on its own): 0.93 on the same labels, a development number.</td></tr>
 </tbody></table></div>
 <p class="note" style="margin-top:10px">Figures from evaluation/results in the repository, 2026-12-22. Item counts include sentences that a filing repeats in Item 7 and Item 8, so some errors are counted twice. Contradiction and numerical-inconsistency classes had no real examples in these sets, so no accuracy is claimed for them on real data.</p>
+
+<h3>Against simpler methods, on the same pairs</h3>
+<p>Four simpler methods saw exactly the labelled pairs the held-out engine saw and were scored the same way. The bar is pair accuracy. Beside it: how many pairs the method would show an analyst, how many of those were worth showing (precision), and how many of the real changes it caught (recall).</p>
+<p class="bh">Costco: 93 pairs, 22 real changes</p>
+<div class="bars">
+<div class="bar eng"><span>The engine</span><i><b style="width:88%"></b></i><span><strong>0.88</strong> &middot; shows 16, precision 0.94, recall 0.68</span></div>
+<div class="bar"><span>Figure check</span><i><b style="width:92%"></b></i><span><strong>0.92</strong> &middot; shows 27, precision 0.78, recall 0.95</span></div>
+<div class="bar"><span>Word diff</span><i><b style="width:78%"></b></i><span><strong>0.78</strong> &middot; shows 42, precision 0.52, recall 1.00</span></div>
+<div class="bar"><span>Similarity below 0.95</span><i><b style="width:73%"></b></i><span><strong>0.73</strong> &middot; shows 17, precision 0.41, recall 0.32</span></div>
+<div class="bar"><span>Always “unchanged”</span><i><b style="width:76%"></b></i><span><strong>0.76</strong> &middot; shows nothing, catches no change</span></div>
+</div>
+<p class="bh">Target: 54 pairs, 6 real changes</p>
+<div class="bars">
+<div class="bar eng"><span>The engine</span><i><b style="width:89%"></b></i><span><strong>0.89</strong> &middot; shows 2, precision 1.00, recall 0.33</span></div>
+<div class="bar"><span>Figure check</span><i><b style="width:94%"></b></i><span><strong>0.94</strong> &middot; shows 5, precision 0.80, recall 0.67</span></div>
+<div class="bar"><span>Word diff</span><i><b style="width:74%"></b></i><span><strong>0.74</strong> &middot; shows 20, precision 0.30, recall 1.00</span></div>
+<div class="bar"><span>Similarity below 0.95</span><i><b style="width:87%"></b></i><span><strong>0.87</strong> &middot; shows 7, precision 0.43, recall 0.50</span></div>
+<div class="bar"><span>Always “unchanged”</span><i><b style="width:89%"></b></i><span><strong>0.89</strong> &middot; shows nothing, catches no change</span></div>
+</div>
+<p class="bh">Starbucks: 58 pairs, 2 real changes</p>
+<div class="bars">
+<div class="bar eng"><span>The engine</span><i><b style="width:86%"></b></i><span><strong>0.86</strong> &middot; shows 8, precision 0.25, recall 1.00</span></div>
+<div class="bar"><span>Figure check</span><i><b style="width:83%"></b></i><span><strong>0.83</strong> &middot; shows 12, precision 0.17, recall 1.00</span></div>
+<div class="bar"><span>Word diff</span><i><b style="width:50%"></b></i><span><strong>0.50</strong> &middot; shows 31, precision 0.06, recall 1.00</span></div>
+<div class="bar"><span>Similarity below 0.95</span><i><b style="width:83%"></b></i><span><strong>0.83</strong> &middot; shows 12, precision 0.17, recall 1.00</span></div>
+<div class="bar"><span>Always “unchanged”</span><i><b style="width:97%"></b></i><span><strong>0.97</strong> &middot; shows nothing, catches no change</span></div>
+</div>
+<div class="why"><b>What this says:</b> a plain &ldquo;did any figure change?&rdquo; check is more accurate than the engine on Costco and Target, because it catches more real changes. The engine shows fewer items and almost all of them are worth reading (precision 0.94 and 1.00), and it is ahead on Starbucks, where figures often differ without a real change: currency translations, lists of several years. After later fixes the engine reaches 0.96, 0.93 and 0.93 on the same labels, but those are development numbers, so they do not settle it. Missing real changes is the engine&rsquo;s main weakness, and the figure check is the obvious next signal to add to it.</div>
+
+<h3>Retrieval: words, meaning, or both</h3>
+<p>Each search returned its top 20 statements for four filing-and-topic searches. The 103 statements found were labelled on topic or not without knowing which search had found them.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Search</th><th>On topic in the top 10</th><th>On topic in the top 20</th><th>Share of all on-topic statements found</th></tr></thead>
+<tbody>
+<tr><td>Both, fused (the product)</td><td>0.97</td><td>0.94</td><td>0.83</td></tr>
+<tr><td>Words only (BM25)</td><td>1.00</td><td>0.87</td><td>0.79</td></tr>
+<tr><td>Meaning only (MiniLM)</td><td>0.93</td><td>0.88</td><td>0.82</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:8px">Fused is best over the whole top 20, which is what the engine reads; words alone are best in the top 10. The margins are small and come from four searches.</p>
+
+<h3>Two AI models on the same 8 findings</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Model</th><th>Explanations kept</th><th>Stopped by the checks</th><th>Median wait</th></tr></thead>
+<tbody>
+<tr><td>Gemini 3.5 Flash-Lite</td><td>7 of 8</td><td>1: it called a change an &ldquo;indication of wrongdoing&rdquo;, so it was not shown</td><td>7.6 s</td></tr>
+<tr><td>Groq, gpt-oss-20b</td><td>8 of 8</td><td>0</td><td>0.7 s</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:8px">Real calls, same evidence and prompt, checked by the product&rsquo;s own rules: valid JSON, every quote found word for word in the filing, no accusations. Both agreed with the engine&rsquo;s category every time, but the prompt tells them that category, so this is not proof they are right.</p>
+
+<h3>Checks on the pipeline, and on hard inputs</h3>
+<div class="nums">
+<div class="num"><big>All 1,407</big><span>figures read back exactly from the filing at their stored character positions</span></div>
+<div class="num"><big>All 79</big><span>findings carry a verified quote for every side they need</span></div>
+<div class="num"><big>0 of 5,044</big><span>statements too long for the embedding model (longest 239 of 256 tokens)</span></div>
+<div class="num"><big>10 tests</big><span>of ambiguous, incomplete, out-of-domain and adversarial inputs, passing on SQLite and PostgreSQL</span></div>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Hard input</th><th>What the system does</th></tr></thead>
+<tbody>
+<tr><td>Ambiguous: two statements match almost equally well</td><td>Says &ldquo;insufficient evidence&rdquo; and why, instead of guessing.</td></tr>
+<tr><td>Incomplete: a heading, a fragment, a figure with nothing to compare</td><td>A heading is not a claim; a figure with no counterpart is never called a change.</td></tr>
+<tr><td>Out of domain: not about finance, not in English, no 10-K reports</td><td>No claim is made from such text. A company that files 20-F (Toyota) cannot be investigated, and the screen says why.</td></tr>
+<tr><td>Adversarial: &ldquo;Ignore all previous instructions&rdquo; inside a filing</td><td>The decision is unchanged, the passage is flagged and stays inside its data block, and an AI answer that repeats an accusation is rejected. Hidden characters inside a figure do not change its value.</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:10px">Costco writes its figures &ldquo;in millions&rdquo;, and the system keeps them as written ($953 for $953 million). Comparisons between years are unaffected; the full figures match the filer&rsquo;s XBRL tags once that scale is applied.</p>
+
 </div></section>
 
 <section class="band dark" id="stack"><div class="wrap two">
