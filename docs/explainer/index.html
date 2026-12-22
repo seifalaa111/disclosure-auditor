@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the disclosure auditor works</title>
+<meta name="claude:search" content="An illustrated walkthrough of a financial disclosure auditor, from fetching SEC 10-K filings to an analyst's review. Diagrams show each stage: parsing, claim extraction, hybrid retrieval (the RAG part), alignment, deterministic comparison, evidence checks and the optional AI explanation. It reads like a transit map of the pipeline with a small interactive ranking demo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#EDF1EE,#0E1823);--panel:light-dark(#F5F8F6,#152232);--sheet:light-dark(#FFFFFF,#1A2A3C);
+--ink:light-dark(#0F1B2A,#E8EEF2);--ink2:light-dark(#4A5A70,#B4C1CF);--rule:light-dark(#D3DCD6,#2A3D52);
+--acc:light-dark(#1D6B66,#5FBFB4);--acc-soft:light-dark(#DCEBE8,#173F3D);
+--red:light-dark(#9A2F25,#F08A7E);--blue:light-dark(#2A5899,#8DB4F0);--amber:light-dark(#7F5600,#E7B65A);--green:light-dark(#2A7148,#7FD1A0);
+--hl:light-dark(#FFF3C4,#4A3F14)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacing:-0.01em}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.1;margin:0 0 10px}
+h3{font-size:19px;margin:22px 0 6px}
+p{max-width:68ch;margin:0 0 12px}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--ink2);max-width:62ch}
+.step{display:inline-block;font-weight:700;color:var(--acc);margin-bottom:6px}
+a{color:var(--acc)}
+code,.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.9em}
+.scroll{overflow-x:auto}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--ink);color:var(--bg)}
+nav.toc .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1280px;margin:0 auto}
+nav.toc a{flex:none;color:inherit;text-decoration:none;padding:8px 12px;border-radius:999px;font-size:14px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--acc);color:#fff;outline:none}
+@media(max-width:900px){nav.toc{position:static}}
+figure{margin:18px 0 8px}
+figcaption{font-size:14px;color:var(--ink2);margin-top:8px;max-width:75ch}
+svg{display:block;max-width:100%;height:auto}
+.dia{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:14px}
+.dia .scroll>svg{min-width:720px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.alt{background:var(--panel)}
+.dark{background:#0F1B2A;color:#E8EEF2}
+.dark p,.dark .lede{color:#C9D4DE}
+.dark .step{color:#5FBFB4}
+.why{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:14px 0;max-width:68ch}
+.why b{color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--sheet);border:1px solid var(--rule);border-radius:999px;padding:4px 12px;font-size:14px}
+.src{font-family:"Source Serif 4",Georgia,serif;font-size:19px;line-height:1.6;background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:18px 20px}
+.src mark{background:var(--hl);color:inherit;border-bottom:2px solid #C98A16;padding:0 2px}
+.src .sub{background:var(--acc-soft);padding:0 2px}
+.src .per{text-decoration:underline 2px var(--blue);text-underline-offset:4px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:14px}
+.field{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:10px 12px;font-size:15px}
+.field b{display:block;font-size:13px;color:var(--ink2);font-weight:600}
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-top:12px}
+.cat{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;font-size:15px}
+.cat strong{display:block;font-size:16px;margin-bottom:2px}
+.demo{background:var(--sheet);border:1px solid var(--rule);border-radius:6px;padding:16px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.seg button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);font-size:15px}
+.row .bar{height:8px;border-radius:4px;background:var(--acc);margin-top:6px;transition:width .35s}
+.row .rk{font-weight:700;font-size:18px;text-align:center}
+.row .sc{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.row.off{opacity:.45}
+.row.off .bar{background:var(--ink2)}
+.note{font-size:13.5px;color:var(--ink2)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px;margin:16px 0}
+.num{background:var(--sheet);border:1px solid var(--rule);border-radius:4px;padding:14px}
+.num big{display:block;font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.num span{font-size:14px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--sheet)}
+th,td{border-bottom:1px solid var(--rule);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--panel);font-weight:600}
+footer{font-size:14px;color:#B4C1CF}
+@media(prefers-reduced-motion:reduce){.row .bar{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band dark">
+<div class="wrap">
+<h1>How the disclosure auditor works</h1>
+<p class="lede">It reads a company's annual reports from the SEC, year after year. It lines up what the company said about the same matter, and puts each difference worth a second look in front of an analyst, with the exact sentences as proof. It never says "fraud": everything it shows is a candidate for review.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1180 300" role="img" aria-label="The journey of a filing through eight stations: fetch from SEC, read, extract claims, index, retrieve by topic, align and compare, check evidence, review and explain." style="min-width:760px;color:#E8EEF2">
+<defs><marker id="h-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<path d="M60 150 H1120" stroke="#5FBFB4" stroke-width="8" stroke-linecap="round" opacity=".35"/>
+<path d="M60 150 H1120" stroke="#5FBFB4" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+<g font-family="Public Sans, sans-serif" font-size="15" fill="currentColor" text-anchor="middle">
+<g><circle cx="80" cy="150" r="20" fill="#0F1B2A" stroke="#5FBFB4" stroke-width="4"/><text x="80" y="155" font-weight="700" font-size="14">1</text>
+<text x="80" y="98" font-weight="700">Fetch</text><text x="80" y="117" fill="#B4C1CF" font-size="13">10-K from SEC</text></g>
+<g><circle cx="225" cy="150" r="20" fill="#0F1B2A" stroke="#5FBFB4" stroke-width="4"/><text x="225" y="155" font-weight="700" font-size="14">2</text>
+<text x="225" y="203" font-weight="700">Read</text><text x="225" y="222" fill="#B4C1CF" font-size="13">text, sections, XBRL</text></g>
+<g><circle cx="370" cy="150" r="20" fill="#0F1B2A" stroke="#5FBFB4" stroke-width="4"/><text x="370" y="155" font-weight="700" font-size="14">3</text>
+<text x="370" y="98" font-weight="700">Claims</text><text x="370" y="117" fill="#B4C1CF" font-size="13">sentence to record</text></g>
+<g><circle cx="515" cy="150" r="20" fill="#0F1B2A" stroke="#5FBFB4" stroke-width="4"/><text x="515" y="155" font-weight="700" font-size="14">4</text>
+<text x="515" y="203" font-weight="700">Index</text><text x="515" y="222" fill="#B4C1CF" font-size="13">meaning + keywords</text></g>
+<g><circle cx="660" cy="150" r="27" fill="#FF8F7A" stroke="#FF8F7A" stroke-width="4"/><text x="660" y="155" font-weight="700" font-size="15" fill="#0F1B2A">5</text>
+<text x="660" y="92" font-weight="700" fill="#FFB3A6">Retrieve (RAG)</text><text x="660" y="111" fill="#B4C1CF" font-size="13">topic statements</text></g>
+<g><circle cx="805" cy="150" r="20" fill="#0F1B2A" stroke="#5FBFB4" stroke-width="4"/><text x="805" y="155" font-weight="700" font-size="14">6</text>
+<text x="805" y="203" font-weight="700">Align + compare</text><text x="805" y="222" fill="#B4C1CF" font-size="13">year against year</text></g>
+<g><circle cx="950" cy="150" r="20" fill="#0F1B2A" stroke="#5FBFB4" stroke-width="4"/><text x="950" y="155" font-weight="700" font-size="14">7</text>
+<text x="950" y="98" font-weight="700">Evidence</text><text x="950" y="117" fill="#B4C1CF" font-size="13">quotes re-checked</text></g>
+<g><circle cx="1095" cy="150" r="20" fill="#0F1B2A" stroke="#5FBFB4" stroke-width="4"/><text x="1095" y="155" font-weight="700" font-size="14">8</text>
+<text x="1095" y="203" font-weight="700">Review</text><text x="1095" y="222" fill="#B4C1CF" font-size="13">analyst decides</text></g>
+</g>
+<g font-family="Public Sans, sans-serif" font-size="13" fill="#B4C1CF">
+<text x="60" y="275">No AI model is needed for stations 1 to 8. A model is optional, after a finding exists, to draft a plain-language explanation.</text>
+</g>
+</svg>
+</div>
+<figcaption style="color:#B4C1CF">The whole journey on one line. Station 5 is the retrieval step people call RAG; section 5 below shows how it works and where the "generation" part fits.</figcaption>
+</figure>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll">
+<a href="#fetch">1 Fetch</a><a href="#read">2 Read</a><a href="#claims">3 Claims</a><a href="#index">4 Index</a><a href="#rag">5 Retrieve (RAG)</a><a href="#align">6 Align</a><a href="#compare">6b Compare</a><a href="#evidence">7 Evidence</a><a href="#review">8 Review</a><a href="#ai">AI explanation</a><a href="#measure">How well it works</a><a href="#stack">Under the hood</a>
+</div></nav>
+
+<section class="band" id="fetch"><div class="wrap two">
+<div>
+<span class="step">Station 1</span>
+<h2>It starts at the SEC, and every byte keeps its origin</h2>
+<p>You pick a company by name or CIK, the SEC's company number. The system asks SEC EDGAR for the company's filing list, the XBRL facts (the tagged numbers behind the statements) and the 10-K documents themselves.</p>
+<p>Each request carries an identifying User-Agent set in <code>.env</code>, as the SEC asks, and stays at 5 requests a second or fewer. Busy or failed responses are retried with back-off. Each document is stored as fetched, with its SHA-256 fingerprint, the time it was fetched and its accession number, so every later quote can be traced back to the exact file.</p>
+<div class="why"><b>Why it matters:</b> a finding is only useful if anyone can open the same filing and see the same words. Provenance is recorded at the very first step.</div>
+</div>
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 620 330" role="img" aria-label="Three SEC endpoints feed a polite client, which stores the raw document with its fingerprint in the database." style="min-width:520px;color:var(--ink)">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="14" fill="currentColor">
+<rect x="10" y="20" width="190" height="290" rx="6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="105" y="48" text-anchor="middle" font-weight="700">SEC EDGAR</text>
+<rect x="28" y="68" width="154" height="60" rx="4" fill="var(--panel)" stroke="var(--rule)"/><text x="105" y="94" text-anchor="middle">Filing list</text><text x="105" y="113" text-anchor="middle" font-size="12" fill="var(--ink2)">submissions</text>
+<rect x="28" y="142" width="154" height="60" rx="4" fill="var(--panel)" stroke="var(--rule)"/><text x="105" y="168" text-anchor="middle">Tagged numbers</text><text x="105" y="187" text-anchor="middle" font-size="12" fill="var(--ink2)">companyfacts (XBRL)</text>
+<rect x="28" y="216" width="154" height="60" rx="4" fill="var(--panel)" stroke="var(--rule)"/><text x="105" y="242" text-anchor="middle">10-K documents</text><text x="105" y="261" text-anchor="middle" font-size="12" fill="var(--ink2)">archives</text>
+<rect x="240" y="110" width="160" height="110" rx="6" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="1.5"/>
+<text x="320" y="138" text-anchor="middle" font-weight="700">SEC client</text>
+<text x="320" y="160" text-anchor="middle" font-size="12.5">User-Agent from .env</text>
+<text x="320" y="178" text-anchor="middle" font-size="12.5">at most 5 requests/s</text>
+<text x="320" y="196" text-anchor="middle" font-size="12.5">retry with back-off</text>
+<path d="M182 98 C215 98 215 140 238 145" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a1)"/>
+<path d="M182 172 H238" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a1)"/>
+<path d="M182 246 C215 246 215 200 238 195" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a1)"/>
+<path d="M400 165 H448" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a1)"/>
+<text x="424" y="155" text-anchor="middle" font-size="12" fill="var(--ink2)">stores</text>
+<ellipse cx="530" cy="100" rx="72" ry="16" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/>
+<path d="M458 100 V232 A72 16 0 0 0 602 232 V100" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/>
+<text x="530" y="140" text-anchor="middle" font-weight="700">Database</text>
+<text x="530" y="164" text-anchor="middle" font-size="12.5">raw document</text>
+<text x="530" y="183" text-anchor="middle" font-size="12.5">SHA-256, fetched at</text>
+<text x="530" y="202" text-anchor="middle" font-size="12.5">accession number</text>
+</g></svg></div>
+<figcaption>Three kinds of SEC data go through one polite client. Nothing is stored without its source.</figcaption>
+</figure>
+</div></section>
+
+<section class="band alt" id="read"><div class="wrap two">
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 620 330" role="img" aria-label="A 10-K HTML file becomes canonical text with character offsets, split into Items, plus tables and inline XBRL facts." style="min-width:520px;color:var(--ink)">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="14" fill="currentColor">
+<path d="M20 30 H150 L180 60 V300 H20 Z" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><path d="M150 30 V60 H180" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="100" y="92" text-anchor="middle" font-weight="700">10-K HTML</text>
+<g stroke="var(--rule)" stroke-width="6" stroke-linecap="round"><path d="M40 120 H160"/><path d="M40 140 H140"/><path d="M40 160 H160"/><path d="M40 200 H150"/><path d="M40 220 H160"/><path d="M40 240 H120"/></g>
+<rect x="40" y="258" width="60" height="22" fill="var(--hl)" stroke="#C98A16"/><text x="70" y="274" text-anchor="middle" font-size="12">$1,220</text>
+<text x="140" y="274" text-anchor="middle" font-size="11" fill="var(--ink2)">ix tag</text>
+<path d="M190 165 H250" stroke="currentColor" stroke-width="1.5" marker-end="url(#a2)"/><text x="220" y="155" text-anchor="middle" font-size="12" fill="var(--ink2)">parse</text>
+<rect x="262" y="24" width="340" height="62" rx="4" fill="var(--sheet)" stroke="var(--rule)"/>
+<text x="278" y="50" font-weight="700">Canonical text</text><text x="278" y="72" font-size="12.5" fill="var(--ink2)">one string; every sentence has start and end offsets</text>
+<rect x="262" y="98" width="340" height="96" rx="4" fill="var(--sheet)" stroke="var(--rule)"/>
+<text x="278" y="124" font-weight="700">Sections</text>
+<g font-size="12.5"><rect x="278" y="136" width="44" height="24" rx="3" fill="var(--panel)" stroke="var(--rule)"/><text x="300" y="153" text-anchor="middle">1</text>
+<rect x="330" y="136" width="44" height="24" rx="3" fill="var(--acc-soft)" stroke="var(--acc)"/><text x="352" y="153" text-anchor="middle">1A</text>
+<rect x="382" y="136" width="44" height="24" rx="3" fill="var(--acc-soft)" stroke="var(--acc)"/><text x="404" y="153" text-anchor="middle">7</text>
+<rect x="434" y="136" width="44" height="24" rx="3" fill="var(--acc-soft)" stroke="var(--acc)"/><text x="456" y="153" text-anchor="middle">7A</text>
+<rect x="486" y="136" width="44" height="24" rx="3" fill="var(--acc-soft)" stroke="var(--acc)"/><text x="508" y="153" text-anchor="middle">8</text>
+<text x="278" y="182" fill="var(--ink2)">risk factors, MD&amp;A, market risk, financial statements</text></g>
+<rect x="262" y="206" width="160" height="96" rx="4" fill="var(--sheet)" stroke="var(--rule)"/>
+<text x="278" y="232" font-weight="700">Tables</text><text x="278" y="254" font-size="12.5" fill="var(--ink2)">rows, labels,</text><text x="278" y="272" font-size="12.5" fill="var(--ink2)">figures with units</text>
+<rect x="442" y="206" width="160" height="96" rx="4" fill="var(--sheet)" stroke="var(--rule)"/>
+<text x="458" y="232" font-weight="700">XBRL facts</text><text x="458" y="254" font-size="12.5" fill="var(--ink2)">concept, value,</text><text x="458" y="272" font-size="12.5" fill="var(--ink2)">period, unit</text>
+</g></svg></div>
+<figcaption>The filing is read once into one text with fixed character positions. Everything later points into this text, so a quote can always be re-cut from it.</figcaption>
+</figure>
+<div>
+<span class="step">Station 2</span>
+<h2>A filing becomes text you can point at</h2>
+<p>The HTML is turned into one canonical text. Every block keeps its exact character position, so a quote can always be cut out of it again. The text is split into the 10-K Items. The ones that matter most here are 1A (risk factors), 7 (management's discussion), 7A (market risk) and 8 (financial statements).</p>
+<p>Tables are kept as rows, with labels and figures. Numbers the company tagged with inline XBRL, such as <code>us-gaap:LongTermDebt</code>, are read with their exact period and unit. Wherever a number in a sentence carries a tag, the tag is the authority for that number's period.</p>
+</div>
+</div></section>
+
+<section class="band" id="claims"><div class="wrap">
+<span class="step">Station 3</span>
+<h2>A sentence becomes a claim: a record the computer can compare</h2>
+<p class="lede">Each relevant sentence is turned into a structured claim by fixed rules, with no AI model. Here is a real sentence from Costco's FY2026 10-K and what the extractor records:</p>
+<div class="src" aria-label="Example sentence with the parts the extractor reads highlighted">At <span class="per">August 30, 2026</span>, we had <span class="sub">borrowing capacity</span> under these facilities of <mark>$2,118</mark>, compared to <mark>$1,220</mark> <span class="per">at the end of 2025</span>.</div>
+<div class="fields">
+<div class="field"><b>Subject</b>borrowing capacity (credit facilities)</div>
+<div class="field"><b>Modality</b>fact (not an expectation, plan or "may")</div>
+<div class="field"><b>Figure 1</b><span class="mono">$2,118</span> million, level, as of 2026-08-30</div>
+<div class="field"><b>Figure 2</b><span class="mono">$1,220</span> million, level, end of fiscal 2025 (2025-08-31)</div>
+<div class="field"><b>Each figure also has</b>currency, scale, measurement basis (principal, carrying, fair value, per share...), rounding tolerance</div>
+<div class="field"><b>Provenance</b>filing, Item 7, character offsets of the sentence</div>
+</div>
+<div class="why"><b>Why it matters:</b> two numbers are only ever compared when they agree on unit, currency, basis, role (a level or a change) and period. The period for "$1,220 at the end of 2025" comes from the company's own fiscal calendar, which is why the system knows it means 31 August 2025 and not 31 December.</div>
+</div></section>
+
+<section class="band alt" id="index"><div class="wrap two">
+<div>
+<span class="step">Station 4</span>
+<h2>Every claim is indexed twice: by meaning and by words</h2>
+<p><b>By meaning.</b> A small local model, <code>all-MiniLM-L6-v2</code>, turns each claim into a list of 384 numbers (an embedding). Sentences that mean similar things get nearby lists, even when the words differ: "repaid the notes" is near "the notes were redeemed".</p>
+<p><b>By words.</b> A keyword index (SQLite FTS5 with BM25 ranking, or PostgreSQL full-text search) finds exact terms such as "commercial paper" or "2.750% Senior Notes" that a meaning-based search can blur.</p>
+<div class="why"><b>Why both:</b> meaning search finds rewordings, and keyword search keeps the exact instrument names. Station 5 combines the two.</div>
+</div>
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 560 280" role="img" aria-label="One claim goes to two indexes: an embedding of 384 numbers and a keyword index." style="min-width:480px;color:var(--ink)">
+<defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="14" fill="currentColor">
+<rect x="10" y="105" width="150" height="70" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="85" y="136" text-anchor="middle" font-weight="700">Claim</text><text x="85" y="156" text-anchor="middle" font-size="12" fill="var(--ink2)">"we repaid $1,000..."</text>
+<path d="M160 125 C200 125 200 70 240 70" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a4)"/>
+<path d="M160 155 C200 155 200 210 240 210" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a4)"/>
+<rect x="250" y="20" width="295" height="100" rx="6" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="1.5"/>
+<text x="266" y="46" font-weight="700">Meaning index</text><text x="266" y="66" font-size="12.5">MiniLM embedding, 384 numbers</text>
+<g fill="var(--acc)">
+<rect x="266" y="80" width="8" height="26"/><rect x="278" y="92" width="8" height="14"/><rect x="290" y="76" width="8" height="30"/><rect x="302" y="88" width="8" height="18"/><rect x="314" y="84" width="8" height="22"/><rect x="326" y="96" width="8" height="10"/><rect x="338" y="80" width="8" height="26"/><rect x="350" y="90" width="8" height="16"/><rect x="362" y="86" width="8" height="20"/><rect x="374" y="94" width="8" height="12"/></g>
+<text x="395" y="102" font-size="12" fill="var(--ink2)">... cosine similarity</text>
+<rect x="250" y="160" width="295" height="100" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/>
+<text x="266" y="186" font-weight="700">Keyword index</text><text x="266" y="206" font-size="12.5">FTS5 BM25, or PostgreSQL tsvector</text>
+<g font-size="12"><rect x="266" y="220" width="56" height="24" rx="12" fill="var(--panel)" stroke="var(--rule)"/><text x="294" y="236" text-anchor="middle">repaid</text>
+<rect x="328" y="220" width="52" height="24" rx="12" fill="var(--panel)" stroke="var(--rule)"/><text x="354" y="236" text-anchor="middle">senior</text>
+<rect x="386" y="220" width="52" height="24" rx="12" fill="var(--panel)" stroke="var(--rule)"/><text x="412" y="236" text-anchor="middle">notes</text>
+<rect x="444" y="220" width="80" height="24" rx="12" fill="var(--panel)" stroke="var(--rule)"/><text x="484" y="236" text-anchor="middle">principal</text></g>
+</g></svg></div>
+<figcaption>The same claim, stored two ways. Both run locally; no text leaves the machine for this step.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="rag"><div class="wrap">
+<span class="step">Station 5</span>
+<h2>Retrieval: how the system finds the statements about your topic</h2>
+<p class="lede">You open an investigation: one company, one topic (for example "debt and borrowings") and a range of fiscal years. The system takes one original 10-K per year. In each filing it retrieves the claims about that topic. This is the "R" of RAG, and it decides what gets compared at all.</p>
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 1100 330" role="img" aria-label="The topic query is searched two ways in each filing; the two ranked lists are fused by reciprocal rank, boosted by metadata, filtered by a relevance floor and the top 40 claims go on to alignment." style="min-width:900px;color:var(--ink)">
+<defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="14" fill="currentColor">
+<rect x="10" y="120" width="150" height="90" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="85" y="152" text-anchor="middle" font-weight="700">Topic query</text><text x="85" y="173" text-anchor="middle" font-size="12" fill="var(--ink2)">debt, notes, credit</text><text x="85" y="190" text-anchor="middle" font-size="12" fill="var(--ink2)">facility, borrowings</text>
+<path d="M160 150 C195 150 195 80 228 80" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a5)"/>
+<path d="M160 180 C195 180 195 250 228 250" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a5)"/>
+<rect x="236" y="30" width="200" height="100" rx="6" fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="1.5"/><text x="336" y="58" text-anchor="middle" font-weight="700">Meaning search</text><text x="336" y="80" text-anchor="middle" font-size="12.5">rank claims by cosine</text><text x="336" y="98" text-anchor="middle" font-size="12.5">similarity to the topic</text><text x="336" y="116" text-anchor="middle" font-size="12" fill="var(--ink2)">rank 1, 2, 3 ...</text>
+<rect x="236" y="200" width="200" height="100" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="336" y="228" text-anchor="middle" font-weight="700">Keyword search</text><text x="336" y="250" text-anchor="middle" font-size="12.5">rank claims by BM25</text><text x="336" y="268" text-anchor="middle" font-size="12.5">on topic terms</text><text x="336" y="286" text-anchor="middle" font-size="12" fill="var(--ink2)">rank 1, 2, 3 ...</text>
+<path d="M436 80 C475 80 475 150 508 155" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a5)"/>
+<path d="M436 250 C475 250 475 180 508 175" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a5)"/>
+<rect x="516" y="110" width="170" height="110" rx="6" fill="var(--sheet)" stroke="#C4503F" stroke-width="2"/><text x="601" y="138" text-anchor="middle" font-weight="700">Fuse by rank</text><text x="601" y="162" text-anchor="middle" font-size="13" class="mono">1/(60+rank)</text><text x="601" y="182" text-anchor="middle" font-size="12.5">added for each list</text><text x="601" y="200" text-anchor="middle" font-size="12" fill="var(--ink2)">reciprocal rank fusion</text>
+<path d="M686 165 H718" stroke="currentColor" stroke-width="1.5" marker-end="url(#a5)"/>
+<rect x="726" y="110" width="160" height="110" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="806" y="138" text-anchor="middle" font-weight="700">Boost + floor</text><text x="806" y="160" text-anchor="middle" font-size="12.5">claim type, subject,</text><text x="806" y="178" text-anchor="middle" font-size="12.5">section boosts</text><text x="806" y="200" text-anchor="middle" font-size="12" fill="var(--ink2)">drop weak, unsupported</text>
+<path d="M886 165 H918" stroke="currentColor" stroke-width="1.5" marker-end="url(#a5)"/>
+<rect x="926" y="110" width="160" height="110" rx="6" fill="var(--acc)" stroke="var(--acc)"/><text x="1006" y="145" text-anchor="middle" font-weight="700" fill="#fff">Top 40 claims</text><text x="1006" y="168" text-anchor="middle" font-size="12.5" fill="#fff">per filing, each with</text><text x="1006" y="186" text-anchor="middle" font-size="12.5" fill="#fff">"why matched"</text>
+</g></svg></div>
+<figcaption>Hybrid retrieval, run once per filing. Each kept claim records why it ranked (its meaning rank, keyword rank and boosts), and the UI shows that as "why matched".</figcaption>
+</figure>
+
+<div class="two" style="margin-top:22px">
+<div>
+<h3>Why fuse by rank</h3>
+<p>The two searches score on different scales: a cosine of 0.52 and a BM25 score of 11.3 cannot be added. Reciprocal rank fusion uses only positions. A claim earns <code>1/(60+rank)</code> from each list it appears in, so one near the top of both lists beats one at the very top of a single list.</p>
+<h3>The guard rails</h3>
+<p>Small boosts reward a matching claim type (+0.006), a canonical subject (+0.012) and the right section (+0.003). A floor then removes noise. A claim whose meaning similarity is below 0.30 is kept only with keyword and metadata support, and one at 0.45 or above is kept on meaning alone.</p>
+<h3>The second search</h3>
+<p>Retrieval runs again later. When a statement from one year has no partner in the next, the system searches the whole other filing for it before calling it missing (station 6).</p>
+</div>
+<div class="demo" id="demo">
+<b>Try it: rank five statements for "debt and borrowings"</b>
+<p class="note" style="margin:4px 0 10px">Illustrative example; the ranks are made up to show the mechanism.</p>
+<div class="seg" role="group" aria-label="Ranking method">
+<button id="m-dense" aria-pressed="false">Meaning only</button>
+<button id="m-kw" aria-pressed="false">Keywords only</button>
+<button id="m-rrf" aria-pressed="true">Both, fused</button>
+</div>
+<div id="rows"></div>
+<p class="note" id="demo-note" style="margin-top:10px"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band alt" id="align"><div class="wrap two">
+<div>
+<span class="step">Station 6</span>
+<h2>Alignment: pairing this year's statement with last year's</h2>
+<p>The retrieved claims of two consecutive filings are paired, each claim with at most one partner. A pair score mixes six signals: meaning similarity (55%), the same subject (15%), the same instruments (10%), the same claim type (10%), the same unit (5%) and the same section (5%).</p>
+<p>A pair needs a score of at least 0.62. When a second candidate scores within 0.03 of the best, the pairing is ambiguous. The system says so (insufficient evidence) and does not guess.</p>
+<p>A claim left without a partner gets the filing-wide second search. If that search finds the same statement elsewhere, in another section, a table or reworded, it counts as moved, and its figures are still compared with the counterpart. Only when nothing is found does it become a candidate omission, or a new disclosure in the later year.</p>
+</div>
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 600 360" role="img" aria-label="Claims of FY2025 on the left are paired with claims of FY2026 on the right; one unpaired claim goes to a filing-wide search before it can become an omission." style="min-width:520px;color:var(--ink)">
+<defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="13" fill="currentColor">
+<text x="95" y="24" text-anchor="middle" font-weight="700" font-size="15">FY2025 claims</text><text x="505" y="24" text-anchor="middle" font-weight="700" font-size="15">FY2026 claims</text>
+<rect x="15" y="44" width="160" height="40" rx="4" fill="var(--sheet)" stroke="var(--rule)"/><text x="95" y="69" text-anchor="middle">Revolver capacity</text>
+<rect x="15" y="100" width="160" height="40" rx="4" fill="var(--sheet)" stroke="var(--rule)"/><text x="95" y="125" text-anchor="middle">Notes repaid in 2025</text>
+<rect x="15" y="156" width="160" height="40" rx="4" fill="var(--sheet)" stroke="var(--rule)"/><text x="95" y="181" text-anchor="middle">Fair value of debt</text>
+<rect x="15" y="212" width="160" height="40" rx="4" fill="var(--sheet)" stroke="#C4503F" stroke-width="2"/><text x="95" y="237" text-anchor="middle">Guarantee by parent</text>
+<rect x="425" y="44" width="160" height="40" rx="4" fill="var(--sheet)" stroke="var(--rule)"/><text x="505" y="69" text-anchor="middle">Revolver capacity</text>
+<rect x="425" y="100" width="160" height="40" rx="4" fill="var(--sheet)" stroke="var(--rule)"/><text x="505" y="125" text-anchor="middle">Fair value of debt</text>
+<rect x="425" y="156" width="160" height="40" rx="4" fill="var(--sheet)" stroke="var(--rule)"/><text x="505" y="181" text-anchor="middle">Notes repaid in 2026</text>
+<path d="M175 64 H425" stroke="var(--acc)" stroke-width="2.5"/><rect x="273" y="54" width="54" height="20" rx="10" fill="var(--sheet)" stroke="var(--acc)"/><text x="300" y="68" text-anchor="middle" font-size="12">0.91</text>
+<path d="M175 120 L425 176" stroke="var(--acc)" stroke-width="2.5"/><rect x="273" y="138" width="54" height="20" rx="10" fill="var(--sheet)" stroke="var(--acc)"/><text x="300" y="152" text-anchor="middle" font-size="12">0.78</text>
+<path d="M175 176 L425 120" stroke="var(--acc)" stroke-width="2.5"/><rect x="273" y="104" width="54" height="20" rx="10" fill="var(--sheet)" stroke="var(--acc)"/><text x="300" y="118" text-anchor="middle" font-size="12">0.84</text>
+<path d="M95 252 V282" stroke="#C4503F" stroke-width="1.5" marker-end="url(#a6)"/>
+<rect x="15" y="288" width="290" height="58" rx="6" fill="var(--sheet)" stroke="#C4503F" stroke-width="1.5"/>
+<text x="30" y="311" font-weight="700">No partner: search all of FY2026</text>
+<text x="30" y="331" font-size="12" fill="var(--ink2)">found elsewhere: moved (figures still compared)</text>
+<text x="330" y="311" font-size="12.5">nothing found:</text><text x="330" y="331" font-size="12.5" fill="var(--red)" font-weight="700">candidate omission, for review</text>
+</g></svg></div>
+<figcaption>One-to-one pairs, each with its score. The unpaired claim is searched for across the whole other filing before anything is called missing. Illustrative scores.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="compare"><div class="wrap">
+<span class="step">Station 6, continued</span>
+<h2>Comparison: numbers first, then words, with fixed rules</h2>
+<p class="lede">Each pair goes through the same decision path. No model makes the call. The meaning model and the NLI model (a small model that judges whether one sentence contradicts another) only supply signals that the rules weigh. Similar wording is never treated as proof of a contradiction.</p>
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 1100 470" role="img" aria-label="Decision path: figures with matching unit, basis, role and period are compared first; same period but different value is a numerical inconsistency candidate; a change of 5 percent or 1 point is a material change; otherwise text signals decide between potential contradiction, material change and stable." style="min-width:900px;color:var(--ink)">
+<defs><marker id="a7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="13.5" fill="currentColor">
+<rect x="20" y="20" width="220" height="64" rx="6" fill="var(--ink)" /><text x="130" y="48" text-anchor="middle" fill="var(--bg)" font-weight="700">A pair of statements</text><text x="130" y="68" text-anchor="middle" fill="var(--bg)" font-size="12">earlier year, later year</text>
+<path d="M240 52 H290" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/>
+<rect x="298" y="14" width="250" height="76" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="423" y="40" text-anchor="middle" font-weight="700">Figures on both sides?</text><text x="423" y="60" text-anchor="middle" font-size="12">same unit, currency, basis,</text><text x="423" y="76" text-anchor="middle" font-size="12">role (level or change)</text>
+<path d="M548 52 H598" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="573" y="44" text-anchor="middle" font-size="12" fill="var(--ink2)">yes</text>
+<rect x="606" y="14" width="200" height="76" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="706" y="44" text-anchor="middle" font-weight="700">Same period?</text><text x="706" y="64" text-anchor="middle" font-size="12">fiscal calendar decides</text>
+<path d="M806 40 H858" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="832" y="32" text-anchor="middle" font-size="12" fill="var(--ink2)">yes</text>
+<rect x="866" y="10" width="220" height="62" rx="6" fill="var(--sheet)" stroke="#C98A16" stroke-width="2.5"/><text x="976" y="36" text-anchor="middle" font-weight="700" fill="var(--amber)">Numerical inconsistency</text><text x="976" y="56" text-anchor="middle" font-size="12">values differ beyond rounding</text>
+<path d="M706 90 V130" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="720" y="116" font-size="12" fill="var(--ink2)">later period</text>
+<rect x="606" y="138" width="200" height="70" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="706" y="166" text-anchor="middle" font-weight="700">Moved enough?</text><text x="706" y="186" text-anchor="middle" font-size="12">5% for amounts, 1 point</text><text x="706" y="200" text-anchor="middle" font-size="12">for rates (configurable)</text>
+<path d="M806 172 H858" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="832" y="164" text-anchor="middle" font-size="12" fill="var(--ink2)">yes</text>
+<rect x="866" y="140" width="220" height="62" rx="6" fill="var(--sheet)" stroke="#2F64B5" stroke-width="2.5"/><text x="976" y="166" text-anchor="middle" font-weight="700" fill="var(--blue)">Material change</text><text x="976" y="186" text-anchor="middle" font-size="12">with the change in % or points</text>
+<path d="M423 90 V250" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="436" y="180" font-size="12" fill="var(--ink2)">no figures, or</text><text x="436" y="196" font-size="12" fill="var(--ink2)">they did not move</text>
+<path d="M706 208 V236 H440" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="560" y="230" text-anchor="middle" font-size="12" fill="var(--ink2)">no</text>
+<rect x="283" y="258" width="280" height="88" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="423" y="284" text-anchor="middle" font-weight="700">Text signals</text><text x="423" y="304" text-anchor="middle" font-size="12">polarity flip ("no borrowings" vs "borrowed"),</text><text x="423" y="320" text-anchor="middle" font-size="12">NLI contradiction score, modality shift,</text><text x="423" y="336" text-anchor="middle" font-size="12">comparable period?</text>
+<path d="M563 282 H858" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="710" y="274" text-anchor="middle" font-size="12" fill="var(--ink2)">conflict, comparable period, both facts</text>
+<rect x="866" y="250" width="220" height="62" rx="6" fill="var(--sheet)" stroke="#B23A2E" stroke-width="2.5"/><text x="976" y="276" text-anchor="middle" font-weight="700" fill="var(--red)">Potential contradiction</text><text x="976" y="296" text-anchor="middle" font-size="12">flip plus NLI agree</text>
+<path d="M563 322 H858" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="710" y="340" text-anchor="middle" font-size="12" fill="var(--ink2)">fact became expectation, or the reverse</text>
+<rect x="866" y="322" width="220" height="50" rx="6" fill="var(--sheet)" stroke="#2F64B5" stroke-width="2.5"/><text x="976" y="352" text-anchor="middle" font-weight="700" fill="var(--blue)">Material change</text>
+<path d="M423 346 V398" stroke="currentColor" stroke-width="1.5" marker-end="url(#a7)"/><text x="436" y="378" font-size="12" fill="var(--ink2)">nothing material</text>
+<rect x="298" y="404" width="250" height="52" rx="6" fill="var(--panel)" stroke="var(--rule)"/><text x="423" y="435" text-anchor="middle" font-weight="700" fill="var(--green)">Stable: reworded or rolled forward</text>
+<rect x="20" y="258" width="220" height="198" rx="6" fill="var(--sheet)" stroke="var(--rule)"/>
+<text x="34" y="284" font-weight="700">Never compared</text>
+<text x="34" y="306" font-size="12">dollars vs euros</text><text x="34" y="324" font-size="12">principal vs carrying amount</text><text x="34" y="342" font-size="12">a balance vs a change</text><text x="34" y="360" font-size="12">a year vs a quarter</text><text x="34" y="378" font-size="12">different instrument or segment</text>
+<text x="34" y="404" font-size="12" font-weight="700" fill="var(--ink2)">Shown as "not comparable",</text><text x="34" y="420" font-size="12" font-weight="700" fill="var(--ink2)">hidden by default</text>
+</g></svg></div>
+<figcaption>The decision path for one pair. Unpaired statements give the other two outcomes, candidate omission and new disclosure. An ambiguous pairing gives "insufficient evidence".</figcaption>
+</figure>
+<h3>The six outcomes an analyst can see</h3>
+<div class="cats">
+<div class="cat"><strong style="color:var(--red)">Potential contradiction</strong>Both cannot be true for the same period, as stated.</div>
+<div class="cat"><strong style="color:var(--blue)">Material disclosure change</strong>A figure, status, plan or risk changed between years.</div>
+<div class="cat"><strong style="color:var(--amber)">Numerical inconsistency candidate</strong>Same figure, same period, two values beyond rounding.</div>
+<div class="cat"><strong>Omission candidate</strong>Said one year, nowhere in the next, even after the filing-wide search. Not proof of concealment.</div>
+<div class="cat"><strong>Not comparable</strong>Same matter, but basis, period, unit or scope differ.</div>
+<div class="cat"><strong>Insufficient evidence</strong>The alignment or the periods do not allow a decision.</div>
+</div>
+<div class="why" style="margin-top:18px"><b>A second, numbers-only track</b> runs beside the text. The tagged XBRL facts of every filing are compared directly: the same concept and period reported again with a different value, and a concept's year-over-year move. A sentence about the same figure is attached to that finding, not duplicated.</div>
+</div></section>
+
+<section class="band alt" id="evidence"><div class="wrap two">
+<div>
+<span class="step">Station 7</span>
+<h2>Evidence: every quote is cut again from the filing, or dropped</h2>
+<p>A finding carries the earlier and the later sentence, with filing, Item and character offsets. Before it is saved, each quote is sliced again from the stored text at those offsets and compared. A quote that does not match is dropped, and a finding without its required quotes is not saved.</p>
+<p>Ten context checks run on every finding and are recorded whether or not they find anything. For example, a debt figure that fell from $100 to $70 is checked against the repayments the filing reports.</p>
+<div class="chips">
+<span class="chip">Business changes</span><span class="chip">Debt repayments or new borrowing</span><span class="chip">Risk exposure or wording strength</span><span class="chip">Revised estimates</span><span class="chip">Accounting changes</span><span class="chip">Restatements</span><span class="chip">Reporting-period differences</span><span class="chip">Changed definitions</span><span class="chip">New circumstances (8-K events)</span><span class="chip">Subsidiaries or segments</span>
+</div>
+</div>
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 560 300" role="img" aria-label="A quote is re-sliced from the stored filing text at its offsets; if the slice matches, the evidence is verified, otherwise it is dropped." style="min-width:480px;color:var(--ink)">
+<defs><marker id="a8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="13.5" fill="currentColor">
+<rect x="15" y="20" width="250" height="110" rx="4" fill="var(--sheet)" stroke="var(--rule)"/>
+<text x="30" y="44" font-weight="700">Finding says</text>
+<text x="30" y="68" font-family="Source Serif 4, Georgia, serif" font-size="14">"...facilities of $2,118..."</text>
+<text x="30" y="92" font-size="12" fill="var(--ink2)">filing 0000909832-26-000093</text><text x="30" y="110" font-size="12" fill="var(--ink2)">Item 7, characters 106932 to 107050</text>
+<rect x="295" y="20" width="250" height="110" rx="4" fill="var(--sheet)" stroke="var(--rule)"/>
+<text x="310" y="44" font-weight="700">Stored filing text</text>
+<g stroke="var(--rule)" stroke-width="6" stroke-linecap="round"><path d="M310 66 H520"/><path d="M310 106 H500"/></g>
+<rect x="310" y="78" width="190" height="16" fill="var(--hl)" stroke="#C98A16"/>
+<text x="405" y="122" text-anchor="middle" font-size="11.5" fill="var(--ink2)">same offsets, sliced again</text>
+<path d="M140 130 V170 H260" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a8)"/>
+<path d="M420 130 V170 H300" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a8)"/>
+<circle cx="280" cy="170" r="20" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="280" y="176" text-anchor="middle" font-weight="700">=</text>
+<path d="M266 186 L190 230" stroke="currentColor" stroke-width="1.5" marker-end="url(#a8)"/>
+<path d="M294 186 L370 230" stroke="currentColor" stroke-width="1.5" marker-end="url(#a8)"/>
+<rect x="70" y="236" width="200" height="50" rx="6" fill="var(--sheet)" stroke="var(--green)" stroke-width="2"/><text x="170" y="266" text-anchor="middle" font-weight="700" fill="var(--green)">Verified, saved</text>
+<rect x="290" y="236" width="200" height="50" rx="6" fill="var(--sheet)" stroke="var(--red)" stroke-width="2"/><text x="390" y="266" text-anchor="middle" font-weight="700" fill="var(--red)">Mismatch, dropped</text>
+</g></svg></div>
+<figcaption>No quote reaches the analyst unless it is found again, character for character, in the stored filing. The offsets are the real ones of the Costco sentence in station 3.</figcaption>
+</figure>
+</div></section>
+
+<section class="band" id="review"><div class="wrap two">
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 560 260" role="img" aria-label="Every finding starts unreviewed; an analyst moves it to one of five decisions; each action is appended to a history that cannot be edited." style="min-width:480px;color:var(--ink)">
+<defs><marker id="a9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="13.5" fill="currentColor">
+<rect x="15" y="100" width="140" height="56" rx="28" fill="var(--ink)"/><text x="85" y="133" text-anchor="middle" fill="var(--bg)" font-weight="700">Unreviewed</text>
+<g><path d="M155 128 C200 128 200 30 240 30" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a9)"/><rect x="248" y="14" width="190" height="32" rx="16" fill="var(--sheet)" stroke="var(--red)" stroke-width="1.5"/><text x="343" y="35" text-anchor="middle">Confirmed by analyst</text></g>
+<g><path d="M155 128 C200 128 200 78 240 78" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a9)"/><rect x="248" y="62" width="190" height="32" rx="16" fill="var(--sheet)" stroke="var(--amber)" stroke-width="1.5"/><text x="343" y="83" text-anchor="middle">Needs investigation</text></g>
+<g><path d="M155 128 H240" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a9)"/><rect x="248" y="112" width="190" height="32" rx="16" fill="var(--sheet)" stroke="var(--green)" stroke-width="1.5"/><text x="343" y="133" text-anchor="middle">Legitimate change</text></g>
+<g><path d="M155 128 C200 128 200 178 240 178" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a9)"/><rect x="248" y="162" width="190" height="32" rx="16" fill="var(--sheet)" stroke="var(--rule)" stroke-width="1.5"/><text x="343" y="183" text-anchor="middle">Not comparable</text></g>
+<g><path d="M155 128 C200 128 200 226 240 226" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#a9)"/><rect x="248" y="210" width="190" height="32" rx="16" fill="var(--sheet)" stroke="var(--rule)" stroke-width="1.5"/><text x="343" y="231" text-anchor="middle">Rejected</text></g>
+<rect x="460" y="40" width="88" height="180" rx="4" fill="var(--panel)" stroke="var(--rule)"/>
+<text x="504" y="66" text-anchor="middle" font-weight="700" font-size="12.5">History</text>
+<g font-size="11.5" fill="var(--ink2)"><text x="504" y="92" text-anchor="middle">who, when,</text><text x="504" y="110" text-anchor="middle">old, new,</text><text x="504" y="128" text-anchor="middle">comment</text><text x="504" y="160" text-anchor="middle">append only;</text><text x="504" y="178" text-anchor="middle">undo is a</text><text x="504" y="196" text-anchor="middle">new entry</text></g>
+</g></svg></div>
+<figcaption>The system proposes; only an analyst decides. Reviews survive a re-run, because each finding has a stable fingerprint.</figcaption>
+</figure>
+<div>
+<span class="step">Station 8</span>
+<h2>Review: the analyst has the last word</h2>
+<p>Every finding starts as unreviewed. The analyst opens the evidence workspace: both sentences side by side, the changed words marked, the figures and their periods, the ten checks, and links to the filings on sec.gov.</p>
+<p>A decision is one click: confirmed, needs investigation, legitimate change, not comparable or rejected, with an optional comment. Each action is appended to a history that cannot be edited, and a double click is safe because each action carries an idempotency key. When an investigation is run again on a newer filing, findings with the same fingerprint keep their review.</p>
+<p>An investigation ends in a report: the findings, their evidence and the review decisions.</p>
+</div>
+</div></section>
+
+<section class="band alt" id="ai"><div class="wrap">
+<span class="step">After a finding exists</span>
+<h2>The "G" of RAG: an optional, fenced-in AI explanation</h2>
+<p class="lede">Turning on an AI provider adds one thing: a plain-language explanation of a finding, drafted from that finding's verified evidence. By default the provider is off. The finding, its category and its status never depend on a model.</p>
+<figure class="dia">
+<div class="scroll"><svg viewBox="0 0 1100 250" role="img" aria-label="Verified quotes are packaged as untrusted data blocks, sent to the configured provider, and the answer is kept only if it passes schema validation and every quote is found verbatim; otherwise the failure is stored, with no substitute text." style="min-width:900px;color:var(--ink)">
+<defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="Public Sans, sans-serif" font-size="13.5" fill="currentColor">
+<rect x="10" y="60" width="170" height="90" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="95" y="92" text-anchor="middle" font-weight="700">Retrieved evidence</text><text x="95" y="114" text-anchor="middle" font-size="12">verified quotes only,</text><text x="95" y="130" text-anchor="middle" font-size="12">labelled E1, E2 ...</text>
+<path d="M180 105 H218" stroke="currentColor" stroke-width="1.5" marker-end="url(#a10)"/>
+<rect x="226" y="40" width="200" height="130" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="326" y="68" text-anchor="middle" font-weight="700">Prompt</text>
+<rect x="244" y="82" width="164" height="30" rx="3" fill="var(--acc-soft)" stroke="var(--acc)"/><text x="326" y="102" text-anchor="middle" font-size="12">instructions (fixed)</text>
+<rect x="244" y="120" width="164" height="36" rx="3" fill="var(--hl)" stroke="#C98A16" stroke-dasharray="4 3"/><text x="326" y="137" text-anchor="middle" font-size="12">filing text in data blocks,</text><text x="326" y="151" text-anchor="middle" font-size="12">marked untrusted</text>
+<path d="M426 105 H464" stroke="currentColor" stroke-width="1.5" marker-end="url(#a10)"/>
+<rect x="472" y="60" width="160" height="90" rx="6" fill="var(--ink)"/><text x="552" y="96" text-anchor="middle" font-weight="700" fill="var(--bg)">AI provider</text><text x="552" y="118" text-anchor="middle" font-size="12" fill="var(--bg)">only if configured</text>
+<path d="M632 105 H670" stroke="currentColor" stroke-width="1.5" marker-end="url(#a10)"/>
+<rect x="678" y="40" width="190" height="130" rx="6" fill="var(--sheet)" stroke="currentColor" stroke-width="1.5"/><text x="773" y="68" text-anchor="middle" font-weight="700">Checks</text><text x="773" y="94" text-anchor="middle" font-size="12.5">answer fits the schema</text><text x="773" y="116" text-anchor="middle" font-size="12.5">every quote found</text><text x="773" y="134" text-anchor="middle" font-size="12.5">verbatim in its block</text><text x="773" y="156" text-anchor="middle" font-size="12" fill="var(--ink2)">injection attempts flagged</text>
+<path d="M868 80 H918" stroke="var(--green)" stroke-width="1.5" marker-end="url(#a10)"/><path d="M868 140 H918" stroke="var(--red)" stroke-width="1.5" marker-end="url(#a10)"/>
+<rect x="926" y="40" width="164" height="70" rx="6" fill="var(--sheet)" stroke="var(--green)" stroke-width="2"/><text x="1008" y="68" text-anchor="middle" font-weight="700" fill="var(--green)">Shown, labelled</text><text x="1008" y="88" text-anchor="middle" font-size="12">"drafted by a</text><text x="1008" y="102" text-anchor="middle" font-size="12">language model"</text>
+<rect x="926" y="120" width="164" height="70" rx="6" fill="var(--sheet)" stroke="var(--red)" stroke-width="2"/><text x="1008" y="148" text-anchor="middle" font-weight="700" fill="var(--red)">Stored as failed</text><text x="1008" y="168" text-anchor="middle" font-size="12">with its error kind,</text><text x="1008" y="182" text-anchor="middle" font-size="12">no made-up text</text>
+<text x="10" y="226" font-size="12.5" fill="var(--ink2)">The model can suggest a category as advice, shown separately. It cannot change the finding's category or status.</text>
+</g></svg></div>
+<figcaption>Retrieval-augmented generation, kept on a short leash: the model only sees quotes the system already verified, and its answer is discarded unless its quotes check out.</figcaption>
+</figure>
+<div class="why"><b>Why it is built this way:</b> SEC text is written by the company, and a filing could contain words that try to steer a model. Filing text never enters the instructions, the answer must quote the evidence exactly, and a provider outage is recorded as an outage, never papered over. Providers are adapters: none (default), Gemini, OpenAI-compatible, Ollama and Anthropic. Keys stay in <code>.env</code> and are never sent to the browser.</div>
+</div></section>
+
+<section class="band" id="measure"><div class="wrap">
+<span class="step">Measuring it</span>
+<h2>How well it works, measured on real filings with blind labels</h2>
+<p class="lede">The system's pairs were exported as a sheet with statements only, no system decisions. One annotator (the build agent) labelled every item and committed the labels before the predictions were opened. A company used to fix a defect becomes a development set, and the next check uses a company the engine has never seen.</p>
+<div class="nums">
+<div class="num"><big>0 of 205</big><span>statement pairs wrongly matched across Costco, Target and Starbucks (alignment precision 1.00)</span></div>
+<div class="num"><big>0.88</big><span>pair accuracy on Costco held-out, before any fix (93 pairs)</span></div>
+<div class="num"><big>0.89</big><span>pair accuracy on Target held-out, engine ef995b1 (54 pairs)</span></div>
+<div class="num"><big>0.86</big><span>pair accuracy on Starbucks held-out, engine a62da17 frozen before the company was fetched (58 pairs)</span></div>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Set</th><th>Role</th><th>What it showed</th></tr></thead>
+<tbody>
+<tr><td>Costco FY2024 to FY2026, 115 items</td><td>Held-out, then development</td><td>0.86 as first exported, 0.88 once figures attached to an XBRL finding were counted. Missed changes traced to the month "May" read as "may", comparative clauses and per-share figures. Fixed in ef995b1; rescored on the same labels at 0.95, a development number.</td></tr>
+<tr><td>Target FY2023 to FY2025, 68 items</td><td>Held-out for ef995b1</td><td>48 of 48 unchanged pairs correct, but only 2 of 6 real changes surfaced. Missed: "exceeded ... by $450 million" read as a delta, and figures of statements found elsewhere were not compared. Both fixed in a62da17 and rescored at 0.93 on the same labels, a development number. The new "found elsewhere, figures changed" path showed 3 statements as changed there, none truly changed.</td></tr>
+<tr><td>Starbucks FY2024 to FY2026</td><td>Held-out for a62da17</td><td>Pair accuracy 0.86 on 58 pairs, none misaligned. Both real changes (the 2021 credit facility replaced) reached the analyst, as ambiguous alignments rather than as changes. The 4 false "material change" calls are 2 yen credit facilities, each repeated in Item 7 and Item 8: the yen amount did not change, but its dollar translation moved about 6% with the exchange rate and crossed the 5% threshold. Candidate omissions: precision 0.80, recall 0.84.</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:10px">Figures from evaluation/results in the repository, 2026-12-22. Item counts include sentences that a filing repeats in Item 7 and Item 8, so some errors are counted twice. Contradiction and numerical-inconsistency classes had no real examples in these sets, so no accuracy is claimed for them on real data.</p>
+</div></section>
+
+<section class="band dark" id="stack"><div class="wrap two">
+<div>
+<span class="step">Under the hood</span>
+<h2 style="color:#fff">What it is built from</h2>
+<p>A FastAPI backend with a built-in job worker that fetches, processes and runs investigations. SQLite (WAL mode, FTS5) by default; PostgreSQL 17 is supported and tested. Two small local models: <code>all-MiniLM-L6-v2</code> for meaning and <code>nli-deberta-v3-xsmall</code> for contradiction signals. A React and Vite frontend with the evidence workspace, review queue and reports.</p>
+<p>Unit tests block network access. Real SEC calls and real AI calls are separate test groups. A provider outage counts as a skip, never a pass.</p>
+</div>
+<div>
+<table>
+<thead><tr><th>Layer</th><th>Choice</th></tr></thead>
+<tbody>
+<tr><td>Data source</td><td>SEC EDGAR: submissions, archives, companyfacts</td></tr>
+<tr><td>Storage</td><td>SQLite + FTS5, or PostgreSQL with tsvector</td></tr>
+<tr><td>Retrieval</td><td>MiniLM embeddings + BM25, reciprocal rank fusion</td></tr>
+<tr><td>Decisions</td><td>Deterministic rules; NLI as one signal</td></tr>
+<tr><td>AI (optional)</td><td>Adapters; off by default</td></tr>
+<tr><td>Interface</td><td>React, Vite, FastAPI on 127.0.0.1</td></tr>
+</tbody></table>
+</div>
+</div>
+<div class="wrap"><footer style="margin-top:28px">Built from the project's source and docs. Thresholds quoted here are the defaults in the code; the change threshold, point threshold and NLI switch can be changed per investigation.</footer></div>
+</section>
+
+<script>
+{
+  const items = [
+    {t: "In 2026, we repaid $1.0 billion of 2.750% Senior Notes at maturity.", d: 2, k: 1},
+    {t: "Our revolving credit facility provides $4.0 billion of committed capacity.", d: 1, k: 3},
+    {t: "The notes were redeemed in full using cash on hand.", d: 3, k: 9},
+    {t: "Senior Notes issued by the Japanese subsidiary are guaranteed by the Company.", d: 6, k: 2},
+    {t: "Interest expense on our borrowings was lower this year.", d: 4, k: 5}
+  ];
+  const K = 60;
+  const notes = {
+    dense: "Meaning search ranks the reworded \"redeemed in full\" sentence highly, though it shares no topic keyword.",
+    kw: "Keyword search ranks the guarantee sentence second, because it says \"Senior Notes\", and pushes the reworded sentence down.",
+    rrf: "Fused: each statement adds 1/(60+rank) from each list. Statements strong in both rise; a single strong rank cannot carry a weak one."
+  };
+  const score = (it, m) => m === "dense" ? 1 / (K + it.d) : m === "kw" ? 1 / (K + it.k) : 1 / (K + it.d) + 1 / (K + it.k);
+  const rowsEl = document.getElementById("rows");
+  const noteEl = document.getElementById("demo-note");
+  const btn = {dense: document.getElementById("m-dense"), kw: document.getElementById("m-kw"), rrf: document.getElementById("m-rrf")};
+  function draw(m) {
+    const ranked = items.map(it => ({...it, s: score(it, m)})).sort((a, b) => b.s - a.s);
+    const max = ranked[0].s;
+    rowsEl.innerHTML = ranked.map((it, i) => {
+      const meta = m === "rrf" ? `meaning rank ${it.d}, keyword rank ${it.k}` : m === "dense" ? `meaning rank ${it.d}` : `keyword rank ${it.k}`;
+      return `<div class="row${i > 2 ? " off" : ""}"><span class="rk">${i + 1}</span><div><div>${it.t}</div><div class="note">${meta}</div><div class="bar" style="width:${(it.s / max * 100).toFixed(1)}%"></div></div><span class="sc">${it.s.toFixed(4)}</span></div>`;
+    }).join("");
+    noteEl.textContent = notes[m] + " The top three go on to alignment in this example.";
+    for (const [k, b] of Object.entries(btn)) b.setAttribute("aria-pressed", String(k === m));
+  }
+  for (const [k, b] of Object.entries(btn)) b.addEventListener("click", () => draw(k));
+  draw("rrf");
+}
+</script>
+</body>
+</html>
