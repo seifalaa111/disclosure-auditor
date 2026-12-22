@@ -199,3 +199,37 @@ def test_a_statement_reworded_into_a_table_footnote_is_found_in_the_text():
     ix = SentenceIndex("As of June 30, 2026, we had $4.1 billion of commercial paper issued and outstanding, with a weighted-average interest rate of 4.3%.")
     assert ix.best("As of June 30, 2025, we had $6.7 billion of commercial paper issued and outstanding, with a weighted-average interest rate of 4.3%.") is None
     assert ix.best("As of June 30, 2025, we had $4.1 billion of commercial paper issued and outstanding, with a weighted-average interest rate of 4.3%.") is not None
+
+
+def test_negated_hedged_or_reversed_wording_is_not_the_same_statement():
+    """Spec section 15, similar wording with different meanings: content-word overlap alone would match these."""
+    from app.alignment.textsearch import SentenceIndex
+
+    base = "The Company expects to repay the commercial paper program from operating cash flows during the next twelve months."
+    for other in (
+        "The Company does not expect to repay the commercial paper program from operating cash flows during the next twelve months.",
+        "The Company may repay the commercial paper program from operating cash flows during the next twelve months.",
+    ):
+        assert SentenceIndex(other).best(base) is None, other
+        assert SentenceIndex(base).best(other) is None, other
+    up = "Interest expense on term debt increased due to higher interest rates on the floating-rate notes outstanding."
+    down = "Interest expense on term debt decreased due to lower interest rates on the floating-rate notes outstanding."
+    assert SentenceIndex(down).best(up) is None
+    assert SentenceIndex(base).best(base) is not None  # the guard does not block the identical sentence
+
+
+def test_a_negated_statement_is_never_found_in_a_table_row():
+    from types import SimpleNamespace
+
+    from app.alignment.tables import match_rows
+
+    text = "Term debt | 9,000 | 8,000"
+    table = SimpleNamespace(id=1, start_offset=0, end_offset=26, caption="Term debt outstanding totaled, in millions", column_headers=[], scale=6, currency="USD",
+                            rows=[{"label": "Term debt", "row_index": 0, "start": 0, "end": len(text),
+                                   "cells": [{"raw": "9,000", "value": 9.0e9, "scale": 6, "tolerance": 5e5, "col": 1},
+                                             {"raw": "8,000", "value": 8.0e9, "scale": 6, "tolerance": 5e5, "col": 2}]}])
+    num = [{"raw": "$9.0 billion", "value": 9.0e9, "unit_kind": "currency", "currency": "USD", "scale": 9, "tolerance": 5e7, "start": 0, "end": 1}]
+    stated = SimpleNamespace(text="Term debt outstanding totaled $9.0 billion.", numbers=num)
+    negated = SimpleNamespace(text="Term debt outstanding never totaled $9.0 billion.", numbers=num)  # same words plus "never"
+    assert match_rows(stated, [table], text) is not None  # the row does carry the stated figure
+    assert match_rows(negated, [table], text) is None

@@ -1,0 +1,5 @@
+# Optional: only for running on PostgreSQL instead of the default SQLite.
+#   pip install -r requirements.txt -r requirements-postgres.txt
+#   DATABASE_URL=postgresql+psycopg://user@host:5432/dbname
+# Verified with PostgreSQL 17.2 (docs/TESTING.md).
+psycopg[binary]==3.3.10

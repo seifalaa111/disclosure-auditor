@@ -58,16 +58,43 @@ def claim_vectors(session: Session, claim_ids: list[int]) -> dict[int, np.ndarra
     return {} if mat is None else {cid: mat[i] for i, cid in enumerate(ids)}
 
 
+def to_tsquery_text(match: str) -> str | None:
+    """The FTS5 expression this module builds ("a" OR "b c" OR "d"*) as PostgreSQL to_tsquery text (a | b <-> c | d:*)."""
+    parts = []
+    for phrase, star in re.findall(r'"([^"]+)"(\*?)', match):
+        toks = [t for t in re.findall(r"[a-z0-9]+", phrase.lower())]
+        if not toks:
+            continue
+        parts.append(" <-> ".join(toks) + (":*" if star and len(toks) == 1 else ""))
+    return " | ".join(f"({p})" for p in parts) if parts else None
+
+
 def _bm25(session: Session, filing_id: int, match: str | None, limit: int = 200) -> list[int]:
     if not match:
         return []
+    params = {"q": match, "fid": filing_id, "lim": limit, "ver": EXTRACTOR_VERSION}
+    if session.get_bind().dialect.name == "postgresql":
+        from ..schema_extras import PG_FTS_EXPR
+
+        params["q"] = to_tsquery_text(match)
+        if not params["q"]:
+            return []
+        expr = PG_FTS_EXPR.replace("subject", "c.subject").replace(" text)", " c.text)")
+        sql = (f"SELECT c.id FROM claims c WHERE {expr} @@ to_tsquery('english', :q) AND c.filing_id = :fid "
+               f"AND c.pipeline_version = :ver ORDER BY ts_rank_cd({expr}, to_tsquery('english', :q)) DESC LIMIT :lim")
+        try:
+            with session.begin_nested():  # a failed statement must not abort the caller's transaction
+                rows = session.execute(text(sql), params).all()
+        except Exception:  # noqa: BLE001 - a query the parser rejects degrades to dense only, as on SQLite
+            return []
+        return [r[0] for r in rows]
     try:
         rows = session.execute(
             text(
                 "SELECT f.rowid FROM claims_fts f JOIN claims c ON c.id = f.rowid "
                 "WHERE claims_fts MATCH :q AND c.filing_id = :fid AND c.pipeline_version = :ver ORDER BY bm25(claims_fts) LIMIT :lim"
             ),
-            {"q": match, "fid": filing_id, "lim": limit, "ver": EXTRACTOR_VERSION},
+            params,
         ).all()
     except Exception:  # noqa: BLE001 - malformed MATCH from custom text degrades to dense only
         return []

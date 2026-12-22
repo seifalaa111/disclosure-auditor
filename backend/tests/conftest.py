@@ -67,8 +67,15 @@ def tmp_settings(tmp_path) -> Settings:
 
 @pytest.fixture
 def engine(tmp_path):
-    url = f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
+    # TEST_DATABASE_URL runs the same tests on another database (PostgreSQL); each test then gets an empty schema.
+    url = os.environ.get("TEST_DATABASE_URL") or f"sqlite:///{(tmp_path / 'test.db').as_posix()}"
     eng = make_engine(url)
+    if eng.dialect.name == "postgresql":
+        from sqlalchemy import text
+
+        with eng.begin() as conn:
+            conn.execute(text("DROP SCHEMA IF EXISTS public CASCADE"))
+            conn.execute(text("CREATE SCHEMA public"))
     Base.metadata.create_all(eng)
     with eng.begin() as conn:
         create_extras(conn)

@@ -24,6 +24,19 @@ DATE_RE = re.compile(r"(?:January|February|March|April|May|June|July|August|Sept
 MARK_RE = re.compile(r"\((?:\d{1,2}|[a-z])\)")
 
 
+NEGATION_RE = re.compile(r"\b(?:not|no|never|none|neither|nor|without|cannot|unable|no longer)\b|n['\u2019]t\b", re.I)
+MODAL_RE = re.compile(r"\b(?:may|might|could|would|should|will|must|expects?|expected|believes?|intends?|anticipates?|plans?|estimates?)\b", re.I)
+DIRECTION_RE = re.compile(r"\b(?:increas\w*|decreas\w*|higher|lower|more|less|grew|grow\w*|declin\w*|rais\w*|reduc\w*|gain\w*|loss\w*)\b", re.I)
+
+
+def polarity(t: str) -> tuple[bool, frozenset[str], frozenset[str]]:
+    """What the content-word overlap cannot see: whether the statement is negated, its modal verbs and its direction words.
+    "The Company does not expect" and "The Company expects" share every content word; they are not the same statement."""
+    return (bool(NEGATION_RE.search(t)),
+            frozenset(m.lower().rstrip("s") for m in MODAL_RE.findall(t)),
+            frozenset(m.lower()[:5] for m in DIRECTION_RE.findall(t)))
+
+
 def figures(t: str) -> set[str]:
     """Amounts and counts a statement states; dates, years and footnote markers are not figures."""
     t = MARK_RE.sub(" ", DATE_RE.sub(" ", t))
@@ -67,6 +80,7 @@ class SentenceIndex:
                 counts[i] = counts.get(i, 0) + 1
         need = MIN_COVERAGE * len(cw)
         figs = figures(statement)
+        pol = polarity(statement)
         best: TextMatch | None = None
         for i, n in counts.items():
             if n < need:
@@ -77,6 +91,8 @@ class SentenceIndex:
                 continue
             if figs and not figs <= figures(self.text[s:e]):
                 continue  # the same words with other figures is a changed statement, not the same one
+            if polarity(self.text[s:e]) != pol:
+                continue  # negated, hedged or reversed: same words, different meaning
             if best is None or cov + rev > best.coverage + best.reverse:
                 best = TextMatch(s, e, cov, rev)
         return best

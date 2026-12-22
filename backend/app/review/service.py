@@ -58,6 +58,10 @@ def _clean_note(note: str | None) -> str | None:
     return note or None
 
 
+INVESTIGATION_LOCK = text("UPDATE investigations SET archived_at = archived_at "
+                          "WHERE id = (SELECT investigation_id FROM findings WHERE id = :id)")
+
+
 def apply(session: Session, finding_id: int, action: str, *, new_status: str | None = None, note: str | None = None,
           expected_status: str | None = None, actor: str = "analyst", request_id: str | None = None) -> ReviewResult:
     if action not in ACTIONS:
@@ -67,8 +71,10 @@ def apply(session: Session, finding_id: int, action: str, *, new_status: str | N
     if actor == "system":
         raise ReviewError("validation", "The actor name 'system' is reserved for automatic events")
     try:
-        # Take the write lock before reading anything, so the latest-run resolution and the status check below see
-        # every committed run and review (the engine's persist step takes the same lock first).
+        # Lock the finding's investigation before reading anything, so the latest-run resolution and the status check
+        # below see every committed run and review. The engine's persist step takes the same lock first. On SQLite any
+        # write takes the database lock; on PostgreSQL this row lock is what serialises a review with a run's persist.
+        session.execute(INVESTIGATION_LOCK, {"id": finding_id})
         session.execute(text("UPDATE findings SET status = status WHERE id = :id"), {"id": finding_id})
         requested = session.scalar(select(Finding).where(Finding.id == finding_id).execution_options(populate_existing=True))
         if requested is None:

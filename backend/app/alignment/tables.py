@@ -84,6 +84,10 @@ def match_rows(claim: Claim, tables, text: str) -> TableMatch | None:
     cw = words(claim.text)
     if not figs or len(cw) < MIN_WORDS:
         return None
+    from .textsearch import NEGATION_RE
+
+    if NEGATION_RE.search(claim.text):
+        return None  # a table row cannot say "not": a negated statement is never found in one
     best: TableMatch | None = None
     for t in tables:
         frame = words(t.caption or "") | words(" ".join(str(h) for h in (t.column_headers or [])))

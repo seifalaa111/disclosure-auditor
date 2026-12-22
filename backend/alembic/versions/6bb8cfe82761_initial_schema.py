@@ -209,7 +209,7 @@ def upgrade() -> None:
     )
     with op.batch_alter_table('ingestion_jobs', schema=None) as batch_op:
         batch_op.create_index('ix_jobs_status_next', ['status', 'next_attempt_at'], unique=False)
-        batch_op.create_index('uq_jobs_active_dedupe', ['dedupe_key'], unique=True, sqlite_where=sa.text("status IN ('queued','running')"))
+        batch_op.create_index('uq_jobs_active_dedupe', ['dedupe_key'], unique=True, sqlite_where=sa.text("status IN ('queued','running')"), postgresql_where=sa.text("status IN ('queued','running')"))
 
     op.create_table('evidence_passages',
     sa.Column('id', sa.Integer(), nullable=False),
@@ -483,7 +483,7 @@ def downgrade() -> None:
 
     op.drop_table('evidence_passages')
     with op.batch_alter_table('ingestion_jobs', schema=None) as batch_op:
-        batch_op.drop_index('uq_jobs_active_dedupe', sqlite_where=sa.text("status IN ('queued','running')"))
+        batch_op.drop_index('uq_jobs_active_dedupe', sqlite_where=sa.text("status IN ('queued','running')"), postgresql_where=sa.text("status IN ('queued','running')"))
         batch_op.drop_index('ix_jobs_status_next')
 
     op.drop_table('ingestion_jobs')

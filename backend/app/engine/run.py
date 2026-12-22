@@ -6,7 +6,7 @@ import logging
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
 from ..alignment.align import ALIGN_THRESHOLD, align, pair_score
@@ -620,6 +620,9 @@ def persist(rc: RunContext) -> list[Finding]:
     # lands before this read (and is carried over) or waits until this run commits (and the review service resolves
     # it to this run's finding). Without this, a review could commit between the read and the first write and be lost.
     rc.run.stage = "persisting"
+    # The same row lock review.apply takes first (SQLite: the database write lock; PostgreSQL: this row), held until
+    # the run commits.
+    s.execute(text("UPDATE investigations SET archived_at = archived_at WHERE id = :id"), {"id": rc.inv.id})
     s.flush()
     # Latest decision per fingerprint across every earlier succeeded run, so a finding absent from one run and back
     # in a later one keeps its review status and display number.

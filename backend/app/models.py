@@ -376,6 +376,7 @@ class IngestionJob(TimestampMixin, Base):
             "dedupe_key",
             unique=True,
             sqlite_where=text("status IN ('queued','running')"),
+            postgresql_where=text("status IN ('queued','running')"),
         ),
         Index("ix_jobs_status_next", "status", "next_attempt_at"),
     )
