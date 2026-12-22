@@ -1,0 +1,20 @@
+{
+  "commit": "ef995b1",
+  "items": 68,
+  "one_sided": 14,
+  "pairs": 54,
+  "runs": [
+    {
+      "config": {
+        "align_threshold": 0.62,
+        "change_threshold": 0.05,
+        "point_threshold": 1.0,
+        "use_nli": true
+      },
+      "investigation": "TARGET CORP: Debt and borrowings, FY2023-FY2025",
+      "run_id": 27,
+      "run_number": 1,
+      "topic": "debt"
+    }
+  ]
+}
