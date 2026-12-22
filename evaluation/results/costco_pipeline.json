@@ -1,0 +1,164 @@
+{
+  "commit": "e30962c",
+  "evidence_coverage": {
+    "all_quotes_verified": 33,
+    "by_category": {
+      "material_change": 31,
+      "omission": 2
+    },
+    "coverage_rate": 1.0,
+    "evidence_complete": 33,
+    "findings": 33,
+    "problems": [],
+    "quotes": 68,
+    "quotes_match_document": 68,
+    "requote_rate": 1.0,
+    "verified_rate": 1.0
+  },
+  "extractor": "c8",
+  "numeric_fidelity": {
+    "claims": 1469,
+    "figures": 390,
+    "linked_to_xbrl": 114,
+    "provenance_exact": 390,
+    "provenance_failures": [],
+    "provenance_rate": 1.0,
+    "xbrl_agrees_with_convention_rate": 1.0,
+    "xbrl_currency_agrees": 114,
+    "xbrl_disagreements": [],
+    "xbrl_scale_by_document_convention": 85,
+    "xbrl_value_agrees": 29,
+    "xbrl_value_rate": 0.2543859649122807
+  },
+  "retrieval_recall": [
+    {
+      "filings": [
+        {
+          "extracted": 22,
+          "extraction_rate": 0.7586206896551724,
+          "filing_id": 94,
+          "not_extracted_sample": [
+            "These amounts may differ from the accompanying consolidated statements of cash flows due to changes in unsettled repurchases at the end of each fiscal year.",
+            "Recipients are not entitled to vote or receive dividends on unvested and undelivered shares.",
+            "The fair value of RSUs is calculated as the market value of the common stock on the measurement date less the present value of the expected dividends forgone during the vesting period.",
+            "The amount allocated to additional paid-in capital is the current value of additional paid-in capital per share outstanding and is applied to the number of shares repurchased.",
+            "The following table summarizes the Company’s stock repurchase activity:",
+            "As required by the 2019 Incentive Plan, in conjunction with the 2024 special dividend, the number of shares subject to outstanding RSUs was increased on the dividend record date to preserve their value.",
+            "At the end of 2024, 7,278,000 shares were available to be granted as RSUs, and the following awards, adjusted for the effects of the special dividend, were outstanding:"
+          ],
+          "not_retrieved_sample": [
+            "Any failure to meet or delay in meeting these expectations, including our warehouse and e-commerce comparable sales growth rates, membership renewal rates, new member sign-ups, gross margin, earnings, earnings per share,",
+            "Cash flow used in financing activities primarily related to the payment of dividends, repayments of long-term debt and short-term borrowings, repurchases of common stock, and withholding taxes on stock-based awards.",
+            "Our policy limits investments in the U.S. to direct U.S. government and government agency obligations, repurchase agreements collateralized by U.S. government and government agency obligations, U.S. government and govern"
+          ],
+          "recall": 0.6551724137931034,
+          "recall_of_extracted": 0.8636363636363636,
+          "reference_sentences": 29,
+          "retrieved": 19
+        },
+        {
+          "extracted": 20,
+          "extraction_rate": 0.8,
+          "filing_id": 86,
+          "not_extracted_sample": [
+            "These amounts may differ from the accompanying consolidated statements of cash flows due to changes in unsettled repurchases at the end of each fiscal year.",
+            "Recipients are not entitled to vote or receive dividends on unvested and undelivered shares.",
+            "The fair value of RSUs is calculated as the market value of the common stock on the measurement date less the present value of the expected dividends forgone during the vesting period.",
+            "The amount allocated to additional paid-in capital is the current value of additional paid-in capital per share outstanding and is applied to the number of shares repurchased.",
+            "The following table summarizes the Company’s stock repurchase activity:"
+          ],
+          "not_retrieved_sample": [
+            "Any failure to meet or delay in meeting these expectations, including our comparable sales growth rates, membership fee revenue, including new member sign-ups and renewal rates, gross margin, earnings, earnings per share",
+            "Cash flow used in financing activities primarily related to the payment of dividends, repayments of long-term debt and short-term borrowings, repurchases of common stock, and withholding taxes on stock-based awards.",
+            "Our policy limits investments in the U.S. to direct U.S. government and government agency obligations, repurchase agreements collateralized by U.S. government and government agency obligations, U.S. government and govern"
+          ],
+          "recall": 0.68,
+          "recall_of_extracted": 0.85,
+          "reference_sentences": 25,
+          "retrieved": 17
+        },
+        {
+          "extracted": 18,
+          "extraction_rate": 0.782608695652174,
+          "filing_id": 78,
+          "not_extracted_sample": [
+            "These amounts may differ from the accompanying consolidated statements of cash flows due to changes in unsettled repurchases at the end of each fiscal year.",
+            "Recipients are not entitled to vote or receive dividends on unvested and undelivered shares.",
+            "The fair value of RSUs is calculated as the market value of the common stock on the measurement date less the present value of the expected dividends forgone during the vesting period.",
+            "The amount allocated to additional paid-in capital is the current value of additional paid-in capital per share outstanding and is applied to the number of shares repurchased.",
+            "The following table summarizes the Company’s stock repurchase activity:"
+          ],
+          "not_retrieved_sample": [
+            "Any failure to meet or delay in meeting these expectations, including our comparable sales growth rates, membership fee revenue, including new member sign-ups and renewal rates, gross margin, earnings, earnings per share",
+            "Cash flow used in financing activities primarily related to the payment of dividends, repurchases of common stock, repayments of short-term borrowings and long-term debt, and withholding taxes on stock-based awards.",
+            "Our policy limits investments in the U.S. to direct U.S. government and government agency obligations, repurchase agreements collateralized by U.S. government and government agency obligations, U.S. government and govern"
+          ],
+          "recall": 0.6521739130434783,
+          "recall_of_extracted": 0.8333333333333334,
+          "reference_sentences": 23,
+          "retrieved": 15
+        }
+      ],
+      "run_id": 43,
+      "topic": "capital_returns"
+    },
+    {
+      "filings": [
+        {
+          "extracted": 31,
+          "extraction_rate": 0.9393939393939394,
+          "filing_id": 94,
+          "not_extracted_sample": [
+            "The bank credit facilities have various expiration dates, most within one year, and we generally intend to renew these facilities.",
+            "See Note 4 to the consolidated financial statements included in Item 8 of this Report for more information on our long-term debt."
+          ],
+          "not_retrieved_sample": [
+            "As the rate implicit in the Company's leases is not easily determinable, the present value of the sum of the lease payments is calculated using the Company's incremental borrowing rate."
+          ],
+          "recall": 0.9090909090909091,
+          "recall_of_extracted": 0.967741935483871,
+          "reference_sentences": 33,
+          "retrieved": 30
+        },
+        {
+          "extracted": 35,
+          "extraction_rate": 0.9459459459459459,
+          "filing_id": 86,
+          "not_extracted_sample": [
+            "The bank credit facilities have various expiration dates, most within one year, and we generally intend to renew these facilities.",
+            "See Note 4 to the consolidated financial statements included in Item 8 of this Report for more information on our long-term debt."
+          ],
+          "not_retrieved_sample": [
+            "As the rate implicit in the Company's leases is not easily determinable, the present value of the sum of the lease payments is calculated using the Company's incremental borrowing rate."
+          ],
+          "recall": 0.918918918918919,
+          "recall_of_extracted": 0.9714285714285714,
+          "reference_sentences": 37,
+          "retrieved": 34
+        },
+        {
+          "extracted": 35,
+          "extraction_rate": 0.9459459459459459,
+          "filing_id": 78,
+          "not_extracted_sample": [
+            "The bank credit facilities have various expiration dates, most within one year, and we generally intend to renew these facilities.",
+            "See Note 4 to the consolidated financial statements included in Item 8 of this Report for more information on our long-term debt."
+          ],
+          "not_retrieved_sample": [
+            "As the rate implicit in the Company's leases is not easily determinable, the present value of the sum of the lease payments is calculated using the Company's incremental borrowing rate."
+          ],
+          "recall": 0.918918918918919,
+          "recall_of_extracted": 0.9714285714285714,
+          "reference_sentences": 37,
+          "retrieved": 34
+        }
+      ],
+      "run_id": 44,
+      "topic": "debt"
+    }
+  ],
+  "runs": [
+    43,
+    44
+  ]
+}

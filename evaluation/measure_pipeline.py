@@ -43,7 +43,7 @@ def numeric_fidelity(s, filing_ids: set[int]) -> dict:
     texts = {d.id: d.canonical_text or "" for d in s.scalars(select(FilingDocument).where(FilingDocument.filing_id.in_(filing_ids)))}
     claims = list(s.scalars(select(Claim).where(Claim.filing_id.in_(filing_ids), Claim.pipeline_version == EXTRACTOR_VERSION)))
     facts = {f.id: f for f in s.scalars(select(FinancialFact).where(FinancialFact.filing_id.in_(filing_ids)))}
-    total = span_ok = linked = agree = cur_ok = 0
+    total = span_ok = linked = agree = cur_ok = by_convention = 0
     bad_span, disagree = [], []
     for c in claims:
         text = texts.get(c.document_id, "")
@@ -58,15 +58,23 @@ def numeric_fidelity(s, filing_ids: set[int]) -> dict:
                 continue
             linked += 1
             tol = max(float(n.get("tolerance") or 0), float(f.tolerance or 0))
-            ok = abs(abs(float(n["value"])) - abs(float(f.value_float))) <= tol + 1e-9
+            v, fv = abs(float(n["value"])), abs(float(f.value_float))
+            if n.get("unit_kind") == "percent" and (f.unit or "").lower() == "pure":
+                v, tol = v / 100, tol / 100  # XBRL stores 2.62% as the pure number 0.0262
+            ok = abs(v - fv) <= tol + 1e-9
+            # Document convention: "(in millions)" figures written as "$953" and tagged with scale 6.
+            conv = None if ok else next((k for k in (3, 6, 9) if v and abs(v * 10 ** k - fv) <= max(tol, 0.5) * 10 ** k + 1e-9), None)
             agree += ok
+            by_convention += conv is not None
             same_cur = (n.get("currency") or "") in (f.unit or "") if n.get("unit_kind") == "currency" else True
             cur_ok += same_cur
-            if not ok or not same_cur:
+            if (not ok and conv is None) or not same_cur:
                 disagree.append({"claim_id": c.id, "raw": n["raw"], "value": n["value"], "fact": f.concept, "fact_value": f.value,
                                  "fact_unit": f.unit, "sentence": c.text[:200]})
     return {"claims": len(claims), "figures": total, "provenance_exact": span_ok, "provenance_rate": span_ok / total if total else None,
             "linked_to_xbrl": linked, "xbrl_value_agrees": agree, "xbrl_value_rate": agree / linked if linked else None,
+            "xbrl_scale_by_document_convention": by_convention,
+            "xbrl_agrees_with_convention_rate": (agree + by_convention) / linked if linked else None,
             "xbrl_currency_agrees": cur_ok, "provenance_failures": bad_span[:20], "xbrl_disagreements": disagree[:30]}
 
 
@@ -82,6 +90,10 @@ def evidence_coverage(s, run_ids: list[int]) -> dict:
         need = {"earlier", "later"} if f.category in TWO_SIDED else ({"earlier"} if f.category == "omission" else {"later"})
         if f.category == "omission" and not f.earlier_claim_id and f.later_claim_id:
             need = {"later"}
+        # A one-sided finding (a statement with no counterpart in the other filing) quotes the side it was found in;
+        # the closest statement on the other side is shown as context. Only a pair needs both sides.
+        if f.category in TWO_SIDED and bool(f.earlier_claim_id) != bool(f.later_claim_id):
+            need = {"earlier"} if f.earlier_claim_id else {"later"}
         ok_roles = need <= roles
         all_verified = bool(ev) and all(e.verified for e in ev)
         for e in ev:
@@ -178,7 +190,10 @@ def main() -> None:
           "## Numeric fidelity\n",
           f"{nf['figures']} figures in {nf['claims']} claims. Provenance exact (document text at the offsets equals the figure): "
           f"{nf['provenance_exact']} of {nf['figures']} ({fmt(nf['provenance_rate'])}). Linked to an inline XBRL fact: {nf['linked_to_xbrl']}; "
-          f"value agrees within rounding: {nf['xbrl_value_agrees']} ({fmt(nf['xbrl_value_rate'])}); currency agrees: {nf['xbrl_currency_agrees']}.\n",
+          f"value agrees within rounding: {nf['xbrl_value_agrees']} ({fmt(nf['xbrl_value_rate'])}); "
+          f"differs only by the document's stated scale (a figure written as $953 under an \"in millions\" heading, stored as written): "
+          f"{nf['xbrl_scale_by_document_convention']}; agrees once that scale is applied: {fmt(nf['xbrl_agrees_with_convention_rate'])}; "
+          f"currency agrees: {nf['xbrl_currency_agrees']}.\n",
           "## Evidence coverage\n",
           f"{ec['findings']} findings {json.dumps(ec['by_category'], sort_keys=True)}. Evidence for every side the category needs: "
           f"{ec['evidence_complete']} ({fmt(ec['coverage_rate'])}); all quotes verified: {ec['all_quotes_verified']} ({fmt(ec['verified_rate'])}); "

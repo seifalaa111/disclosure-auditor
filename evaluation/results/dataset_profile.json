@@ -1,0 +1,322 @@
+{
+  "ai_usage": {
+    "by_provider": {
+      "gemini": 2
+    },
+    "calls": 2,
+    "cost_usd_estimate_recorded": 0,
+    "failed": 0,
+    "input_tokens": 3014,
+    "output_tokens": 660
+  },
+  "commit": "e30962c",
+  "companies": {
+    "costco": {
+      "cik": "0000909832",
+      "company": "COSTCO WHOLESALE CORP /NEW",
+      "filings": [
+        {
+          "accession": "0000909832-26-000093",
+          "bytes": 1456603,
+          "canonical_chars": 213744,
+          "claim_chars": {
+            "max": 688,
+            "median": 146.0,
+            "p95": 360
+          },
+          "claims": 506,
+          "claims_with_figures": 68,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 78,
+          "fiscal_year": 2026,
+          "form": "10-K",
+          "processing_seconds_last": 6.369909,
+          "repeated_sentences": 0,
+          "sections": 34,
+          "status": "processed"
+        },
+        {
+          "accession": "0000909832-25-000101",
+          "bytes": 1439081,
+          "canonical_chars": 209637,
+          "claim_chars": {
+            "max": 827,
+            "median": 146,
+            "p95": 356
+          },
+          "claims": 487,
+          "claims_with_figures": 72,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 86,
+          "fiscal_year": 2025,
+          "form": "10-K",
+          "processing_seconds_last": 6.472284,
+          "repeated_sentences": 1,
+          "sections": 34,
+          "status": "processed"
+        },
+        {
+          "accession": "0000909832-24-000049",
+          "bytes": 1498009,
+          "canonical_chars": 214992,
+          "claim_chars": {
+            "max": 809,
+            "median": 151.5,
+            "p95": 367
+          },
+          "claims": 476,
+          "claims_with_figures": 72,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 94,
+          "fiscal_year": 2024,
+          "form": "10-K",
+          "processing_seconds_last": 7.188114,
+          "repeated_sentences": 4,
+          "sections": 34,
+          "status": "processed"
+        }
+      ],
+      "labels": {
+        "by_label": {
+          "absent": 5,
+          "change": 24,
+          "changed": 6,
+          "present": 12,
+          "same": 81
+        },
+        "by_topic_and_label": {
+          "capital_returns/absent": 1,
+          "capital_returns/change": 12,
+          "capital_returns/present": 3,
+          "capital_returns/same": 20,
+          "debt/absent": 4,
+          "debt/change": 12,
+          "debt/changed": 6,
+          "debt/present": 9,
+          "debt/same": 61
+        },
+        "items": 128,
+        "off_topic_statements": 13,
+        "routine_absent": 3
+      },
+      "latest_runs": [
+        {
+          "comparisons": 38,
+          "findings": 12,
+          "investigation": 7,
+          "run_id": 43,
+          "seconds": 4.820448,
+          "topic": "capital_returns"
+        },
+        {
+          "comparisons": 98,
+          "findings": 21,
+          "investigation": 8,
+          "run_id": 44,
+          "seconds": 4.28391,
+          "topic": "debt"
+        }
+      ]
+    },
+    "starbucks": {
+      "cik": "0000829224",
+      "company": "STARBUCKS CORP",
+      "filings": [
+        {
+          "accession": "0000829224-26-000162",
+          "bytes": 3302997,
+          "canonical_chars": 376221,
+          "claim_chars": {
+            "max": 679,
+            "median": 169.5,
+            "p95": 352
+          },
+          "claims": 752,
+          "claims_with_figures": 113,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 382,
+          "fiscal_year": 2026,
+          "form": "10-K",
+          "processing_seconds_last": 10.375569,
+          "repeated_sentences": 30,
+          "sections": 41,
+          "status": "processed"
+        },
+        {
+          "accession": "0000829224-25-000114",
+          "bytes": 3127118,
+          "canonical_chars": 349095,
+          "claim_chars": {
+            "max": 605,
+            "median": 165.0,
+            "p95": 353
+          },
+          "claims": 722,
+          "claims_with_figures": 105,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 389,
+          "fiscal_year": 2025,
+          "form": "10-K",
+          "processing_seconds_last": 8.857921,
+          "repeated_sentences": 21,
+          "sections": 42,
+          "status": "processed"
+        },
+        {
+          "accession": "0000829224-24-000057",
+          "bytes": 3079998,
+          "canonical_chars": 380581,
+          "claim_chars": {
+            "max": 828,
+            "median": 180.5,
+            "p95": 397
+          },
+          "claims": 836,
+          "claims_with_figures": 98,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 397,
+          "fiscal_year": 2024,
+          "form": "10-K",
+          "processing_seconds_last": 13.939182,
+          "repeated_sentences": 31,
+          "sections": 41,
+          "status": "processed"
+        }
+      ],
+      "labels": {
+        "by_label": {
+          "absent": 19,
+          "change": 2,
+          "changed": 7,
+          "present": 18,
+          "same": 56
+        },
+        "by_topic_and_label": {
+          "debt/absent": 19,
+          "debt/change": 2,
+          "debt/changed": 7,
+          "debt/present": 18,
+          "debt/same": 56
+        },
+        "items": 102,
+        "off_topic_statements": 3,
+        "routine_absent": 5
+      },
+      "latest_runs": [
+        {
+          "comparisons": 111,
+          "findings": 25,
+          "investigation": 10,
+          "run_id": 46,
+          "seconds": 7.06312,
+          "topic": "debt"
+        }
+      ]
+    },
+    "target": {
+      "cik": "0000027419",
+      "company": "TARGET CORP",
+      "filings": [
+        {
+          "accession": "0000027419-26-000016",
+          "bytes": 2059413,
+          "canonical_chars": 242441,
+          "claim_chars": {
+            "max": 1316,
+            "median": 166.0,
+            "p95": 419
+          },
+          "claims": 464,
+          "claims_with_figures": 58,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 358,
+          "fiscal_year": 2025,
+          "form": "10-K",
+          "processing_seconds_last": 6.654952,
+          "repeated_sentences": 10,
+          "sections": 23,
+          "status": "processed"
+        },
+        {
+          "accession": "0000027419-25-000018",
+          "bytes": 2023821,
+          "canonical_chars": 231957,
+          "claim_chars": {
+            "max": 1187,
+            "median": 165.0,
+            "p95": 404
+          },
+          "claims": 428,
+          "claims_with_figures": 56,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 365,
+          "fiscal_year": 2024,
+          "form": "10-K",
+          "processing_seconds_last": 6.671027,
+          "repeated_sentences": 10,
+          "sections": 23,
+          "status": "processed"
+        },
+        {
+          "accession": "0000027419-24-000032",
+          "bytes": 1930393,
+          "canonical_chars": 214204,
+          "claim_chars": {
+            "max": 1187,
+            "median": 162,
+            "p95": 337
+          },
+          "claims": 373,
+          "claims_with_figures": 63,
+          "documents": 1,
+          "figures_without_value": 0,
+          "filing_id": 371,
+          "fiscal_year": 2023,
+          "form": "10-K",
+          "processing_seconds_last": 7.905289,
+          "repeated_sentences": 6,
+          "sections": 23,
+          "status": "processed"
+        }
+      ],
+      "labels": {
+        "by_label": {
+          "absent": 5,
+          "change": 6,
+          "changed": 6,
+          "present": 3,
+          "same": 48
+        },
+        "by_topic_and_label": {
+          "debt/absent": 5,
+          "debt/change": 6,
+          "debt/changed": 6,
+          "debt/present": 3,
+          "debt/same": 48
+        },
+        "items": 68,
+        "off_topic_statements": 6,
+        "routine_absent": 5
+      },
+      "latest_runs": [
+        {
+          "comparisons": 79,
+          "findings": 21,
+          "investigation": 9,
+          "run_id": 45,
+          "seconds": 3.045547,
+          "topic": "debt"
+        }
+      ]
+    }
+  },
+  "extractor": "c8"
+}

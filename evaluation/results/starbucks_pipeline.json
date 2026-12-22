@@ -1,0 +1,129 @@
+{
+  "commit": "e30962c",
+  "evidence_coverage": {
+    "all_quotes_verified": 25,
+    "by_category": {
+      "insufficient_evidence": 2,
+      "material_change": 19,
+      "omission": 4
+    },
+    "coverage_rate": 1.0,
+    "evidence_complete": 25,
+    "findings": 25,
+    "problems": [],
+    "quotes": 52,
+    "quotes_match_document": 52,
+    "requote_rate": 1.0,
+    "verified_rate": 1.0
+  },
+  "extractor": "c8",
+  "numeric_fidelity": {
+    "claims": 2310,
+    "figures": 653,
+    "linked_to_xbrl": 223,
+    "provenance_exact": 653,
+    "provenance_failures": [],
+    "provenance_rate": 1.0,
+    "xbrl_agrees_with_convention_rate": 1.0,
+    "xbrl_currency_agrees": 223,
+    "xbrl_disagreements": [],
+    "xbrl_scale_by_document_convention": 0,
+    "xbrl_value_agrees": 223,
+    "xbrl_value_rate": 1.0
+  },
+  "retrieval_recall": [
+    {
+      "filings": [
+        {
+          "extracted": 51,
+          "extraction_rate": 0.9444444444444444,
+          "filing_id": 397,
+          "not_extracted_sample": [
+            "See Note 9, Debt, to the consolidated financial statements included in Item 8 of Part II of this 10-K for details of the components of our long-term debt.",
+            "See Note 3, Derivative Financial Instruments and Note 9, Debt, to the consolidated financial statements included in Item 8 of Part II of this 10-K for further discussion of our interest rate hedge agreements and details ",
+            "Refer to Note 9, Debt, for additional information on our long-term debt."
+          ],
+          "not_retrieved_sample": [
+            "We actively manage our cash and investments in order to internally fund operating needs, make scheduled interest and principal payments on our borrowings, fund acquisitions, and return cash to shareholders through common",
+            "The “Base Rate” is the highest of (i) the Federal Funds Rate (as defined in the 2021 credit facility) plus 0.500%, (ii) Bank of America’s prime rate, and (iii) Term SOFR plus 1.000%.",
+            "Additionally, we hold the following Japanese yen-denominated credit facilities that are available for working capital needs and capital expenditures within our Japanese market:",
+            "We have borrowed funds and continue to believe we have the ability to do so at reasonable interest rates; however, additional borrowings would result in increased interest expense in the future.",
+            "To reduce cash flow volatility from foreign currency fluctuations, we enter into derivative instruments to hedge portions of cash flows of anticipated intercompany royalty payments, inventory purchases, intercompany borr",
+            "Therefore, we typically use market and term-specific incremental borrowing rates.",
+            "Our incremental borrowing rate for a lease is the rate of interest we expect to pay on a collateralized basis to borrow an amount under similar terms.",
+            "To reduce cash flow volatility from foreign currency fluctuations, we enter into forward and swap contracts to hedge portions of cash flows of anticipated royalty revenue, inventory purchases, and intercompany borrowing ",
+            "The “Base Rate” is the highest of (i) the Federal Funds Rate (as defined in the 2021 credit facility) plus 0.500%, (ii) Bank of America’s prime rate, and (iii) Term SOFR plus 1.000%.",
+            "As of September 29, 2024, and October 1, 2023, we had no borrowings outstanding under the program.",
+            "Additionally, we hold the following Japanese yen-denominated credit facilities that are available for working capital needs and capital expenditures within our Japanese market:"
+          ],
+          "recall": 0.7407407407407407,
+          "recall_of_extracted": 0.7843137254901961,
+          "reference_sentences": 54,
+          "retrieved": 40
+        },
+        {
+          "extracted": 53,
+          "extraction_rate": 0.9464285714285714,
+          "filing_id": 389,
+          "not_extracted_sample": [
+            "See Note 9, Debt, to the consolidated financial statements included in Item 8 of Part II of this 10-K for details of the components of our long-term debt.",
+            "See Note 3, Derivative Financial Instruments, and Note 9, Debt, to the consolidated financial statements included in Item 8 of Part II of this 10-K for further discussion of our interest rate hedge agreements and details",
+            "Refer to Note 9, Debt, for additional information on our long-term debt."
+          ],
+          "not_retrieved_sample": [
+            "A disruption in the credit markets or a downgrade of our current credit rating could increase our future borrowing costs and impair our ability to access capital and credit markets on terms commercially acceptable to us,",
+            "We actively manage our cash and investments in order to internally fund operating needs, make scheduled interest and principal payments on our borrowings, fund acquisitions, and return cash to shareholders through common",
+            "The 2025 credit facility contains alternative interest rate provisions specifying rate calculations to be used at such time Term SOFR ceases to be available as a benchmark due to reference rate reform.",
+            "Additionally, we hold the following Japanese yen-denominated credit facilities that are available for working capital needs and capital expenditures within our Japanese market:",
+            "We have borrowed funds and continue to believe we have the ability to do so at reasonable interest rates; however, additional borrowings would result in increased interest expense in the future.",
+            "To reduce cash flow volatility from foreign currency fluctuations, we enter into derivative instruments to hedge portions of cash flows of anticipated intercompany royalty payments, inventory purchases, intercompany borr",
+            "Therefore, we typically use market and term-specific incremental borrowing rates.",
+            "Our incremental borrowing rate for a lease is the rate of interest we expect to pay on a collateralized basis to borrow an amount under similar terms.",
+            "To reduce cash flow volatility from foreign currency fluctuations, we enter into forward and swap contracts to hedge portions of cash flows of anticipated royalty revenue, inventory purchases, and intercompany borrowing ",
+            "The 2025 credit facility contains alternative interest rate provisions specifying rate calculations to be used at such time Term SOFR ceases to be available as a benchmark due to reference rate reform.",
+            "Our total available contractual borrowing capacity for general corporate purposes was $3.0 billion as of September 28, 2025.",
+            "Additionally, we hold the following Japanese yen-denominated credit facilities that are available for working capital needs and capital expenditures within our Japanese market:"
+          ],
+          "recall": 0.7321428571428571,
+          "recall_of_extracted": 0.7735849056603774,
+          "reference_sentences": 56,
+          "retrieved": 41
+        },
+        {
+          "extracted": 63,
+          "extraction_rate": 0.9402985074626866,
+          "filing_id": 382,
+          "not_extracted_sample": [
+            "See Note 9, Debt, to the consolidated financial statements included in Item 8 of Part II of this 10-K for details of the components of our long-term debt.",
+            "See Note 9, Debt, to the consolidated financial statements included in Item 8 of Part II of this 10-K for details of the components of our long-term debt.",
+            "See Note 3, Derivative Financial Instruments, and Note 9, Debt, to the consolidated financial statements included in Item 8 of Part II of this 10-K for further discussion of our interest rate hedge agreements and details",
+            "Refer to Note 9, Debt, for additional information on our long-term debt."
+          ],
+          "not_retrieved_sample": [
+            "A disruption in the credit markets or a downgrade of our current credit rating could increase our future borrowing costs and impair our ability to access capital and credit markets on terms commercially acceptable to us,",
+            "We actively manage our cash and investments in order to internally fund operating needs, make scheduled interest and principal payments on our borrowings, fund acquisitions, and return cash to shareholders through common",
+            "The 2025 credit facility contains alternative interest rate provisions specifying rate calculations to be used at such time Term SOFR ceases to be available as a benchmark due to reference rate reform.",
+            "Our total available contractual borrowing capacity for general corporate purposes was $3.0 billion as of September 27, 2026.",
+            "Additionally, we hold the following Japanese yen-denominated credit facilities that are available for working capital needs and capital expenditures within our Japanese market:",
+            "We have borrowed funds and continue to believe we have the ability to do so at reasonable interest rates; however, additional borrowings would result in increased interest expense in the future.",
+            "If necessary, we may pursue additional sources of financing, including both short-term and long-term borrowings and debt issuances.",
+            "To reduce cash flow volatility from foreign currency fluctuations, we enter into derivative instruments to hedge portions of cash flows of anticipated intercompany royalty payments, inventory purchases, intercompany borr",
+            "Therefore, we typically use market and term-specific incremental borrowing rates.",
+            "Our incremental borrowing rate for a lease is the rate of interest we expect to pay on a collateralized basis to borrow an amount under similar terms.",
+            "To reduce cash flow volatility from foreign currency fluctuations, we enter into forward and swap contracts to hedge portions of cash flows of anticipated royalty revenue, inventory purchases, and intercompany borrowing ",
+            "The 2025 credit facility is available for working capital, capital expenditures, and other general corporate purposes, including acquisitions and share repurchases."
+          ],
+          "recall": 0.6865671641791045,
+          "recall_of_extracted": 0.7301587301587301,
+          "reference_sentences": 67,
+          "retrieved": 46
+        }
+      ],
+      "run_id": 46,
+      "topic": "debt"
+    }
+  ],
+  "runs": [
+    46
+  ]
+}

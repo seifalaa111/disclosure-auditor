@@ -1,0 +1,301 @@
+{
+  "commit": "e30962c",
+  "configs": {
+    "gemini": {
+      "available": true,
+      "items": [
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 802,
+          "input_tokens": 827,
+          "latency_ms": 11796,
+          "outcome": "kept",
+          "output_tokens": 246,
+          "quotes": 2,
+          "served_by": "gemini-3.5-flash-lite",
+          "summary": "Payments for repurchase of common stock increased from $700.0 million in FY2024 to $903.0 million in FY2025, representing a 29.0% rise. This is a material change reflecting updated capital allocation figures between consecutive fiscal years."
+        },
+        {
+          "advisory_category": "numerical_inconsistency",
+          "agrees": true,
+          "engine_category": "numerical_inconsistency",
+          "finding_id": 835,
+          "input_tokens": 1037,
+          "latency_ms": 5858,
+          "outcome": "kept",
+          "output_tokens": 304,
+          "quotes": 2,
+          "served_by": "gemini-3.5-flash-lite",
+          "summary": "The FY2023 Form 10-K and FY2024 Form 10-K report different long-term debt carrying amounts for the period ending February 3, 2024. The earlier filing reports $4,219 million, while the later filing reports $3,221 million, representing a decrease of $998 million."
+        },
+        {
+          "engine_category": "material_change",
+          "errors": [
+            "asserts misconduct, which the product never does: 'indication of wrongdoing'",
+            "accusatory language not supported by the evidence: 'wrongdoing'"
+          ],
+          "finding_id": 856,
+          "input_tokens": 923,
+          "latency_ms": 3422,
+          "outcome": "rejected",
+          "output_tokens": 264,
+          "served_by": "gemini-3.5-flash-lite"
+        },
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 803,
+          "input_tokens": 824,
+          "latency_ms": 7577,
+          "outcome": "kept",
+          "output_tokens": 248,
+          "quotes": 2,
+          "served_by": "gemini-3.5-flash-lite",
+          "summary": "Payments for repurchase of common stock decreased from $903.0 million in FY2025 to $848.0 million in FY2026, representing a change of approximately 6.1%. This shift reflects normal year-over-year variations in capital allocation rather than a contradiction."
+        },
+        {
+          "advisory_category": "numerical_inconsistency",
+          "agrees": true,
+          "engine_category": "numerical_inconsistency",
+          "finding_id": 836,
+          "input_tokens": 1029,
+          "latency_ms": 7328,
+          "outcome": "kept",
+          "output_tokens": 280,
+          "quotes": 2,
+          "served_by": "gemini-3.5-flash-lite",
+          "summary": "The engine identified a numerical inconsistency in long-term debt for the period ending February 3, 2024. The earlier filing reports $4,668 million, while the later filing reports $4,666 million, reflecting a $2 million decrease that exceeds the rounding tolerance."
+        },
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 857,
+          "input_tokens": 960,
+          "latency_ms": 7968,
+          "outcome": "kept",
+          "output_tokens": 273,
+          "quotes": 2,
+          "served_by": "gemini-3.5-flash-lite",
+          "summary": "Proceeds from the issuance of long-term debt decreased by 12.4% from approximately $2.0 billion in FY2024 to $1.7 billion in FY2025. This reflects a period-over-period change in borrowing activity rather than an accounting contradiction."
+        },
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 804,
+          "input_tokens": 2965,
+          "latency_ms": 8422,
+          "outcome": "kept",
+          "output_tokens": 391,
+          "quotes": 2,
+          "served_by": "gemini-3.5-flash-lite",
+          "summary": "The engine identified a material change in the average share repurchase price from $695.29 in FY2024 to $957.66 in FY2025, representing an increase of approximately 37.7%. This reflects operational changes across periods rather than a data contradiction."
+        },
+        {
+          "advisory_category": "numerical_inconsistency",
+          "agrees": true,
+          "engine_category": "numerical_inconsistency",
+          "finding_id": 837,
+          "input_tokens": 953,
+          "latency_ms": 7704,
+          "outcome": "kept",
+          "output_tokens": 245,
+          "quotes": 2,
+          "served_by": "gemini-3.5-flash-lite",
+          "summary": "The engine identified a numerical inconsistency regarding total term debt for the period ending February 1, 2025. The earlier filing reported $0, whereas the later filing reports $1.5 billion. This discrepancy may reflect new borrowings, reclassifications, or accounting standard updates between repo"
+        }
+      ],
+      "models": [
+        "gemini-3.5-flash-lite",
+        "gemini-flash-lite-latest"
+      ],
+      "provider": "gemini",
+      "reason": null,
+      "summary": {
+        "advisory_agrees_with_engine": 7,
+        "calls": 8,
+        "failure_kinds": [],
+        "kept": 7,
+        "max_latency_ms": 11796,
+        "mean_output_tokens": 283.85714285714283,
+        "median_latency_ms": 7640.5,
+        "provider_failures": 0,
+        "rejected": 1
+      },
+      "tier": "cheap"
+    },
+    "groq": {
+      "available": true,
+      "items": [
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 802,
+          "input_tokens": 908,
+          "latency_ms": 718,
+          "outcome": "kept",
+          "output_tokens": 211,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The engine identified a 29% increase in PaymentsForRepurchaseOfCommonStock from $700.0M in FY2024 to $903.0M in FY2025, a material change between consecutive fiscal years."
+        },
+        {
+          "advisory_category": "numerical_inconsistency",
+          "agrees": true,
+          "engine_category": "numerical_inconsistency",
+          "finding_id": 835,
+          "input_tokens": 1114,
+          "latency_ms": 766,
+          "outcome": "kept",
+          "output_tokens": 310,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The two filings report different carrying amounts for long‑term debt as of February 3 2024: $4.2 B in the FY2023 10‑K and $3.2 B in the FY2024 10‑K, a $998 M discrepancy exceeding tolerance. The difference suggests a potential reclassification, repayment or other change that requires review."
+        },
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 856,
+          "input_tokens": 1024,
+          "latency_ms": 717,
+          "outcome": "kept",
+          "output_tokens": 273,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The current portion of long‑term debt increased from $1.2 B in FY2024 to $1.5 B in FY2025, a 20 % rise indicating a material change in the company’s debt profile."
+        },
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 803,
+          "input_tokens": 918,
+          "latency_ms": 500,
+          "outcome": "kept",
+          "output_tokens": 205,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The engine flagged a material disclosure change in payments for repurchase of common stock, declining from $903.0M in FY2025 to $848.0M in FY2026 (6.1% drop). This difference is not a contradiction but a measurable change between the two periods."
+        },
+        {
+          "advisory_category": "numerical_inconsistency",
+          "agrees": true,
+          "engine_category": "numerical_inconsistency",
+          "finding_id": 836,
+          "input_tokens": 1110,
+          "latency_ms": 688,
+          "outcome": "kept",
+          "output_tokens": 312,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The engine flagged a numerical inconsistency for us‑gaap:LongTermDebt as of 2024‑02‑03. The earlier 10‑K lists 4,668 million and the later 10‑K lists 4,671 million— a 3 million difference beyond the 500,000 tolerance— despite both citing a $4.7 B figure. This discrepancy warrants review of potential"
+        },
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 857,
+          "input_tokens": 1061,
+          "latency_ms": 625,
+          "outcome": "kept",
+          "output_tokens": 250,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The engine flags a material decrease in proceeds from long‑term debt issuance from $2.0B in FY2024 to $1.7B in FY2025, a 12.4% drop. This change may reflect debt repayments, reclassification, or other accounting adjustments between periods."
+        },
+        {
+          "advisory_category": "material_change",
+          "agrees": true,
+          "engine_category": "material_change",
+          "finding_id": 804,
+          "input_tokens": 2486,
+          "latency_ms": 3968,
+          "outcome": "kept",
+          "output_tokens": 274,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The engine flagged a 37.7% increase in share‑repurchase spend from FY2024 to FY2025. Evidence confirms the average price per share rose from $695.29 to $957.66, matching the numeric comparison. Both filings list the same amounts for the overlapping fiscal years, supporting the change rather than a c"
+        },
+        {
+          "advisory_category": "numerical_inconsistency",
+          "agrees": true,
+          "engine_category": "numerical_inconsistency",
+          "finding_id": 837,
+          "input_tokens": 1052,
+          "latency_ms": 7842,
+          "outcome": "kept",
+          "output_tokens": 263,
+          "quotes": 2,
+          "served_by": "openai/gpt-oss-20b",
+          "summary": "The 10‑K for FY2024 reports us‑gaap:LongTermDebt of $0, whereas the FY2025 10‑K reports $1.5B for the same period. The $1.5B difference exceeds the $500,000 tolerance and suggests a substantive change or reclassification. Potential explanations include new borrowing, repayment activity, or accountin"
+        }
+      ],
+      "models": [
+        "openai/gpt-oss-20b"
+      ],
+      "provider": "groq",
+      "reason": null,
+      "summary": {
+        "advisory_agrees_with_engine": 8,
+        "calls": 8,
+        "failure_kinds": [],
+        "kept": 8,
+        "max_latency_ms": 7842,
+        "mean_output_tokens": 262.25,
+        "median_latency_ms": 717.5,
+        "provider_failures": 0,
+        "rejected": 0
+      },
+      "tier": "cheap"
+    }
+  },
+  "findings": [
+    {
+      "category": "material_change",
+      "id": 802,
+      "title": "Repurchases of common stock: $700.0M to $903.0M, up 29.0% (FY2024 to FY2025)"
+    },
+    {
+      "category": "numerical_inconsistency",
+      "id": 835,
+      "title": "Total term debt (carrying amount) for as of 2024-02-03 reported differently by two filings"
+    },
+    {
+      "category": "material_change",
+      "id": 856,
+      "title": "Term debt, current portion: $1.2B to $1.5B, up 20.0% (FY2024 to FY2025)"
+    },
+    {
+      "category": "material_change",
+      "id": 803,
+      "title": "Repurchases of common stock: $903.0M to $848.0M, down 6.1% (FY2025 to FY2026)"
+    },
+    {
+      "category": "numerical_inconsistency",
+      "id": 836,
+      "title": "Total term debt (carrying amount) for as of 2024-02-03 reported differently by two filings"
+    },
+    {
+      "category": "material_change",
+      "id": 857,
+      "title": "Proceeds from issuance of term debt: $2.0B to $1.7B, down 12.4% (FY2024 to FY2025)"
+    },
+    {
+      "category": "material_change",
+      "id": 804,
+      "title": "Share repurchases: 695.29 to 957.66 (FY2024 to FY2025)"
+    },
+    {
+      "category": "numerical_inconsistency",
+      "id": 837,
+      "title": "Total term debt (carrying amount) for as of 2025-02-01 reported differently by two filings"
+    }
+  ],
+  "prompt_version": "p2"
+}

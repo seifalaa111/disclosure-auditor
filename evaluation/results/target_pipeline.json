@@ -1,0 +1,93 @@
+{
+  "commit": "e30962c",
+  "evidence_coverage": {
+    "all_quotes_verified": 21,
+    "by_category": {
+      "insufficient_evidence": 2,
+      "material_change": 9,
+      "not_comparable": 1,
+      "numerical_inconsistency": 5,
+      "omission": 4
+    },
+    "coverage_rate": 1.0,
+    "evidence_complete": 21,
+    "findings": 21,
+    "problems": [],
+    "quotes": 44,
+    "quotes_match_document": 44,
+    "requote_rate": 1.0,
+    "verified_rate": 1.0
+  },
+  "extractor": "c8",
+  "numeric_fidelity": {
+    "claims": 1265,
+    "figures": 364,
+    "linked_to_xbrl": 188,
+    "provenance_exact": 364,
+    "provenance_failures": [],
+    "provenance_rate": 1.0,
+    "xbrl_agrees_with_convention_rate": 1.0,
+    "xbrl_currency_agrees": 188,
+    "xbrl_disagreements": [],
+    "xbrl_scale_by_document_convention": 0,
+    "xbrl_value_agrees": 188,
+    "xbrl_value_rate": 1.0
+  },
+  "retrieval_recall": [
+    {
+      "filings": [
+        {
+          "extracted": 22,
+          "extraction_rate": 1.0,
+          "filing_id": 371,
+          "not_extracted_sample": [],
+          "not_retrieved_sample": [
+            "If rating agencies lower our credit ratings, it could adversely affect our ability to access the debt markets, our cost of funds, and other terms for new debt issuances and borrowings.",
+            "Within these parameters, we seek to minimize our borrowing costs."
+          ],
+          "recall": 0.9090909090909091,
+          "recall_of_extracted": 0.9090909090909091,
+          "reference_sentences": 22,
+          "retrieved": 20
+        },
+        {
+          "extracted": 21,
+          "extraction_rate": 0.9545454545454546,
+          "filing_id": 365,
+          "not_extracted_sample": [
+            "No balances were outstanding under our credit facilities at any time during 2024 or 2023."
+          ],
+          "not_retrieved_sample": [
+            "If rating agencies lower our credit ratings, it could adversely affect our ability to access the debt markets, our cost of funds, and other terms for new debt issuances and borrowings.",
+            "Within these parameters, we seek to minimize our borrowing costs."
+          ],
+          "recall": 0.8636363636363636,
+          "recall_of_extracted": 0.9047619047619048,
+          "reference_sentences": 22,
+          "retrieved": 19
+        },
+        {
+          "extracted": 22,
+          "extraction_rate": 0.9565217391304348,
+          "filing_id": 358,
+          "not_extracted_sample": [
+            "No balances were outstanding under our credit facilities at any time during 2025 or 2024."
+          ],
+          "not_retrieved_sample": [
+            "If rating agencies lower our credit ratings, it could adversely affect our ability to access the debt markets, our cost of funds, and other terms for new debt issuances and borrowings.",
+            "Within these parameters, we seek to minimize our borrowing costs."
+          ],
+          "recall": 0.8695652173913043,
+          "recall_of_extracted": 0.9090909090909091,
+          "reference_sentences": 23,
+          "retrieved": 20
+        }
+      ],
+      "run_id": 45,
+      "topic": "debt"
+    }
+  ],
+  "runs": [
+    45
+  ]
+}
