@@ -1,6 +1,7 @@
 // One real explanation request through the UI (provider from the server's .env). Uses provider quota.
 // Usage: node app-ai.mjs <outdir> <finding_id>. Exit 0 pass, 1 fail, 2 skipped (provider outage or quota: not a pass).
 import { chromium } from 'playwright-core';
+const B = process.env.APP_URL ?? 'http://127.0.0.1:5180', A = (process.env.API_URL ?? 'http://127.0.0.1:8020') + '/api';
 const [,, out, fid] = process.argv;
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
@@ -9,8 +10,8 @@ let failed = 0;
 const check = (ok, what) => { console.log(ok ? 'PASS' : 'FAIL', what); if (!ok) failed++; };
 page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
 page.on('response', (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.url()}`); });
-const f = await (await fetch(`http://127.0.0.1:8020/api/findings/${fid}`)).json();
-await page.goto(`http://127.0.0.1:5180/investigations/${f.investigation_id}/findings/${fid}`, { waitUntil: 'networkidle' });
+const f = await (await fetch(`${A}/findings/${fid}`)).json();
+await page.goto(`${B}/investigations/${f.investigation_id}/findings/${fid}`, { waitUntil: 'networkidle' });
 const t0 = Date.now();
 const answer = page.waitForResponse((r) => r.url().includes(`/api/findings/${fid}/explain`) && r.request().method() === 'POST', { timeout: 90000 });
 await page.getByRole('button', { name: /Draft explanation|Try again/ }).click();

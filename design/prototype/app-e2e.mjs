@@ -8,7 +8,7 @@
 // Usage: node app-e2e.mjs <outdir> <cik>
 import { chromium } from 'playwright-core';
 const [,, out, CIK = '0000789019'] = process.argv;
-const B = 'http://127.0.0.1:5180', A = 'http://127.0.0.1:8020/api';
+const B = process.env.APP_URL ?? 'http://127.0.0.1:5180', A = (process.env.API_URL ?? 'http://127.0.0.1:8020') + '/api';
 const api = async (u) => (await fetch(A + u)).json();
 const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0).padStart(4)}s]`, ...a);

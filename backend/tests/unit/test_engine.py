@@ -267,6 +267,39 @@ def test_rerun_keeps_fingerprints_and_carries_reviews(session, scenario):
     assert {f.fingerprint for f in session.query(Finding).filter_by(run_id=r1.id)} == {f.fingerprint for f in session.query(Finding).filter_by(run_id=r2.id)}
 
 
+def test_rerun_and_later_reviews_leave_the_earlier_run_unchanged(session, scenario):
+    """History is added to, never overwritten: a second run and a review posted against the first run's finding add
+    rows, while the first run's findings and review events keep every value they had."""
+    from app.models import InvestigationRun
+    from app.review import service as review
+
+    r1 = start_run(session, scenario)
+    session.commit()
+    execute_run(session, r1)
+    f1 = session.query(Finding).filter_by(run_id=r1.id, category=C.POTENTIAL_CONTRADICTION).one()
+    review.apply(session, f1.id, "status", new_status="confirmed", expected_status="unreviewed", note="first look")
+
+    def findings(run_id):
+        return sorted((f.id, f.seq, f.fingerprint, f.status, f.category, f.title, f.explanation)
+                      for f in session.query(Finding).filter_by(run_id=run_id))
+
+    def events(run_id):
+        return sorted((e.id, e.finding_id, e.action, e.previous_status, e.new_status, e.note)
+                      for e in session.query(ReviewEvent).join(Finding, Finding.id == ReviewEvent.finding_id).filter(Finding.run_id == run_id))
+
+    before, events_before = findings(r1.id), events(r1.id)
+    assert len(events_before) == 1
+    r2 = start_run(session, scenario)
+    session.commit()
+    execute_run(session, r2)
+    res = review.apply(session, f1.id, "status", new_status="rejected", expected_status="confirmed")
+    assert res.resolved_to_latest and res.finding.run_id == r2.id
+    session.expire_all()
+    assert findings(r1.id) == before and events(r1.id) == events_before
+    assert session.get(InvestigationRun, r1.id).status == "succeeded"
+    assert [e.action for e in session.query(ReviewEvent).filter_by(finding_id=res.finding.id).order_by(ReviewEvent.id)] == ["carry_over", "status"]
+
+
 def test_empty_topic_year_gives_insufficient_evidence(session, monkeypatch):
     monkeypatch.setattr(hybrid, "embed", lambda texts: np.vstack([vec(0, 0, 0, 0, 0, 0, 0, 1)] * len(texts)))
     co = Company(cik="0000000043", name="Quiet Co")

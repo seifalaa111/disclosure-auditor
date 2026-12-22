@@ -77,7 +77,7 @@ The owner's directive removed the mandatory Anthropic dependency and raised thre
 - SEC answered both HTTP 502 and, later, 404 for the same missing file inside an existing accession folder (2026-12-21). 5xx answers are retried with backoff and then fail with the error kept; 404 fails immediately.
 - Claim subjects are heuristic: lexicon subjects (about 35 canonical topics) are reliable; the fallback noun phrase is often
   rough ("require substantial recovery time"). Alignment must not rely on subject strings alone (Phase 8 uses embeddings + lexicon subject + numbers).
-- Claim typing uses a weighted lexicon with section priors; the design's embedding-prototype typing was not built. Closed in Phase 13: none of the 54 held-out wrong items traces to a wrong claim type (EVALUATION_REPORT section 8, `evaluation/results/errors.md`); the recurring causes are the one-sided search, multi-year lists and wording-only changes. Lexicon typing stays.
+- Claim typing uses a weighted lexicon with section priors; the design's embedding-prototype typing was not built. Closed in Phase 13: no annotator note on the 54 held-out wrong items (`evaluation/results/errors.md`) and no failure type in EVALUATION_REPORT section 8 attributes an error to the claim type; the recurring causes are the one-sided search, multi-year lists and wording-only changes. Lexicon typing stays.
 - Table column header text is approximate when header colspans do not line up with data cells; the period label (year) used for comparisons is verified on real tables.
 
 - Anthropic adapter: optional, no credentials here, never called for real. The server-side refusal fallback (`fallbacks="default"` with the strong model) combined with structured output is untested.

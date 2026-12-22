@@ -7,7 +7,7 @@
 //   - contrast: WCAG ratios of the text colour tokens on the surfaces they are used on
 // Usage: node app-a11y.mjs [outdir]
 import { chromium } from 'playwright-core';
-const B = 'http://127.0.0.1:5180', A = 'http://127.0.0.1:8020/api';
+const B = process.env.APP_URL ?? 'http://127.0.0.1:5180', A = (process.env.API_URL ?? 'http://127.0.0.1:8020') + '/api';
 const api = async (u) => (await fetch(A + u)).json();
 const browser = await chromium.launch({ executablePath: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe' });
 const page = await browser.newPage({ viewport: { width: 1600, height: 1000 } });

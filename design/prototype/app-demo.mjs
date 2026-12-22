@@ -7,7 +7,7 @@
 // Usage: node app-demo.mjs <outdir> [normal_investigation_id=8] [difficult_investigation_id=10] [foreign_cik=0001094517]
 import { chromium } from 'playwright-core';
 const [,, out, NORMAL = '8', HARD = '10', FOREIGN = '0001094517'] = process.argv;
-const B = 'http://127.0.0.1:5180', A = 'http://127.0.0.1:8020/api';
+const B = process.env.APP_URL ?? 'http://127.0.0.1:5180', A = (process.env.API_URL ?? 'http://127.0.0.1:8020') + '/api';
 const api = async (u, init) => { const r = await fetch(A + u, init); return { status: r.status, body: await r.json().catch(() => null) }; };
 const t0 = Date.now();
 const log = (...a) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0).padStart(4)}s]`, ...a);
