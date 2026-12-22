@@ -1,0 +1,154 @@
+{
+  "commit": "a929d7e",
+  "k": 20,
+  "overall": {
+    "hybrid (product)": {
+      "ndcg@20": 0.960947122514531,
+      "p@10": 0.975,
+      "p@20": 0.9416666666666667,
+      "p@5": 0.95,
+      "pooled_recall@20": 0.8323112073112073
+    },
+    "keyword only (BM25)": {
+      "ndcg@20": 0.930946263368662,
+      "p@10": 1.0,
+      "p@20": 0.86875,
+      "p@5": 1.0,
+      "pooled_recall@20": 0.7861952861952862
+    },
+    "meaning only (dense)": {
+      "ndcg@20": 0.9295776026265211,
+      "p@10": 0.925,
+      "p@20": 0.875,
+      "p@5": 0.95,
+      "pooled_recall@20": 0.820947570947571
+    }
+  },
+  "pool_commit": "b6dad84",
+  "pools": [
+    {
+      "filing_id": 78,
+      "relevant_in_pool": 27,
+      "systems": {
+        "hybrid (product)": {
+          "ndcg@20": 0.9289799801831714,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@5": 0.8,
+          "pooled_recall@20": 0.7037037037037037,
+          "returned": 20
+        },
+        "keyword only (BM25)": {
+          "ndcg@20": 0.8956047857863669,
+          "p@10": 1.0,
+          "p@20": 0.85,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.6296296296296297,
+          "returned": 20
+        },
+        "meaning only (dense)": {
+          "ndcg@20": 0.8579599603663427,
+          "p@10": 0.9,
+          "p@20": 0.95,
+          "p@5": 0.8,
+          "pooled_recall@20": 0.7037037037037037,
+          "returned": 20
+        }
+      },
+      "topic": "debt"
+    },
+    {
+      "filing_id": 358,
+      "relevant_in_pool": 22,
+      "systems": {
+        "hybrid (product)": {
+          "ndcg@20": 0.961615361834617,
+          "p@10": 1.0,
+          "p@20": 0.95,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.8636363636363636,
+          "returned": 20
+        },
+        "keyword only (BM25)": {
+          "ndcg@20": 0.8281802676882815,
+          "p@10": 1.0,
+          "p@20": 0.75,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.6818181818181818,
+          "returned": 20
+        },
+        "meaning only (dense)": {
+          "ndcg@20": 0.9329115361528115,
+          "p@10": 1.0,
+          "p@20": 0.9,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.8181818181818182,
+          "returned": 20
+        }
+      },
+      "topic": "debt"
+    },
+    {
+      "filing_id": 382,
+      "relevant_in_pool": 24,
+      "systems": {
+        "hybrid (product)": {
+          "ndcg@20": 1.0,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.8333333333333334,
+          "returned": 20
+        },
+        "keyword only (BM25)": {
+          "ndcg@20": 1.0,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.8333333333333334,
+          "returned": 20
+        },
+        "meaning only (dense)": {
+          "ndcg@20": 1.0,
+          "p@10": 1.0,
+          "p@20": 1.0,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.8333333333333334,
+          "returned": 20
+        }
+      },
+      "topic": "debt"
+    },
+    {
+      "filing_id": 78,
+      "relevant_in_pool": 14,
+      "systems": {
+        "hybrid (product)": {
+          "ndcg@20": 0.9531931480403352,
+          "p@10": 1.0,
+          "p@20": 0.8666666666666667,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.9285714285714286,
+          "returned": 15
+        },
+        "keyword only (BM25)": {
+          "ndcg@20": 1.0,
+          "p@10": 1.0,
+          "p@20": 0.875,
+          "p@5": 1.0,
+          "pooled_recall@20": 1.0,
+          "returned": 16
+        },
+        "meaning only (dense)": {
+          "ndcg@20": 0.9274389139869303,
+          "p@10": 0.8,
+          "p@20": 0.65,
+          "p@5": 1.0,
+          "pooled_recall@20": 0.9285714285714286,
+          "returned": 20
+        }
+      },
+      "topic": "capital_returns"
+    }
+  ]
+}
