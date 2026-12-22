@@ -1,0 +1,20 @@
+{
+  "commit": "05538c8",
+  "items": 102,
+  "one_sided": 44,
+  "pairs": 58,
+  "runs": [
+    {
+      "config": {
+        "align_threshold": 0.62,
+        "change_threshold": 0.05,
+        "point_threshold": 1.0,
+        "use_nli": true
+      },
+      "investigation": "STARBUCKS CORP: Debt and borrowings, FY2024-FY2026",
+      "run_id": 30,
+      "run_number": 1,
+      "topic": "debt"
+    }
+  ]
+}
