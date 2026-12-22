@@ -12,7 +12,7 @@ One governing rule makes the identity and carries information at the same time:
 
 Source evidence is always a white "sheet" with serif text. The system's interpretation is always sans, marked with a verdigris rule and labelled "System reading". Analyst decisions are always solid navy ink marks. These three voices never share a treatment.
 
-Boldness is spent in one place: the evidence comparison workspace (two sheets with a reconciliation spine between them). Everything else is quiet, dense and ruled.
+Boldness is spent in two places. The investigation page is a chronology: every subject as a row across the fiscal years, each filing's value in its column and a mark between two years for each finding (redesign of 2026-12-22). The evidence workspace keeps the two sheets with the figure strip between them. Everything else is quiet, dense and ruled.
 
 Checked against the frontend-design skill's list of generated-design defaults:
 - Not cream + serif display + terracotta: background is cool ledger green-grey; serif is used for source text only, never as display type; there is no terracotta.
@@ -141,5 +141,5 @@ All interactive components are built on Radix primitives (focus management, keyb
 
 ## 9. Accessibility
 
-WCAG 2.2 AA: text contrast at least 4.5:1 (all text tokens above are verified), focus ring 2px verdigris-600 with 2px offset on every interactive element, full keyboard operation (review queue shortcuts: J/K move, C confirm, R reject, L legitimate change, N not comparable, I needs investigation, M note), skip link to main content, landmarks, `aria-live` region for job progress and toasts, minimum hit target 28px desktop and 40px touch.
+WCAG 2.2 AA: text contrast at least 4.5:1 (all text tokens above are verified; placeholders use ink-500, 5.18:1 on paper and 5.87:1 on sheet), focus ring 2px verdigris-600 with 2px offset on every interactive element (form fields: 1px offset, shown on keyboard focus through `focus-visible`), checked on 14 screens by `design/prototype/app-a11y.mjs`, full keyboard operation (review queue shortcuts: J/K move, C confirm, R reject, L legitimate change, N not comparable, I needs investigation, M note), skip link to main content, landmarks, `aria-live` region for job progress and toasts, minimum hit target 28px desktop and 40px touch.
 

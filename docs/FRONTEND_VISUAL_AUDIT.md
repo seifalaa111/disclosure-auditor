@@ -1,4 +1,4 @@
-# Frontend visual audit (Phase 11)
+# Frontend visual audit (Phase 11, redone 2026-12-22)
 
 Date: 2026-12-21. Every screenshot was taken from the running application: Vite dev server on 127.0.0.1:5180, proxying `/api` to the real FastAPI backend on 127.0.0.1:8020 (started with `python -m app`), over the development database seeded through the API with Apple's real 10-K filings for FY2022-FY2024 (two investigations, 41 findings). No screen uses mock data.
 
@@ -88,8 +88,50 @@ The review pointed out that apart from review decisions no write path had been c
 
 Engine observation for Phase 13 (not a UI defect): Microsoft F-0014 reads "Dividends: $13.9B to $847.0M, down 93.9% (FY2025 to FY2026)", which looks like a mismatched figure rather than a real change.
 
-## Known limits (not fixed in Phase 11)
+## Redo (2026-12-22)
 
-- Engine wording, visible in the UI: some text-claim subjects are fragments ("which generally", "based on level 2 inputs"); titles lower-case proper nouns ("apple's motion"); some balance-sheet statements get a "future (FY2023)" period label while their numeric comparison uses instants. These come from extraction and alignment and belong to Phase 12/13 evaluation.
-- Keyboard: decision keys, J/K and Ctrl K were exercised by scripts (Enter, M and "/" are implemented but not scripted); a full focus-order and screen-reader audit is Phase 14.
-- The main JavaScript chunk is over 500 kB minified (no route splitting yet).
+The owner judged the first version's interface and workflow poor and asked for a full redo. The governing rule of the
+design system stayed (serif means the company wrote it, sans means the system or the analyst did); the screens and the
+workflow were rebuilt (commit a884732):
+
+- Navigation rail with command search (Ctrl K) on every screen.
+- Investigation page built around a chronology: every subject (figures, then quoted statements) as a row across the
+  fiscal years, the value each filing states in its column, and a mark between two years for each finding (a dashed line
+  where a figure moved less than the threshold). Under 900 px it becomes a list of subjects with their year-to-year steps.
+- Evidence page: figure strip, both source sheets, the closest statement for one-sided findings, and a sticky decision
+  bar with undo, notes and previous/next.
+- Review queue in two panes (list and preview); the preview renders table-row evidence as cells with the XBRL figure
+  marked, the same component as the evidence page.
+- Desk with the analyst's numbers (waiting for review, decided, annual reports processed, AI calls), investigations,
+  next up for review, companies and processing activity.
+- Company workspace with year cards and research topics; filing library with sections and statements, a readable
+  statement inspector, financial tables in two panes, and XBRL facts; settings in section panels with a sticky index.
+- Route-level code splitting: largest chunk 217.88 kB (was one chunk over 500 kB).
+
+Issues found while reviewing screenshots of the redo, all fixed and re-shot:
+
+| # | Found | Fix |
+|---|---|---|
+| 1 | Financial tables tab about 15,000 px tall (20 full tables per page) | Two panes: table list and one table |
+| 2 | Decision bar at 1100 px clipped its centred buttons inside an overflow container | Row wraps; below xl the decisions take their own line; keyboard hints hidden below xl |
+| 3 | Figure strip cramped in the queue preview | Container query stacks it when its container is narrow |
+| 4 | Queue preview showed table-row evidence as plain text | Shared quote component (cells, XBRL figure marked) |
+| 5 | Accessibility script: inputs and tab panels on 4 screens had no visible focus | `focus-visible` outline on inputs; tab panels keep the default ring |
+| 6 | Placeholder text at ink-300 below 4.5:1 | ink-500: 5.18:1 on paper, 5.87:1 on sheet |
+| 7 | Rail background stopped at the first screen height on long pages | Full-height rail with a sticky inner column |
+
+Screenshots of the redo were taken at 1600 px (desk, companies, company, new investigation, filing library, filing,
+tables, settings, investigations), 1100 px (review queue, investigation) and 390 px (desk, investigation, evidence,
+queue), with no console errors or failed requests. Script results at the end of Phase 12 (2026-12-22): e2e 15 of 15 on
+two companies, flows 13 of 13, search 4 of 4, accessibility 25 of 25 (docs/TESTING.md, docs/PHASE_STATUS.md).
+
+## Known limits
+
+Resolved since Phase 11: the engine-wording limits (fragment subjects, lower-cased proper nouns, "future" labels on
+balances) are absent from the current titles of every investigation; the focus-order and screen-reader audit is
+`app-a11y.mjs`; route splitting is in.
+
+Still open, by design or out of reach here:
+- The accessibility audit checks roles, names, focus order, visible focus and token contrast programmatically. Output
+  was not listened to with a real screen reader (NVDA, JAWS or VoiceOver).
+- Contrast is measured for the token pairs the interface uses, not for every rendered element.

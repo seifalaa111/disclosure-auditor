@@ -19,3 +19,4 @@ for (const r of routes) {
 }
 console.log(problems.length ? 'PROBLEMS:\n' + [...new Set(problems)].join('\n') : 'no console errors or failed requests');
 await browser.close();
+process.exit(problems.length ? 1 : 0);

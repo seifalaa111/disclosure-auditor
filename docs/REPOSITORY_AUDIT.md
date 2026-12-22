@@ -22,7 +22,7 @@ The home directory itself is a git repository with thousands of untracked files.
 | Python | 3.14.0 is the default; 3.12.3 and 3.13 installed via `py` launcher | Backend venv uses 3.12: torch 2.15 CPU and sentence-transformers 6.3 are proven on 3.12 on this machine (another project's venv) |
 | Node | v24.11.1, npm 11.9.0 | Vite + React + TypeScript frontend is viable |
 | Docker | Client 29.7.2 installed, daemon not running | Starting Docker Desktop would auto-start the owner's other containers (n8n, ngrok, a team test server with a known restart-order conflict). Docker is not started by this project. |
-| PostgreSQL | No local `psql` / server | Default database is SQLite (WAL, FTS5). See Phase 4 decision record. |
+| PostgreSQL | No local `psql` / server | Default database is SQLite (WAL, FTS5). See Phase 4 decision record. Phase 12 addendum: PostgreSQL support verified with a portable PostgreSQL 17.2 run from a scratch folder on port 5544 (no installer, no Docker); see TECHNICAL_ARCHITECTURE.md section 1. |
 | SEC EDGAR | `https://www.sec.gov/files/company_tickers.json` -> 200 (790 KB); `https://data.sec.gov/submissions/CIK0000320193.json` -> 200 (163 KB) with a generic declared User-Agent | Real SEC integration is possible from this machine |
 | Embedding model | `sentence-transformers/all-MiniLM-L6-v2` already in the local Hugging Face cache | Dense retrieval works offline |
 | LLM credentials | `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` not set (process or user scope) | The LLM interpretation layer is optional, off by default and clearly labelled as disabled. Core detection must be deterministic plus local models. |

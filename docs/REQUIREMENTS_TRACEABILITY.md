@@ -118,7 +118,7 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-FE-02 | Evidence comparison workspace with all 10 listed elements | 11 | frontend/src/pages/Evidence.tsx | PASS | Screenshots | Source text, highlights, filing dates, fiscal periods, section, SEC links, figures, AI interpretation (advisory), contextual explanations; plus blackline and why matched |
 | R-FE-03 | Loading, skeleton, empty, error states; validation; async feedback | 11 | frontend/src/components/ui/feedback.tsx | PASS | Screenshots + flows | Skeletons, empty states, error panel with cause and retry countdown, field validation (new investigation, settings), toasts with Undo, 409 conflict panel |
 | R-FE-04 | Responsive desktop/laptop/tablet/mobile | 11, 14 | frontend | PASS (Phase 11) | Screenshots at 4 widths | 15 routes at 1600, 1100, 900, 390 px; Phase 14 re-audits |
-| R-FE-05 | Keyboard nav, focus states, reduced motion | 11, 14 | frontend | PARTIAL | Flow script | Decision keys, J/K and Ctrl K exercised by the flow scripts; skip link and reduced-motion CSS present; full focus-order and screen-reader audit is Phase 14 |
+| R-FE-05 | Keyboard nav, focus states, reduced motion | 11, 14 | frontend | DONE | app-a11y.mjs, app-flows.mjs | 14 screens: one h1, landmarks, named controls, no positive tabindex, 45-stop keyboard walk with visible focus, skip link first, dialog focus return, contrast pairs (25 of 25, 2026-12-22); decision keys, J/K and Ctrl K in the flow scripts; reduced-motion CSS present |
 | R-FE-06 | No fake numbers; all data from backend | 11 | frontend/src/api | PASS | Code review | Every figure comes from API responses; types in src/api/types.ts were written from real responses |
 | R-FE-07 | Three visual QA passes with screenshots | 11, 14 | docs/FRONTEND_VISUAL_AUDIT.md | PASS (Phase 11) | Screenshots | Four passes; 24 issues found and fixed, known limits recorded |
 
@@ -126,10 +126,10 @@ Reviewed at the end of every phase. Verification column names the test, script o
 
 | ID | Requirement | Phase | Component | Status | Verification method | Result |
 |---|---|---|---|---|---|---|
-| R-TST-01 | Unit tests (12 areas listed in 15) | 5-10 | tests/ | NOT STARTED | pytest output | |
-| R-TST-02 | Integration tests (8 areas) | 5-12 | tests/ | NOT STARTED | pytest output | |
-| R-TST-03 | E2E real journey (10 steps) | 12 | e2e/ | NOT STARTED | Script output | |
-| R-TST-04 | 18 critical edge cases | 5-12 | tests/ | NOT STARTED | Named tests | |
+| R-TST-01 | Unit tests (12 areas listed in 15) | 5-12 | backend/tests/unit | DONE | pytest output | 173 passed on SQLite and on PostgreSQL 17.2 (2026-12-22); area-to-file map in docs/TESTING.md |
+| R-TST-02 | Integration tests (8 areas) | 5-12 | backend/tests/integration | DONE | pytest -m live output | Real SEC: 14 passed on SQLite (121 s) and on PostgreSQL (156 s), 2026-12-22; map in docs/TESTING.md |
+| R-TST-03 | E2E real journey (10 steps) | 12 | design/prototype/app-e2e.mjs, app-search.mjs, app-flows.mjs | DONE | Script output | Twice back to back: Nike (never ingested; fetched and processed through the UI) 15 of 15, Microsoft 15 of 15; search 4 of 4; evidence and review flows 13 of 13; step map in docs/TESTING.md |
+| R-TST-04 | 18 critical edge cases | 5-12 | backend/tests | DONE | Named tests | All 18 mapped to named tests in docs/TESTING.md; 6 written in Phase 12 (test_edge_cases.py) |
 | R-EVL-01 | Labeled dataset, 7 case types, synthetic and real clearly labelled | 13 | evaluation/ | NOT STARTED | Dataset files | |
 | R-EVL-02 | Precision, recall, F1, alignment, numeric fidelity, retrieval, evidence coverage, class-level | 13 | evaluation/ | NOT STARTED | Eval report | |
 | R-SECU-01 | Env secrets, input validation, secure logging, API protection, timeouts, rate limit, sanitization, prompt-injection defenses, LLM output validation | 5-14 | backend | PARTIAL | Tests + audit | Env-only secrets, redacted logs, settings API reports only whether secrets are configured, optional bearer token, 127.0.0.1 bind, CORS to the dev origin, identity-based rate limits on mutating calls with trusted-proxy handling (R-RATE-01), idempotent reviews, request validation, LIKE-escaped search, escaped HTML report with CSP, LLM data blocks + output validation. Independent audit in Phase 14 |

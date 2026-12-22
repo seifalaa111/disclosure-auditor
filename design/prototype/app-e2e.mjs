@@ -109,4 +109,4 @@ check(!(await api('/settings')).items.some((i) => i.overridden), 'no overrides l
 log(problems.length ? 'PROBLEMS:\n' + [...new Set(problems)].join('\n') : 'no page errors or failed requests');
 log(failed ? `${failed} check(s) FAILED` : 'all checks passed');
 await browser.close();
-process.exit(failed ? 1 : 0);
+process.exit(failed || problems.length ? 1 : 0);
