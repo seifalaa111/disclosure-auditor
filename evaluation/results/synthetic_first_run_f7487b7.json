@@ -1,0 +1,907 @@
+{
+  "cases": 40,
+  "commit": "4a49859",
+  "dataset": "SYNTHETIC",
+  "items": [
+    {
+      "expected": "contradiction",
+      "id": "gen-1",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "genuine_contradiction",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-2",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-3",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "genuine_contradiction",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-4",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-6",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "change",
+      "id": "leg-1",
+      "pred": "change",
+      "reason": "Change of +29.2% between as of 2024-12-31 and as of 2025-12-31",
+      "type": "legitimate_business_change",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "change",
+      "id": "leg-2",
+      "pred": "change",
+      "reason": "Change of +50.0% between as of 2024-12-31 and as of 2025-03-31",
+      "type": "legitimate_business_change",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "change",
+      "id": "leg-3",
+      "pred": "change",
+      "reason": "Change of +45.9% between 2024-01-01 to 2024-12-31 and 2025-01-01 to 2025-12-31",
+      "type": "legitimate_business_change",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "change",
+      "id": "leg-4",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "legitimate_business_change",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "change",
+      "id": "leg-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "legitimate_business_change",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "change",
+      "id": "leg-6",
+      "pred": "change",
+      "reason": "Change of +1.50 percentage points between as of 2024-12-31 and as of 2025-12-31",
+      "type": "legitimate_business_change",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "numerical_inconsistency",
+      "id": "exp-1",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "explained_numerical_difference",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "numerical_inconsistency",
+      "id": "exp-2",
+      "pred": "numerical_inconsistency",
+      "reason": "Same period (as of 2024-12-31), values differ beyond rounding tolerance",
+      "type": "explained_numerical_difference",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "exp-3",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "explained_numerical_difference",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "numerical_inconsistency",
+      "id": "exp-4",
+      "pred": "numerical_inconsistency",
+      "reason": "Same period (2024-01-01 to 2024-12-31), values differ beyond rounding tolerance",
+      "type": "explained_numerical_difference",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "exp-5",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "explained_numerical_difference",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "exp-6",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "explained_numerical_difference",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-1",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "non_comparable",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-2",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "non_comparable",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-3",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "non_comparable",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-4",
+      "pred": "change",
+      "reason": "Change of +15.0% between as of 2024-12-31 and as of 2025-12-31",
+      "type": "non_comparable",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-5",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "non_comparable",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-6",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: periods not comparable (2024-01-01 to 2024-12-31 vs as of 2025-12-31)",
+      "type": "non_comparable",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-1",
+      "pred": "not_comparable",
+      "reason": "Different segments: Americas vs Europe",
+      "type": "similar_wording_different_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-2",
+      "pred": "not_comparable",
+      "reason": "Different instruments: credit facility, revolving credit facility vs commercial paper",
+      "type": "similar_wording_different_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-3",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "similar_wording_different_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-4",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "similar_wording_different_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "similar_wording_different_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-6",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "similar_wording_different_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "dif-1",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "different_wording_same_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "dif-2",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "different_wording_same_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "dif-3",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "different_wording_same_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "dif-4",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "different_wording_same_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "dif-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "different_wording_same_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "same",
+      "id": "dif-6",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "different_wording_same_meaning",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-1",
+      "pred": "change",
+      "reason": "Change of +25.0% between as of 2024-12-31 and as of 2025-12-31",
+      "type": "insufficient_evidence",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-2",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "insufficient_evidence",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-3",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "insufficient_evidence",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-4",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "insufficient_evidence",
+      "variant": "rules_only"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-1",
+      "pred": "contradiction",
+      "reason": "Statements about a comparable period conflict; NLI contradiction score 1.00",
+      "type": "genuine_contradiction",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-2",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-3",
+      "pred": "contradiction",
+      "reason": "Statements about a comparable period conflict; NLI contradiction score 1.00",
+      "type": "genuine_contradiction",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-4",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "contradiction",
+      "id": "gen-6",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "genuine_contradiction",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "change",
+      "id": "leg-1",
+      "pred": "change",
+      "reason": "Change of +29.2% between as of 2024-12-31 and as of 2025-12-31",
+      "type": "legitimate_business_change",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "change",
+      "id": "leg-2",
+      "pred": "change",
+      "reason": "Change of +50.0% between as of 2024-12-31 and as of 2025-03-31",
+      "type": "legitimate_business_change",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "change",
+      "id": "leg-3",
+      "pred": "change",
+      "reason": "Change of +45.9% between 2024-01-01 to 2024-12-31 and 2025-01-01 to 2025-12-31",
+      "type": "legitimate_business_change",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "change",
+      "id": "leg-4",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "legitimate_business_change",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "change",
+      "id": "leg-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "legitimate_business_change",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "change",
+      "id": "leg-6",
+      "pred": "change",
+      "reason": "Change of +1.50 percentage points between as of 2024-12-31 and as of 2025-12-31",
+      "type": "legitimate_business_change",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "numerical_inconsistency",
+      "id": "exp-1",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "explained_numerical_difference",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "numerical_inconsistency",
+      "id": "exp-2",
+      "pred": "numerical_inconsistency",
+      "reason": "Same period (as of 2024-12-31), values differ beyond rounding tolerance",
+      "type": "explained_numerical_difference",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "exp-3",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "explained_numerical_difference",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "numerical_inconsistency",
+      "id": "exp-4",
+      "pred": "numerical_inconsistency",
+      "reason": "Same period (2024-01-01 to 2024-12-31), values differ beyond rounding tolerance",
+      "type": "explained_numerical_difference",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "exp-5",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "explained_numerical_difference",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "exp-6",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "explained_numerical_difference",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-1",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "non_comparable",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-2",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "non_comparable",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-3",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "non_comparable",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-4",
+      "pred": "change",
+      "reason": "Change of +15.0% between as of 2024-12-31 and as of 2025-12-31",
+      "type": "non_comparable",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-5",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "non_comparable",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "non-6",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: periods not comparable (2024-01-01 to 2024-12-31 vs as of 2025-12-31)",
+      "type": "non_comparable",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-1",
+      "pred": "not_comparable",
+      "reason": "Different segments: Americas vs Europe",
+      "type": "similar_wording_different_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-2",
+      "pred": "not_comparable",
+      "reason": "Different instruments: credit facility, revolving credit facility vs commercial paper",
+      "type": "similar_wording_different_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-3",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "similar_wording_different_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-4",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "similar_wording_different_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "similar_wording_different_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "not_comparable",
+      "id": "sim-6",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "similar_wording_different_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "dif-1",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "different_wording_same_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "dif-2",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "different_wording_same_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "dif-3",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "different_wording_same_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "dif-4",
+      "pred": "not_comparable",
+      "reason": "Figures differ in unit, currency, measurement basis, role or period: no figure with the same unit, basis and role on the other side",
+      "type": "different_wording_same_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "dif-5",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "different_wording_same_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "same",
+      "id": "dif-6",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "different_wording_same_meaning",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-1",
+      "pred": "change",
+      "reason": "Change of +25.0% between as of 2024-12-31 and as of 2025-12-31",
+      "type": "insufficient_evidence",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-2",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "insufficient_evidence",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-3",
+      "pred": "not_extracted",
+      "reason": "a statement was not extracted as a claim, so no pair would be formed",
+      "type": "insufficient_evidence",
+      "variant": "nli_assisted"
+    },
+    {
+      "expected": "insufficient",
+      "id": "ins-4",
+      "pred": "same",
+      "reason": "Reworded or updated without a material change",
+      "type": "insufficient_evidence",
+      "variant": "nli_assisted"
+    }
+  ],
+  "variants": {
+    "nli_assisted": {
+      "accuracy": 0.475,
+      "by_type": {
+        "different_wording_same_meaning": {
+          "cases": 6,
+          "correct": 3
+        },
+        "explained_numerical_difference": {
+          "cases": 6,
+          "correct": 4
+        },
+        "genuine_contradiction": {
+          "cases": 6,
+          "correct": 2
+        },
+        "insufficient_evidence": {
+          "cases": 4,
+          "correct": 0
+        },
+        "legitimate_business_change": {
+          "cases": 6,
+          "correct": 4
+        },
+        "non_comparable": {
+          "cases": 6,
+          "correct": 4
+        },
+        "similar_wording_different_meaning": {
+          "cases": 6,
+          "correct": 2
+        }
+      },
+      "confusion": {
+        "change": {
+          "change": 4,
+          "not_extracted": 2
+        },
+        "contradiction": {
+          "contradiction": 2,
+          "not_extracted": 4
+        },
+        "insufficient": {
+          "change": 1,
+          "not_extracted": 1,
+          "same": 2
+        },
+        "not_comparable": {
+          "change": 1,
+          "not_comparable": 6,
+          "not_extracted": 4,
+          "same": 1
+        },
+        "numerical_inconsistency": {
+          "not_extracted": 1,
+          "numerical_inconsistency": 2
+        },
+        "same": {
+          "not_comparable": 1,
+          "not_extracted": 3,
+          "same": 5
+        }
+      },
+      "false_alarms": {
+        "count": 1,
+        "of_cases_not_worth_surfacing": 21
+      },
+      "per_class": {
+        "change": {
+          "f1": 0.6666666666666666,
+          "fn": 2,
+          "fp": 2,
+          "gold": 6,
+          "precision": 0.6666666666666666,
+          "predicted": 6,
+          "recall": 0.6666666666666666,
+          "tp": 4
+        },
+        "contradiction": {
+          "f1": 0.5,
+          "fn": 4,
+          "fp": 0,
+          "gold": 6,
+          "precision": 1.0,
+          "predicted": 2,
+          "recall": 0.3333333333333333,
+          "tp": 2
+        },
+        "insufficient": {
+          "f1": null,
+          "fn": 4,
+          "fp": 0,
+          "gold": 4,
+          "precision": null,
+          "predicted": 0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "not_comparable": {
+          "f1": 0.631578947368421,
+          "fn": 6,
+          "fp": 1,
+          "gold": 12,
+          "precision": 0.8571428571428571,
+          "predicted": 7,
+          "recall": 0.5,
+          "tp": 6
+        },
+        "numerical_inconsistency": {
+          "f1": 0.8,
+          "fn": 1,
+          "fp": 0,
+          "gold": 3,
+          "precision": 1.0,
+          "predicted": 2,
+          "recall": 0.6666666666666666,
+          "tp": 2
+        },
+        "same": {
+          "f1": 0.5882352941176471,
+          "fn": 4,
+          "fp": 3,
+          "gold": 9,
+          "precision": 0.625,
+          "predicted": 8,
+          "recall": 0.5555555555555556,
+          "tp": 5
+        }
+      }
+    },
+    "rules_only": {
+      "accuracy": 0.425,
+      "by_type": {
+        "different_wording_same_meaning": {
+          "cases": 6,
+          "correct": 3
+        },
+        "explained_numerical_difference": {
+          "cases": 6,
+          "correct": 4
+        },
+        "genuine_contradiction": {
+          "cases": 6,
+          "correct": 0
+        },
+        "insufficient_evidence": {
+          "cases": 4,
+          "correct": 0
+        },
+        "legitimate_business_change": {
+          "cases": 6,
+          "correct": 4
+        },
+        "non_comparable": {
+          "cases": 6,
+          "correct": 4
+        },
+        "similar_wording_different_meaning": {
+          "cases": 6,
+          "correct": 2
+        }
+      },
+      "confusion": {
+        "change": {
+          "change": 4,
+          "not_extracted": 2
+        },
+        "contradiction": {
+          "not_extracted": 4,
+          "same": 2
+        },
+        "insufficient": {
+          "change": 1,
+          "not_extracted": 1,
+          "same": 2
+        },
+        "not_comparable": {
+          "change": 1,
+          "not_comparable": 6,
+          "not_extracted": 4,
+          "same": 1
+        },
+        "numerical_inconsistency": {
+          "not_extracted": 1,
+          "numerical_inconsistency": 2
+        },
+        "same": {
+          "not_comparable": 1,
+          "not_extracted": 3,
+          "same": 5
+        }
+      },
+      "false_alarms": {
+        "count": 1,
+        "of_cases_not_worth_surfacing": 21
+      },
+      "per_class": {
+        "change": {
+          "f1": 0.6666666666666666,
+          "fn": 2,
+          "fp": 2,
+          "gold": 6,
+          "precision": 0.6666666666666666,
+          "predicted": 6,
+          "recall": 0.6666666666666666,
+          "tp": 4
+        },
+        "contradiction": {
+          "f1": null,
+          "fn": 6,
+          "fp": 0,
+          "gold": 6,
+          "precision": null,
+          "predicted": 0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "insufficient": {
+          "f1": null,
+          "fn": 4,
+          "fp": 0,
+          "gold": 4,
+          "precision": null,
+          "predicted": 0,
+          "recall": 0.0,
+          "tp": 0
+        },
+        "not_comparable": {
+          "f1": 0.631578947368421,
+          "fn": 6,
+          "fp": 1,
+          "gold": 12,
+          "precision": 0.8571428571428571,
+          "predicted": 7,
+          "recall": 0.5,
+          "tp": 6
+        },
+        "numerical_inconsistency": {
+          "f1": 0.8,
+          "fn": 1,
+          "fp": 0,
+          "gold": 3,
+          "precision": 1.0,
+          "predicted": 2,
+          "recall": 0.6666666666666666,
+          "tp": 2
+        },
+        "same": {
+          "f1": 0.5263157894736842,
+          "fn": 4,
+          "fp": 5,
+          "gold": 9,
+          "precision": 0.5,
+          "predicted": 10,
+          "recall": 0.5555555555555556,
+          "tp": 5
+        }
+      }
+    }
+  }
+}

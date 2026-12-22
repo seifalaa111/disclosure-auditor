@@ -47,7 +47,7 @@ from .temporal import claim_period, is_multi_period, number_period, period_menti
 
 logger = logging.getLogger(__name__)
 
-EXTRACTOR_VERSION = "c6"  # c6: "\u00a5X, or $Y" marks $Y as a translation, never compared for a change. Earlier, c5: "by $X" is a change only after a verb of change ("exceeded ... by $450 million" is a level). Earlier, c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
+EXTRACTOR_VERSION = "c7"  # c7: claim-type patterns for share repurchases, dividends paid, goodwill impairment, letters of credit, "cash and cash equivalents", cash flow, off-balance sheet arrangements; sentences of 30-39 characters kept with a figure or a strong topic signal. Earlier, c6: "\u00a5X, or $Y" marks $Y as a translation, never compared for a change. Earlier, c5: "by $X" is a change only after a verb of change ("exceeded ... by $450 million" is a level). Earlier, c4: the month May is not the modal "may"; figures after "compared to" take the following period; "at the end of <year>"; "per share" basis; "X or Y" shares the role of X. Earlier, c3: c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
 TARGET_ITEMS = {"1", "1A", "1C", "3", "7", "7A", "8", "I-1", "I-2", "I-3", "II-1", "II-1A"}
 # expectation: management states what it expects ("expects", "anticipates");
 # forward_looking: a plan, target or projection ("will", "plans to", "projected").
@@ -254,7 +254,7 @@ def build_claim(
     period_end: date | None,
     fact_spans: list[tuple],
 ) -> ClaimDraft | None:
-    if not (40 <= len(sentence) <= 1500) or not re.search(r"[a-z]{3}", sentence):
+    if not (30 <= len(sentence) <= 1500) or not re.search(r"[a-z]{3}", sentence):
         return None
     if is_boilerplate(sentence):
         return None
@@ -265,6 +265,8 @@ def build_claim(
     best_type, best_score = (max(scores.items(), key=lambda kv: kv[1]) if scores else (None, 0.0))
     obligation_verb = bool(OBLIGATION_VERB_RE.search(sentence))
     keep = bool(amounts) or best_score >= 1.5 or spanning or (obligation_verb and best_score >= 1.0)
+    if len(sentence) < 40 and not (amounts or best_score >= 2.0):
+        keep = False  # a short sentence is a claim only with a figure or a strong topic signal ("Revenue was $4.9 billion.")
     if not keep or best_type is None:
         return None
     modality = classify_modality(sentence)

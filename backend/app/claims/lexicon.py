@@ -36,22 +36,25 @@ TYPE_PATTERNS: dict[str, list[tuple[str, float]]] = {
     "financial_obligation": [
         (r"\bobligations?\b", 1.5), (r"\bcommitments?\b", 1.5), (r"\bpurchase obligation", 2.0), (r"\bleases?\b", 1.0),
         (r"\bcontractual\b", 1.5), (r"\bguarantee", 1.5), (r"\bpayable\b", 1.0), (r"\bminimum (lease )?payments", 1.5),
-        (r"\bpension", 1.0), (r"\bmaterial cash requirements", 2.0),
+        (r"\bpension", 1.0), (r"\bmaterial cash requirements", 2.0), (r"\boff-balance[ -]sheet arrangements?", 2.0),
+        (r"\bvariable interest entit", 1.5),
     ],
     "debt_liability": [
         (r"\bdebt\b", 2.0), (r"(?<!accompanying )\bnotes\b(?! to\b)", 1.0), (r"\bborrowing", 1.5), (r"\bcredit (facility|agreement|line)", 2.0),
         (r"\bcommercial paper\b", 2.0), (r"\bloans?\b", 1.0), (r"\bbonds?\b", 1.0), (r"\bindebtedness\b", 2.0),
         (r"\bprincipal amount", 1.5), (r"\bmaturit", 1.0), (r"\binterest expense", 1.5), (r"\bliabilit", 1.0),
         (r"\bsenior (unsecured )?notes", 2.0), (r"\brevolving", 1.5), (r"\bcovenant", 1.5),
+        (r"\bletters? of credit\b", 1.5), (r"\bterm loans?\b", 1.0), (r"\bmatur(e|es|ed)\b", 1.0),
     ],
     "liquidity": [
-        (r"\bliquidity\b", 2.0), (r"\bcash,? cash equivalents", 1.5), (r"\bmarketable securities", 1.0),
+        (r"\bliquidity\b", 2.0), (r"\bcash,?(?: and)? cash equivalents", 1.5), (r"\b(operating|free) cash flows?\b", 1.5), (r"\bmarketable securities", 1.0),
         (r"\bcapital resources", 1.5), (r"\bworking capital", 1.5), (r"\bsufficient to (satisfy|fund|meet)", 2.0),
         (r"\bcash (generated|provided|used) (by|in)", 1.5), (r"\bunrestricted cash", 1.5),
     ],
     "revenue_performance": [
         (r"\bnet sales\b", 2.0), (r"\brevenues?\b", 2.0), (r"\bgross margin", 2.0), (r"\boperating income", 1.5),
         (r"\bnet income", 1.5), (r"\bearnings per share", 1.5), (r"\boperating (loss|margin)", 1.5),
+        (r"\bgoodwill\b", 1.5), (r"\bimpairment (charges?|loss(es)?)\b", 1.5),
         (r"\b(increased|decreased|grew|declined) .{0,40}\b(compared|year-over-year|from)\b", 1.0),
     ],
     "capital_expenditure": [
@@ -67,6 +70,8 @@ TYPE_PATTERNS: dict[str, list[tuple[str, float]]] = {
     "management_commitment": [
         (r"\b(we|the company) (will|intends? to|plans? to|is committed to|expects? to)\b", 1.5), (r"\bcommitted to\b", 2.0),
         (r"\brepurchase program", 2.0), (r"\bauthoriz(ed|ation)\b.{0,60}\brepurchase", 2.0), (r"\bdividends?\b", 1.0),
+        (r"\b(repurchased|repurchases? of|bought back|buybacks?)\b.{0,60}\b(shares|common stock|stock)\b", 2.0),
+        (r"\bshare repurchases?\b", 2.0), (r"\b(paid|pay|declared|declare)\b.{0,40}\bdividends?\b", 1.5),
         (r"\btarget(s|ed)?\b", 1.0), (r"\bgoal\b", 1.0),
     ],
     "forward_looking": [
