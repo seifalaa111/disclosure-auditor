@@ -7,6 +7,7 @@
 {"a_on_topic": true, "b_on_topic": true, "id": "18eb48bfdc", "label": "change", "note": "current-year repayments $103 to $69"}
 {"a_on_topic": true, "b_on_topic": true, "id": "192f51ad6c", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "1ac5601b84", "label": "same", "note": ""}
+{"added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "id": "1bdf2edbf9", "label": "present", "note": "FY2025 offset 133994, same sentence", "on_topic": false}
 {"a_on_topic": true, "b_on_topic": true, "id": "1d19f89edb", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "23a2b375f2", "label": "same", "note": ""}
 {"id": "24982e6902", "label": "present", "note": "FY2025 offset 138191, comma only", "on_topic": true}
@@ -21,8 +22,11 @@
 {"a_on_topic": true, "b_on_topic": true, "id": "424093c18d", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "43fa183d10", "label": "same", "note": ""}
 {"id": "4bd4d3517c", "label": "present", "note": "FY2024 offset 101999, more specific wording", "on_topic": true}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "4d1e1af995", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "50e04fff5e", "label": "same", "note": "fair value -0.8%"}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "53cd59d72e", "label": "same", "note": "letter of credit facilities $224 -> $232, routine capacity change"}
 {"a_on_topic": true, "b_on_topic": true, "id": "5509e16393", "label": "same", "note": ""}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "5838391d79", "label": "change", "note": "repurchases for the latest year $698 -> $903"}
 {"a_on_topic": true, "b_on_topic": true, "id": "5a0e795dfd", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "5e76ad5a25", "label": "same", "note": ""}
 {"id": "5fc5fead13", "label": "present", "note": "FY2025 offset 138191", "on_topic": true}
@@ -32,6 +36,7 @@
 {"a_on_topic": true, "b_on_topic": true, "explained": true, "id": "65d4d9e32a", "label": "change", "note": "fair value of debt +5.9% with a new $500 issuance; borderline"}
 {"a_on_topic": true, "b_on_topic": true, "id": "665a1518b6", "label": "change", "note": "new 2025 repayment of $103; 2024 $77 consistent"}
 {"a_on_topic": true, "b_on_topic": true, "id": "66d81e23ae", "label": "same", "note": ""}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "699cbce87c", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "explained": true, "id": "69fe18155e", "label": "change", "note": "special dividend in 2024 explains the drop"}
 {"a_on_topic": true, "b_on_topic": true, "id": "6bec714d1a", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "6d46ff2598", "label": "same", "note": ""}
@@ -46,6 +51,7 @@
 {"a_on_topic": true, "b_on_topic": true, "id": "776dc9935b", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "77c59fd874", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "785b1b7f74", "label": "same", "note": "both say 2025 was immaterial"}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "78630f8b52", "label": "same", "note": ""}
 {"id": "786d047669", "label": "absent", "note": "award adjustment for the December 2023 special dividend not repeated in FY2025", "on_topic": true, "routine": true}
 {"id": "792a576bd2", "label": "present", "note": "FY2026 Item 8 offset 181351 keeps the $94 and $63; tax matter", "on_topic": false}
 {"a_on_topic": true, "b_on_topic": true, "id": "7981e7e90f", "label": "same", "note": ""}
@@ -61,6 +67,7 @@
 {"a_on_topic": true, "b_on_topic": true, "id": "8875898300", "label": "change", "note": "dividends declared up 12.6%"}
 {"a_on_topic": false, "b_on_topic": false, "id": "888dd7cf16", "label": "same", "note": "identical; tax effect of the special dividend"}
 {"a_on_topic": true, "b_on_topic": true, "id": "8991c07daa", "label": "same", "note": ""}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "8afa4ae423", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "explained": true, "id": "904226fb12", "label": "change", "note": "capacity $1,220 to $2,118; revolver renewal and expansion"}
 {"id": "910ce0e285", "label": "present", "note": "FY2026 offset 172191 states the 2024 repayment", "on_topic": true}
 {"a_on_topic": true, "b_on_topic": true, "id": "91f3c5a095", "label": "change", "note": "dividends declared up 12.6%"}
@@ -77,6 +84,7 @@
 {"a_on_topic": true, "b_on_topic": true, "id": "a01a4bac16", "label": "same", "note": ""}
 {"a_on_topic": false, "b_on_topic": false, "id": "a06e15e991", "label": "same", "note": "lease incremental borrowing rate"}
 {"a_on_topic": true, "b_on_topic": true, "id": "a12150f70d", "label": "same", "note": ""}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "a14863c12e", "label": "same", "note": ""}
 {"a_on_topic": false, "b_on_topic": false, "id": "a569011f44", "label": "same", "note": "tax; near identical"}
 {"a_on_topic": true, "b_on_topic": true, "id": "a617b1ffee", "label": "same", "note": "capacity $1,198 to $1,220, +1.8%"}
 {"a_on_topic": true, "b_on_topic": true, "id": "a819ab8cb7", "label": "change", "note": "annual dividend increase 14% then 12%"}
@@ -98,6 +106,7 @@
 {"id": "c66d2db6fb", "label": "absent", "note": "new event: August 2026 revolver renewal; FY2025 has no revolver sentence", "on_topic": true}
 {"a_on_topic": false, "b_on_topic": false, "id": "c76d38101e", "label": "same", "note": "identical; a noteholder put right, not a share repurchase"}
 {"a_on_topic": true, "b_on_topic": true, "id": "cb5406a1ef", "label": "same", "note": ""}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "cf3c9a7b57", "label": "same", "note": ""}
 {"a_on_topic": true, "b_on_topic": true, "id": "cfc585496b", "label": "same", "note": "'approximately' dropped"}
 {"a_on_topic": true, "b_on_topic": true, "id": "d4fffcdeac", "label": "same", "note": "same issuance: November 2023 is in fiscal 2024"}
 {"a_on_topic": true, "b_on_topic": true, "id": "d53873dcba", "label": "same", "note": ""}
@@ -111,5 +120,9 @@
 {"a_on_topic": true, "b_on_topic": true, "id": "e83e075fa5", "label": "same", "note": ""}
 {"id": "e92e62fd3c", "label": "present", "note": "FY2026 Item 8 offset 176084", "on_topic": true}
 {"a_on_topic": true, "b_on_topic": true, "id": "f130e309d7", "label": "same", "note": "date rolled forward"}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "f1b1993053", "label": "change", "note": "repurchases for the latest year $903 -> $847"}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "f44d843f47", "label": "same", "note": ""}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "f8ba38675e", "label": "same", "note": ""}
+{"a_on_topic": true, "added": "c8 rescore, labelled from unlabelled_c8.jsonl before its predictions were opened", "b_on_topic": true, "id": "f9fcb9b6d6", "label": "same", "note": "letter of credit facilities $214 -> $224, routine capacity change"}
 {"a_on_topic": false, "b_on_topic": false, "id": "fcab46c4fe", "label": "same", "note": "noteholder put right, not a share repurchase"}
 {"id": "fe5b574874", "label": "changed", "note": "FY2025 offset 105079 says immaterial at the end of 2025", "on_topic": true}
