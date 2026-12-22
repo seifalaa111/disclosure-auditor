@@ -34,6 +34,11 @@ the same labels with `--variant <name>` and reported as development numbers, nev
 | `distinct_items.py` | Item counts against distinct-text counts (a 10-K repeats sentences in Item 7 and Item 8). |
 | `measure_pipeline.py` | Numeric fidelity (provenance and agreement with the filer's inline XBRL tags), evidence coverage (re-reads every quote at its offsets), retrieval recall against a keyword reference set. |
 | `run_synthetic.py` | Runs the SYNTHETIC set through the pair decision, rules only and NLI-assisted. |
+| `baselines.py` | Majority, text diff, figure diff and embedding-threshold baselines for pairs, and an exact-match baseline for one-sided items, on the same labelled items as the engine (held-out and c8). |
+| `retrieval_pool.py` | `export`: pools the top 20 of keyword-only, meaning-only and hybrid retrieval into a blind relevance sheet (`real/retrieval/`). `score`: P@5, P@10, P@20, pooled recall@20 and nDCG@20 from the committed labels. |
+| `llm_configs.py` | Real calls: two LLM configurations explain the same findings; kept, rejected and failed answers, latency, tokens. Uses provider quota. |
+| `profile_dataset.py` | Filings, sizes, statements, lengths, repeated sentences, missing values, label coverage, processing and run times, recorded AI usage. |
+| `list_errors.py` | Every wrong item with its gold label, the engine's route and the annotator's note (`results/errors.md`), from committed files only. |
 
 Run every script from the repository root with the backend environment, for example
 `backend\.venv\Scripts\python evaluation\score_pairs.py starbucks`. They read the database the API uses and never
