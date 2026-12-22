@@ -20,15 +20,16 @@ PRED = {"stable": "same", "potential_contradiction": "contradiction", "material_
         "numerical_inconsistency": "numerical_inconsistency", "not_comparable": "not_comparable", "insufficient_evidence": "insufficient"}
 
 
-def level_changes(numeric: dict) -> list[float]:
+def level_changes(numeric: dict) -> list[dict]:
     """Relative changes of level figures paired across periods (the input to the change threshold)."""
     out = []
     for p in (numeric or {}).get("pairs", []):
         e = p.get("earlier") or {}
         if p.get("relation") == "change" and (e.get("role") or "level") == "level":
-            rc = (p.get("comparison") or {}).get("relative_change")
-            if rc is not None:
-                out.append(rc)
+            cmp = p  # NumberPair.as_dict spreads the comparison fields into the pair
+            if cmp.get("relative_change") is not None or cmp.get("difference") is not None:
+                out.append({"relative_change": cmp.get("relative_change"), "difference": cmp.get("difference"),
+                            "unit_kind": e.get("unit_kind"), "within_tolerance": cmp.get("within_tolerance")})
     return out
 
 
@@ -60,9 +61,20 @@ def main(name: str, run_ids: list[int]) -> None:
                     a, b = side(ca, c.earlier_fiscal_year), side(cb, c.later_fiscal_year)
                     iid = item_id("pair", inv.topic_key, a["key"], b["key"])
                     sheet.append({"id": iid, "type": "pair", "topic": inv.topic_key, "a": a, "b": b})
-                    pred = PRED[f.category] if f is not None else PRED["stable"]
+                    sem = c.semantic or {}
+                    surfaced_via = None
+                    if f is not None:
+                        pred = PRED[f.category]
+                    elif c.outcome == "stable":
+                        pred = PRED["stable"]
+                    else:
+                        # Decided as a finding but stored inside another one: attached as context to the XBRL finding for
+                        # the same figure, or folded into a duplicate with the same fingerprint. Without an NLI score the
+                        # recorded rules-only category is the decision itself.
+                        pred = PRED.get(sem.get("rules_only_category") or "stable", "same")
+                        surfaced_via = "attached_to_xbrl_finding" if "attached to XBRL finding" in (c.outcome_reason or "") else "merged_into_duplicate"
                     preds.append({"id": iid, "run_id": rid, "comparison_id": c.id, "kind": c.kind, "outcome": c.outcome, "pred": pred,
-                                  "category": f.category if f else None, "reason": c.outcome_reason, "alignment_score": c.alignment_score,
+                                  "category": f.category if f else None, "surfaced_via": surfaced_via, "reason": c.outcome_reason, "alignment_score": c.alignment_score,
                                   "temporal_relation": c.temporal_relation, "rules_only_category": (c.semantic or {}).get("rules_only_category"),
                                   "nli": (c.semantic or {}).get("nli"), "level_changes": level_changes(c.numeric), "a_key": a["key"], "b_key": b["key"]})
                 else:
