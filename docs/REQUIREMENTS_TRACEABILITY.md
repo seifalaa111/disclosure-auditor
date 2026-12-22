@@ -135,7 +135,7 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | R-SECU-01 | Env secrets, input validation, secure logging, API protection, timeouts, rate limit, sanitization, prompt-injection defenses, LLM output validation | 5-14 | backend | DONE | Tests + audit | Env-only secrets, redacted logs, settings API reports only whether secrets are configured, optional bearer token, 127.0.0.1 bind, CORS to the dev origin, identity-based rate limits with trusted-proxy handling (R-RATE-01), idempotent reviews, request validation, LIKE-escaped search, escaped HTML report with CSP, LLM data blocks (engine wording too, prompt p3) and output validation. Phase 14 audit: gitleaks, bandit, npm audit clean or explained; starlette advisories recorded and not upgraded by owner decision (docs/FINAL_TECHNICAL_AUDIT.md, Security PARTIAL for that reason) |
 | R-SECU-02 | Never assert fraud | 1-11 | copy, engine | DONE | Copy review | Engine titles and explanations, LLM validation (direct, hedged and new accusation forms rejected; `test_audit_findings.py`) and report disclaimer checked by tests; a grep over frontend/src finds no accusation wording; short labels keep "Potential" and "candidate" |
 | R-AUD-01 | FINAL_TECHNICAL_AUDIT.md matrix with 20 areas | 14 | docs | DONE | Doc | docs/FINAL_TECHNICAL_AUDIT.md: 20 areas (18 PASS, 2 PARTIAL with root cause: contradiction logic, no real contradictions in the labelled data; security, dependency advisories by owner decision), 13 independent findings fixed with regression tests, fresh-clone run |
-| R-DEL-01 | README, setup, .env.example, migrations, test instructions, demo workflow, eval report, audit, limitations | 15 | repo | DONE | Fresh-setup run | README (setup from the lock file, ports, models, tests, demo, evaluation, docs); a fresh clone set up from it on ports 8030 and 5190 passed app-e2e, app-search, app-flows and app-a11y (docs/FINAL_TECHNICAL_AUDIT.md, Fresh clone) |
+| R-DEL-01 | README, setup, .env.example, migrations, test instructions, demo workflow, eval report, audit, limitations | 15 | repo | DONE | Fresh-setup run | README (setup from the lock file, ports, models, tests, demo, evaluation, docs); a fresh clone (e0cc838) set up with those steps on ports 8030 and 5190 passed app-e2e, app-search, app-flows and app-a11y; app-demo 10 of 10 (docs/FINAL_TECHNICAL_AUDIT.md, Fresh clone) |
 
 ## Definition of Done (MEP 19)
 
@@ -157,6 +157,6 @@ Reviewed at the end of every phase. Verification column names the test, script o
 | 14 | Edge cases tested | R-TST-04 | DONE (docs/TESTING.md, critical edge cases; 211 unit tests) |
 | 15 | Evaluation produces measurable results | R-EVL-01..02 | DONE (Phase 13, docs/EVALUATION_REPORT.md) |
 | 16 | Independent audit done | R-AUD-01 | DONE (docs/FINAL_TECHNICAL_AUDIT.md) |
-| 17 | Reproducible setup | R-DEL-01 | DONE (fresh clone from the README) |
+| 17 | Reproducible setup | R-DEL-01 | DONE (fresh clone set up with the README's steps) |
 | 18 | Limitations documented | R-DEL-01 | DONE (FINAL_TECHNICAL_AUDIT.md, Remaining limitations; EVALUATION_REPORT.md section 9; MODEL_CARD.md) |
 

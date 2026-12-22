@@ -11,12 +11,14 @@ FAIL (incorrect or broken), NOT IMPLEMENTED (missing).
 1. An independent review. A separate agent with read-only tools (Read, Grep, Glob; `.claude/agents/code-auditor.md`)
    was given the spec's section 18 questions and no access to earlier conclusions. It reported 13 findings. Each was
    checked against the code before anything was changed, and each fix has a regression test that runs the auditor's
-   trigger and fails on the code before the fix (`backend/tests/unit/test_audit_findings.py`; the triggers were also
-   run against the 01cea18 code, extracted with `git archive`, and every one reproduced there).
+   trigger (`backend/tests/unit/test_audit_findings.py`). The seven engine triggers (segment, pairing, dated event,
+   remediated weakness, idiom, repayment, scale) were also run against the 01cea18 code, extracted with `git archive`,
+   and each reproduced the wrong decision there; the other tests cover functions the fixes added.
 2. Every test layer was rerun after the fixes: unit tests on SQLite and PostgreSQL, live SEC, live AI, the SYNTHETIC
    set, the browser scripts, and the evaluated investigations were re-run and rescored.
 3. Static scans: bandit, pip-audit, npm audit, gitleaks over the whole history.
-4. A fresh clone set up from the README alone, on other ports, with an empty database and an empty model cache.
+4. A fresh clone set up with the steps the README documents, on other ports, with an empty database and an empty
+   model cache.
 
 ## Audit matrix
 
@@ -95,8 +97,9 @@ figures in `EVALUATION_REPORT.md` section 2 are unchanged and remain the ones to
 
 ## Fresh clone
 
-The repository was cloned into an empty folder and set up from the README only, on other ports so the development
-instance kept running: `py -3.12 -m venv .venv`, `pip install -r requirements.lock` (5 min 21 s), `npm install`
+The repository was cloned into an empty folder (at e0cc838; the commit after it changes one regex and one CSS
+breakpoint and rewrites the README with these same steps) and set up on other ports so the development instance kept
+running: `py -3.12 -m venv .venv`, `pip install -r requirements.lock` (5 min 21 s), `npm install`
 (20 s), `.env` from `.env.example` with `API_PORT=8030`, `CORS_ORIGINS=http://127.0.0.1:5190`, the generic
 User-Agent and no AI keys, `alembic upgrade head` (3 s), the API with an empty model cache, and Vite with
 `WEB_PORT=5190 API_PORT=8030`.
@@ -107,6 +110,7 @@ User-Agent and no AI keys, `alembic upgrade head` (3 s), the API with an empty m
 | app-e2e on Microsoft (CIK 0000789019), empty database | all 15 checks passed in 161 s, including fetching and processing 3 real 10-K filings and the MiniLM download (88 MB) |
 | NLI model from an empty cache | downloaded and scored in 111 s (contradiction 0.999 on a test pair); it loads on first use, and none of the clone's 106 text pairs needed it |
 | app-search, app-flows, app-a11y | 4 of 4, 13 of 13, 25 of 25 (after making two scripts independent of which company is stored) |
+| app-demo (development instance, c10 engine) | 10 of 10: verified quotes, an abstention with its reason, a 20-F filer refused with 409 |
 
 ## Remaining limitations
 

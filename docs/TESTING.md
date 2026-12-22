@@ -123,8 +123,8 @@ Latest full rerun, 2026-12-22, after the Phase 14 audit fixes (the dated history
 | Live SEC, SQLite | `-m "live and not ai_live"`: 13 passed, 115.22 s (the fourteenth live test also carries `ai_live` and runs with the next row) |
 | Live AI | `-m ai_live`, prompt p3: 9 passed, 1 skipped, 117.92 s |
 | SYNTHETIC set (`evaluation/run_synthetic.py`) | 40 cases: rules only 0.55, NLI assisted 0.675 (unchanged by the fixes) |
-| Browser scripts | On the development instance: app-progress 2 of 2, app-ai 3 of 3, app-shots without console errors. On the fresh clone: app-e2e 15 of 15, app-search 4 of 4, app-flows 13 of 13, app-a11y 25 of 25 |
-| Fresh clone | Set up from the README on ports 8030 and 5190 with an empty database and model cache; see `docs/FINAL_TECHNICAL_AUDIT.md` |
+| Browser scripts | On the fresh clone: app-e2e 15 of 15, app-search 4 of 4, app-flows 13 of 13, app-a11y 25 of 25. On the development instance with the c10 engine: app-demo 10 of 10, app-shots without console errors. Last run in Phase 13 on c8: app-progress 2 of 2, app-ai 3 of 3 (the p3 prompt is covered by the live AI row) |
+| Fresh clone | Set up with the README's steps on ports 8030 and 5190 with an empty database and model cache; see `docs/FINAL_TECHNICAL_AUDIT.md` |
 
 The audit regressions are in `tests/unit/test_audit_findings.py`; each one runs a trigger from the independent review
 and failed on the code before its fix.
