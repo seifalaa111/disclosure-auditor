@@ -129,7 +129,7 @@ def number_period(text: str, number_start: int, mentions: list[tuple[int, int, T
     return default
 
 
-YEAR_LIST_RE = re.compile(r"\b(?:for|in|during|of|as of)\s+((?:19|20)\d\d(?:\s*,\s*(?:and\s+)?(?:19|20)\d\d|\s+and\s+(?:19|20)\d\d)+)\b", re.I)
+YEAR_LIST_RE = re.compile(r"\b(?:for|in|during|of|as of)\s+(?:the\s+)?(?:fiscal\s+)?(?:years?\s+)?((?:19|20)\d\d(?:\s*,\s*(?:and\s+)?(?:19|20)\d\d|\s+and\s+(?:19|20)\d\d)+)\b", re.I)
 DATE_LIST_RE = re.compile(rf"(({MONTH_ALT})\s+\d{{1,2}},?\s+(?:19|20)\d\d(?:\s*,\s*(?:and\s+)?|\s+and\s+)){{1,}}({MONTH_ALT})\s+\d{{1,2}},?\s+(?:19|20)\d\d", re.I)
 BOTH_RE = re.compile(r"^\s*(?:for|in)\s+(?:both|each of)\s+(?:fiscal\s+)?(19|20)\d\d", re.I)
 

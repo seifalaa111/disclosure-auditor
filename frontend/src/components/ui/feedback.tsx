@@ -94,7 +94,7 @@ export function ErrorPanel({ error, onRetry, what = "This could not be loaded" }
             </button>
           )}
           {open && e && (
-            <pre className="ident mt-1 overflow-x-auto whitespace-pre-wrap rounded-[2px] bg-paper-2 p-2 text-ink-600">
+            <pre className="code mt-1 overflow-x-auto whitespace-pre-wrap rounded-[2px] bg-paper-2 p-2 text-ink-600">
               HTTP {e.status} {e.code}
               {Object.keys(e.details).length ? "\n" + JSON.stringify(e.details, null, 2) : ""}
             </pre>

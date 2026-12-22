@@ -105,6 +105,23 @@ export interface Claim {
   [k: string]: unknown;
 }
 
+export interface TableCell { raw: string; value: number | null; col: number; header: string | null; period_label: string | null; negative: boolean; percent: boolean; nil_dash: boolean }
+export interface TableRow { row_index: number; label: string; cells: TableCell[]; start?: number; end?: number }
+export interface FinancialTable {
+  id: number;
+  ordinal: number;
+  section_id: number | null;
+  start_offset: number;
+  end_offset: number;
+  caption: string | null;
+  unit_text: string | null;
+  scale: number;
+  currency: string | null;
+  column_headers: { col: number; text: string }[];
+  rows: TableRow[];
+  footnotes: string[];
+}
+
 export interface Fact {
   id: number;
   source: string;
@@ -198,6 +215,10 @@ export interface FindingSummary {
   fingerprint: string;
   main_reason: string | null;
   numeric_headline: NumericHeadline | null;
+  /** Which filings hold the statement: both (a comparison), earlier_only (not repeated), later_only (new). */
+  sides?: "both" | "earlier_only" | "later_only" | "none";
+  /** Matching key for one subject across year pairs. */
+  subject_key?: string;
   llm_status: string | null;
   created_at: string;
 }

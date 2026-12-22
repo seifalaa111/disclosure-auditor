@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..logging_setup import log
+from ..claims.extractor import EXTRACTOR_VERSION
 from ..models import Claim, ClaimEmbedding, Filing
 from .embeddings import EmbeddingUnavailable, claim_text, embed, model_name, to_blob
 
@@ -15,7 +16,7 @@ logger = logging.getLogger(__name__)
 
 def index_filing_claims(session: Session, filing: Filing, *, force: bool = False) -> dict:
     name = model_name()
-    claims = list(session.scalars(select(Claim).where(Claim.filing_id == filing.id)))
+    claims = list(session.scalars(select(Claim).where(Claim.filing_id == filing.id, Claim.pipeline_version == EXTRACTOR_VERSION)))
     if not claims:
         return {"indexed": 0, "claims": 0}
     have = {

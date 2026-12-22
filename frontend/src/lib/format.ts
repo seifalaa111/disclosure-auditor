@@ -63,6 +63,15 @@ export function date(d: string | null | undefined): string {
   return d.slice(0, 10);
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** 24 Sep 2022: for reading in prose and headings. Tables keep ISO dates, which sort and scan. */
+export function longDate(d: string | null | undefined): string {
+  if (!d || !/^\d{4}-\d{2}-\d{2}/.test(d)) return d ?? "n/a";
+  const [y, m, day] = d.slice(0, 10).split("-").map(Number);
+  return `${day} ${MONTHS[m - 1]} ${y}`;
+}
+
 export function dateTime(d: string | null | undefined): string {
   if (!d) return "n/a";
   const x = parse(d);

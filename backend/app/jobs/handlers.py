@@ -1,6 +1,8 @@
 """Job handlers. Each handler receives (session, job) and returns a result dict."""
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from sqlalchemy.orm import Session
 
 from ..models import Company, Filing, IngestionJob
@@ -78,6 +80,11 @@ def process_filing(session: Session, job: IngestionJob) -> dict:
         stage_hook = POST_PROCESS_HOOKS
         for hook in stage_hook:
             report.update(hook(session, filing, doc, force=bool(job.payload.get("force"))))
+        # process_document returns early for a document already parsed with this pipeline version (a re-process for a
+        # newer claim extractor): the filing still ends "processed", or it would stay "processing" for good.
+        filing.status, filing.status_detail, filing.last_error = "processed", None, None
+        if filing.processed_at is None:
+            filing.processed_at = datetime.now(timezone.utc)
         session.commit()
     except Exception as exc:
         session.rollback()

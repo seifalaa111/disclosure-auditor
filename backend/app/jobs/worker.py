@@ -69,6 +69,9 @@ class Worker:
             n = queue.recover_interrupted(s)
             if n:
                 log(logger, logging.WARNING, "re-queued interrupted jobs", count=n)
+            from .upgrade import requeue_stale
+
+            requeue_stale(s)
         self._thread = threading.Thread(target=self._loop, name="job-worker", daemon=True)
         self._thread.start()
 

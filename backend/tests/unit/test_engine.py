@@ -411,3 +411,39 @@ def test_discard_partial_removes_failed_run_rows_but_review_history_stays_append
         session.query(ReviewEvent).filter_by(finding_id=g.id).delete()
         session.commit()
     session.rollback()
+
+
+def test_claims_of_an_older_extractor_are_never_mixed_into_a_run(session, monkeypatch):
+    """After an extractor upgrade a filing must be re-processed: old claims stay (earlier findings cite them) but runs,
+    search and indexing read only the current version, and readiness reports the filing as not processed."""
+    from app.jobs.upgrade import requeue_stale, stale_filing_ids
+    from app.engine.run import RunContext
+    from app.models import IngestionJob
+
+    monkeypatch.setattr(hybrid, "embed", lambda texts: np.vstack([vec(0, 1)] * len(texts)))
+    co = Company(cik="0000000045", name="Upgrade Co")
+    session.add(co)
+    session.flush()
+    a = _filing(session, co, "0000000045-23-000001", 2023, date(2023, 11, 3), E23, [("Net sales increased due to higher volume.", vec(0, 1))])
+    b = _filing(session, co, "0000000045-24-000001", 2024, date(2024, 11, 1), E24, [("Net sales decreased due to lower volume.", vec(0, 1))])
+    a.status = b.status = "processed"
+    session.commit()
+    assert stale_filing_ids(session) & {a.id, b.id} == set()
+    session.query(Claim).filter(Claim.filing_id == a.id).update({Claim.pipeline_version: "c0"})
+    session.commit()
+    assert stale_filing_ids(session, [a.id, b.id]) == {a.id}
+    inv = Investigation(company_id=co.id, title="Upgrade", topic_key="debt", fiscal_year_from=2023, fiscal_year_to=2024,
+                        filing_ids=[a.id, b.id], config={"use_nli": False})
+    session.add(inv)
+    session.commit()
+    run = start_run(session, inv)
+    rc = RunContext(session, run)
+    assert rc.claims_of(a) == [] and len(rc.claims_of(b)) == 1
+    hits_a, _ = hybrid.search_filing(session, a, query="net sales", match='"net" OR "sales"', k=5)
+    hits_b, _ = hybrid.search_filing(session, b, query="net sales", match='"net" OR "sales"', k=5)
+    assert hits_a == [] and len(hits_b) == 1
+    assert requeue_stale(session) == 1
+    assert session.get(Filing, a.id).status == "queued"
+    job = session.query(IngestionJob).filter_by(kind="process_filing", filing_id=a.id).one()
+    assert job.status == "queued" and job.payload["filing_id"] == a.id
+    assert requeue_stale(session) == 0  # not processed yet, so no longer "processed": nothing new is queued

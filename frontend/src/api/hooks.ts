@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { del, get, newIdempotencyKey, post, put, qs } from "./client";
 import type {
-  AiStatus, Claim, Company, Dashboard, Evidence, Fact, Filing, FindingDetail, FindingSummary, Health, Investigation,
+  AiStatus, Claim, Company, Dashboard, Evidence, Fact, Filing, FinancialTable, FindingDetail, FindingSummary, Health, Investigation,
   InvestigationCreate, Job, LedgerItem, LlmResult, Page, ReviewEvent, ReviewResult, ReviewStatus, Run, SearchHit, Section,
   SettingsResponse, Topic, UsageRow,
 } from "./types";
@@ -38,6 +38,8 @@ export const useCompanyFilings = (cik: string, forms = "10-K") =>
 
 export const useFilings = (p: Record<string, string | number | undefined>) =>
   useQuery({ queryKey: ["filings", p], queryFn: () => get<Page<Filing>>(`/filings${qs(p)}`), placeholderData: keepPreviousData });
+export const useTables = (acc: string, page: number, enabled = true) =>
+  useQuery({ queryKey: ["tables", acc, page], queryFn: () => get<Page<FinancialTable>>(`/filings/${acc}/tables${qs({ page, page_size: 200 })}`), enabled, placeholderData: keepPreviousData });
 export const useFiling = (acc: string) => useQuery({ queryKey: ["filing", acc], queryFn: () => get<Filing>(`/filings/${acc}`) });
 export const useSections = (acc: string) => useQuery({ queryKey: ["sections", acc], queryFn: () => get<{ items: Section[] }>(`/filings/${acc}/sections`) });
 export const useSection = (id: number | null) =>

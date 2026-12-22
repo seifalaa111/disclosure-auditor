@@ -12,5 +12,19 @@ export default defineConfig({
     proxy: { "/api": { target: "http://127.0.0.1:8020", changeOrigin: false } },
   },
   preview: { host: "127.0.0.1", port: 5180, strictPort: true, proxy: { "/api": "http://127.0.0.1:8020" } },
-  build: { sourcemap: true },
+  build: {
+    sourcemap: true,
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than the app: their own chunks cache across releases and keep the entry small.
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 30 },
+            { name: "router-query", test: /node_modules[\\/](react-router|@tanstack)[\\/]/, priority: 20 },
+            { name: "ui", test: /node_modules[\\/](@radix-ui|@floating-ui|lucide-react)[\\/]/, priority: 10 },
+          ],
+        },
+      },
+    },
+  },
 });

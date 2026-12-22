@@ -9,8 +9,8 @@ export function GlyphMark({ glyph, color, size = 10 }: { glyph: Glyph; color: st
   switch (glyph) {
     case "diamond":
       return <svg {...common}><path d="M5 0.6 9.4 5 5 9.4 0.6 5Z" fill={color} /></svg>;
-    case "triangle":
-      return <svg {...common}><path d="M5 0.8 9.5 9H0.5Z" fill={color} /></svg>;
+    case "disc":
+      return <svg {...common}><circle cx="5" cy="5" r="4.2" fill={color} /></svg>;
     case "square":
       return <svg {...common}><rect x="1" y="1" width="8" height="8" fill={color} /></svg>;
     case "hollow-square":

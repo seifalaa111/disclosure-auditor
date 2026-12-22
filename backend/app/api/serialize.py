@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..engine.naming import group_key
 from ..engine.classifier import CATEGORY_LABELS
 from ..models import Company, Filing, Finding, FindingEvidence, Investigation, InvestigationRun, ReviewEvent
 from ..review.service import STATUS_LABELS
@@ -63,6 +64,12 @@ def _headline(nc: dict) -> dict:
     return h
 
 
+def _sides(f: Finding) -> str:
+    e = f.earlier_claim_id is not None or f.earlier_fact_id is not None
+    later = f.later_claim_id is not None or f.later_fact_id is not None
+    return "both" if e and later else "earlier_only" if e else "later_only" if later else "none"
+
+
 def finding_summary(f: Finding) -> dict:
     """List row: everything the ledger shows, without evidence bodies."""
     nc = f.numeric_comparison or {}
@@ -75,6 +82,10 @@ def finding_summary(f: Finding) -> dict:
         "status": f.status, "status_label": STATUS_LABELS.get(f.status, f.status), "fingerprint": f.fingerprint,
         "main_reason": next((r.get("text") for r in (f.contextual_reasons or []) if r.get("text")), None),
         "numeric_headline": _headline(nc) if nc else None,
+        # Which filings hold the statement: both (a comparison), earlier_only (not repeated), later_only (new).
+        "sides": _sides(f),
+        # One subject across year pairs ("Commercial Paper" FY22-23 and "commercial paper" FY23-24 are one line).
+        "subject_key": group_key(f.subject),
         "llm_status": (f.llm or {}).get("status"),
         "created_at": f.created_at,
     }

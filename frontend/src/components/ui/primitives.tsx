@@ -38,7 +38,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     <button
       ref={ref}
       className={cx(
-        "inline-flex items-center rounded-[4px] whitespace-nowrap transition-colors duration-[120ms] disabled:opacity-55 select-none",
+        "inline-flex items-center rounded-[6px] whitespace-nowrap transition-colors duration-[120ms] disabled:opacity-55 select-none",
         VARIANT[variant],
         SIZE[size],
         className,
@@ -74,16 +74,19 @@ export function Tip({ content, children, side = "top" }: { content: ReactNode; c
 
 export const TooltipProvider = RTooltip.Provider;
 
-export function Tabs({ value, onValueChange, tabs, children, className }: {
+export function Tabs({ value, onValueChange, tabs, children, className, extra }: {
   value: string;
   onValueChange: (v: string) => void;
   tabs: { value: string; label: ReactNode; count?: number }[];
   children: ReactNode;
   className?: string;
+  /** Controls that apply to every tab, placed at the right end of the tab row. */
+  extra?: ReactNode;
 }) {
   return (
     <RTabs.Root value={value} onValueChange={onValueChange} className={className}>
-      <RTabs.List className="flex gap-1 border-b border-rule-strong" aria-label="Sections">
+      <div className="flex flex-wrap items-center gap-x-4 border-b border-rule-strong">
+      <RTabs.List className="flex gap-1" aria-label="Sections">
         {tabs.map((t) => (
           <RTabs.Trigger
             key={t.value}
@@ -95,6 +98,8 @@ export function Tabs({ value, onValueChange, tabs, children, className }: {
           </RTabs.Trigger>
         ))}
       </RTabs.List>
+      {extra && <div className="ml-auto py-1.5">{extra}</div>}
+      </div>
       {children}
     </RTabs.Root>
   );
@@ -190,4 +195,4 @@ export function Field({ label, help, error, children, htmlFor }: { label: string
 }
 
 export const inputCls =
-  "h-8 rounded-[4px] border border-rule-strong bg-sheet px-2.5 text-[13.5px] text-ink-950 placeholder:text-ink-300 hover:border-ink-500 focus:border-v600 focus:outline-none";
+  "h-8 rounded-[4px] border border-rule-strong bg-sheet px-2.5 text-[13.5px] text-ink-950 placeholder:text-ink-500 hover:border-ink-500 focus:border-v600 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-v600";

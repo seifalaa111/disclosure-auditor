@@ -10,6 +10,8 @@ import { int } from "../lib/format";
 const PROVIDERS = ["none", "gemini", "groq", "openrouter", "mistral", "ollama", "anthropic"];
 const PROVIDER_LABEL: Record<string, string> = { none: "None (rules-based only)", gemini: "Google Gemini", groq: "Groq", openrouter: "OpenRouter", mistral: "Mistral", ollama: "Ollama (local)", anthropic: "Anthropic" };
 
+const TASK: Record<string, string> = { explain_finding: "Finding explanation" };
+
 type Draft = Record<string, string | boolean>;
 
 function toDraft(items: SettingItem[]): Draft {
@@ -32,13 +34,20 @@ function fromDraft(key: string, v: string | boolean, orig: unknown): unknown {
 
 function Section({ id, title, sub, children }: { id: string; title: string; sub?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-16 border-b border-rule py-6 last:border-0">
-      <h2 className="text-h2 font-semibold">{title}</h2>
-      {sub && <p className="m-0 mt-1 max-w-[760px] text-ink-600">{sub}</p>}
-      <div className="mt-4">{children}</div>
+    <section id={id} aria-labelledby={`${id}-h`} className="panel scroll-mt-6 px-6 py-6 max-md:px-4">
+      <h2 id={`${id}-h`} className="text-[16px] font-semibold text-ink-950">{title}</h2>
+      {sub && <p className="m-0 mt-1 max-w-[760px] text-[13.5px] text-ink-600">{sub}</p>}
+      <div className="mt-5">{children}</div>
     </section>
   );
 }
+
+const NAV = [
+  { id: "ai", label: "AI explanations" },
+  { id: "usage", label: "Usage and cost" },
+  { id: "thresholds", label: "Thresholds" },
+  { id: "sec", label: "SEC access and models" },
+];
 
 export function SettingsPage() {
   const s = useSettings();
@@ -95,12 +104,18 @@ export function SettingsPage() {
           </>
         }
       />
-      <div className="px-6 max-md:px-4">
-        {save.isError && <div className="pt-4"><ErrorPanel error={save.error} what="Nothing was saved" /></div>}
-        {s.isError ? <div className="py-6"><ErrorPanel error={s.error} onRetry={() => s.refetch()} /></div> : s.isPending ? <div className="py-6"><SkeletonRows rows={8} cols={2} /></div> : (
+      <div className="grid items-start gap-6 px-8 pb-12 max-md:px-4 lg:grid-cols-[180px_minmax(0,1fr)]">
+        <nav aria-label="Settings sections" className="lg:sticky lg:top-6 max-lg:hidden">
+          <ol className="m-0 flex list-none flex-col gap-0.5 p-0">
+            {NAV.map((n) => <li key={n.id}><a href={`#${n.id}`} className="block rounded-[6px] px-2.5 py-1.5 text-[13.5px] text-ink-700 no-underline hover:bg-paper-2 hover:text-ink-950">{n.label}</a></li>)}
+          </ol>
+        </nav>
+        <div className="flex min-w-0 flex-col gap-5">
+        {save.isError && <ErrorPanel error={save.error} what="Nothing was saved" />}
+        {s.isError ? <ErrorPanel error={s.error} onRetry={() => s.refetch()} /> : s.isPending ? <SkeletonRows rows={8} cols={2} /> : (
           <>
             <Section id="ai" title="AI explanations" sub="Optional and advisory. A language model drafts a plain-language summary from verified passages; it never changes a finding's category, evidence or review status. Extraction, comparison and categorisation never use a model.">
-              <div className="mb-4 rounded-[6px] border border-rule bg-sheet px-4 py-3">
+              <div className="mb-5 rounded-[6px] border border-rule bg-paper-2 px-4 py-3" role="status">
                 {ai.data && (
                   <p className="m-0 flex flex-wrap items-center gap-2">
                     {ai.data.provider === "none" ? <CircleSlash size={16} className="text-ink-500" aria-hidden /> : ai.data.available ? <CheckCircle2 size={16} className="text-ok" aria-hidden /> : <AlertTriangle size={16} className="text-warn" aria-hidden />}
@@ -111,14 +126,14 @@ export function SettingsPage() {
                   </p>
                 )}
                 {ai.data && ai.data.provider !== "none" && (
-                  <p className="m-0 mt-1.5 text-small text-ink-600">Strong tier (potential contradictions, numerical inconsistencies): <span className="ident">{ai.data.models.strong.join(", ")}</span>. Other categories: <span className="ident">{ai.data.models.cheap.join(", ")}</span>.</p>
+                  <p className="m-0 mt-1.5 text-small text-ink-600">Strong tier (potential contradictions, numerical inconsistencies): <span className="code">{ai.data.models.strong.join(", ")}</span>. Other categories: <span className="code">{ai.data.models.cheap.join(", ")}</span>.</p>
                 )}
               </div>
               <div className="grid max-w-[900px] gap-4 sm:grid-cols-2">
                 <Select label="Provider" value={String(draft.llm_provider ?? "")} placeholder="Choose" onChange={(v) => set("llm_provider", v || "none")} options={PROVIDERS.map((p) => ({ value: p, label: PROVIDER_LABEL[p] }))} />
                 <Select label="Fallback provider" value={String(draft.llm_fallback_provider ?? "")} placeholder="Choose" onChange={(v) => set("llm_fallback_provider", v || "none")} options={PROVIDERS.map((p) => ({ value: p, label: PROVIDER_LABEL[p] }))} />
-                {text("llm_model_strong", "Strong model chain", "Comma-separated, tried in order. Empty uses the provider's default chain.", "ident")}
-                {text("llm_model_cheap", "Standard model chain", "Comma-separated. Empty uses the provider's default chain.", "ident")}
+                {text("llm_model_strong", "Strong model chain", "Comma-separated, tried in order. Empty uses the provider's default chain.", "code")}
+                {text("llm_model_cheap", "Standard model chain", "Comma-separated. Empty uses the provider's default chain.", "code")}
                 <Select label="Reasoning effort" value={String(draft.llm_reasoning ?? "")} placeholder="Choose" onChange={(v) => set("llm_reasoning", v || "low")} options={["low", "medium", "high", "provider_default"].map((v) => ({ value: v, label: v.replace("_", " ") }))} />
                 <Select label="Billing" value={String(draft.llm_billing ?? "")} placeholder="Choose" onChange={(v) => set("llm_billing", v || "free")} options={[{ value: "free", label: "Free tier (cost recorded as 0)" }, { value: "paid", label: "Paid (estimate from published prices)" }]} />
                 {text("llm_deadline_s", "Time limit per explanation (seconds)", undefined, "num w-28")}
@@ -130,9 +145,9 @@ export function SettingsPage() {
                   <span><span className="block font-semibold">Explain findings automatically after each run</span><span className="block text-small text-ink-600">Uses quota for every finding. Off, explanations are drafted only when an analyst asks.</span></span>
                 </label>
               </div>
-              <h3 className="mb-2 mt-6 text-h3 font-semibold">Provider credentials</h3>
+              <h3 className="mb-1 mt-7 text-[14px] font-semibold">Provider credentials</h3>
               <p className="m-0 mb-2 text-small text-ink-600">Keys are read from the server's environment (.env) and are never shown, stored by this page or sent to the browser; only whether one is configured.</p>
-              <div className="overflow-x-auto rounded-[2px] border border-rule">
+              <div className="overflow-x-auto rounded-[6px] border border-rule">
                 <table className="ledger">
                   <thead><tr><th>Provider</th><th>Key</th><th>Verified</th><th>Data use</th></tr></thead>
                   <tbody>
@@ -151,27 +166,17 @@ export function SettingsPage() {
 
             <Section id="usage" title="Usage and cost" sub="Token counts as reported by each provider. Cost is an estimate from published per-token prices, not a bill; free-tier calls are recorded at zero.">
               {usage.isPending ? <SkeletonRows rows={2} cols={6} /> : usage.data && usage.data.items.length ? (
-                <div className="overflow-x-auto rounded-[2px] border border-rule">
+                <div className="overflow-x-auto rounded-[6px] border border-rule">
                   <table className="ledger">
                     <thead><tr><th>Model</th><th>Task</th><th className="r">Calls</th><th className="r">Succeeded</th><th className="r">Input tokens</th><th className="r">Output tokens</th><th className="r">Estimated cost</th></tr></thead>
                     <tbody>
                       {usage.data.items.map((u, i) => (
-                        <tr key={i}><td className="ident">{u.model}</td><td className="text-small">{u.task}</td><td className="r">{int(u.calls)}</td><td className="r">{int(u.succeeded)}</td><td className="r">{int(u.input_tokens)}</td><td className="r">{int(u.output_tokens)}</td><td className="r">${u.cost_usd_estimate.toFixed(4)}</td></tr>
+                        <tr key={i}><td className="code">{u.model}</td><td className="text-small">{TASK[u.task] ?? u.task}</td><td className="r">{int(u.calls)}</td><td className="r">{int(u.succeeded)}</td><td className="r">{int(u.input_tokens)}</td><td className="r">{int(u.output_tokens)}</td><td className="r">{u.cost_usd_estimate === 0 ? "None (free tier)" : `$${u.cost_usd_estimate.toFixed(4)}`}</td></tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
               ) : <p className="m-0 text-ink-500">No AI calls yet.</p>}
-            </Section>
-
-            <Section id="sec" title="SEC access" sub="Requests to SEC EDGAR are throttled and identify the operator with a User-Agent, as SEC asks of automated clients.">
-              <dl className="m-0 grid max-w-[640px] grid-cols-[200px_1fr] gap-y-2 text-[13.5px]">
-                <dt className="text-ink-500">User-Agent</dt>
-                <dd className="m-0">{fixed?.sec_user_agent_is_default ? <span className="inline-flex items-center gap-1.5 text-warn"><AlertTriangle size={14} aria-hidden /> Generic default in use. Set SEC_USER_AGENT in .env to your organisation and contact address.</span> : <span className="text-ok">Custom value set</span>}</dd>
-                <dt className="text-ink-500">Request rate</dt><dd className="num m-0">At most {fixed?.sec_max_rps} per second</dd>
-                <dt className="text-ink-500">Embedding model</dt><dd className="ident m-0">{fixed?.embedding_model}</dd>
-                <dt className="text-ink-500">NLI model</dt><dd className="ident m-0">{fixed?.nli_model}</dd>
-              </dl>
             </Section>
 
             <Section id="thresholds" title="Thresholds" sub="Defaults for new investigations. An investigation's own options take precedence.">
@@ -184,8 +189,19 @@ export function SettingsPage() {
                 </label>
               </div>
             </Section>
+            <Section id="sec" title="SEC access and models" sub="Requests to SEC EDGAR are throttled and identify the operator with a User-Agent, as SEC asks of automated clients.">
+              <dl className="m-0 grid max-w-[640px] grid-cols-[200px_1fr] gap-y-2 text-[13.5px]">
+                <dt className="text-ink-500">User-Agent</dt>
+                <dd className="m-0">{fixed?.sec_user_agent_is_default ? <span className="inline-flex items-center gap-1.5 text-warn"><AlertTriangle size={14} aria-hidden /> Generic default in use. Set SEC_USER_AGENT in .env to your organisation and contact address.</span> : <span className="text-ok">Custom value set</span>}</dd>
+                <dt className="text-ink-500">Request rate</dt><dd className="num m-0">At most {fixed?.sec_max_rps} per second</dd>
+                <dt className="text-ink-500">Embedding model</dt><dd className="code m-0">{fixed?.embedding_model}</dd>
+                <dt className="text-ink-500">NLI model</dt><dd className="code m-0">{fixed?.nli_model}</dd>
+              </dl>
+            </Section>
+
           </>
         )}
+        </div>
       </div>
     </>
   );

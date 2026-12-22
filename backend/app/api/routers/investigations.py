@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from ...jobs.upgrade import stale_filing_ids
 from ... import settings_store
 from ...engine import classifier as C
 from ...engine.run import start_run
@@ -104,7 +105,8 @@ def _investigation_detail(session: Session, inv: Investigation) -> dict:
     d = S.investigation(inv, latest, session.get(Company, inv.company_id), _current_run(session, inv.id))
     filings = _comparison_filings(session, inv)
     d["filings"] = [S.filing(f) for f in filings]
-    d["unprocessed"] = [f.accession_number for f in filings if f.status != "processed"]
+    stale = stale_filing_ids(session, [f.id for f in filings])
+    d["unprocessed"] = [f.accession_number for f in filings if f.status != "processed" or f.id in stale]
     d["ready"] = not d["unprocessed"]
     d["runs"] = [S.run(r) for r in session.scalars(select(InvestigationRun).where(InvestigationRun.investigation_id == inv.id).order_by(InvestigationRun.run_number.desc()))]
     if latest:
@@ -149,7 +151,9 @@ def run_investigation(inv_id: int, session: Session = DB):
     active = _active_run(session, inv.id)
     if active is not None:
         raise ApiError(409, "conflict", f"Run {active.run_number} is already {active.status}", {"run": S.run(active)})
-    unprocessed = [f.accession_number for f in _comparison_filings(session, inv) if f.status != "processed"]
+    cf = _comparison_filings(session, inv)
+    stale = stale_filing_ids(session, [f.id for f in cf])
+    unprocessed = [f.accession_number for f in cf if f.status != "processed" or f.id in stale]
     if unprocessed:
         raise ApiError(409, "conflict", "Some filings are not processed yet; ingest them first", {"unprocessed": unprocessed})
     run = start_run(session, inv)

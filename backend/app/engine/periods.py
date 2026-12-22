@@ -32,7 +32,7 @@ class Period:
         if self.kind == "duration" and self.end:
             return f"{self.start.isoformat() if self.start else '?'} to {self.end.isoformat()}" + (" (approx.)" if self.approx else "")
         if self.kind == "future":
-            return f"future (FY{self.fiscal_year})" if self.fiscal_year else "future"
+            return f"forward-looking (FY{self.fiscal_year} on)" if self.fiscal_year else "forward-looking"
         if self.kind == "spanning":
             return f"through {self.end.isoformat()}" if self.end else "spanning"
         return "unknown period"

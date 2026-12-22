@@ -159,6 +159,8 @@ def test_full_workflow_review_rerun_and_report(world):
     items = c.get(f"/api/findings?investigation={inv['id']}").json()["items"]
     assert items and all(i["status"] == "unreviewed" and i["category"] != C.NOT_COMPARABLE for i in items)
     contra = next(i for i in items if i["category"] == C.POTENTIAL_CONTRADICTION)
+    assert contra["sides"] == "both" and contra["subject_key"] and contra["subject_key"] == contra["subject_key"].lower()
+    assert {i["sides"] for i in items} <= {"both", "earlier_only", "later_only"}
 
     d = c.get(f"/api/findings/{contra['id']}").json()
     for key in ("display_id", "company", "topic", "category", "earlier_claim", "later_claim", "earlier_period", "later_period", "evidence",

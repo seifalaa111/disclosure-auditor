@@ -46,7 +46,7 @@ from .temporal import claim_period, is_multi_period, number_period, period_menti
 
 logger = logging.getLogger(__name__)
 
-EXTRACTOR_VERSION = "c2"  # c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
+EXTRACTOR_VERSION = "c3"  # c3: "a $X decrease" is a change figure; "for fiscal years 2025, 2024, and 2023" respectively lists. Earlier, c2: incident-occurrence risk pattern; "in <Month> <year>" dates resolve to that month (future if scheduled after the period end)
 TARGET_ITEMS = {"1", "1A", "1C", "3", "7", "7A", "8", "I-1", "I-2", "I-3", "II-1", "II-1A"}
 # expectation: management states what it expects ("expects", "anticipates");
 # forward_looking: a plan, target or projection ("will", "plans to", "projected").
@@ -157,10 +157,17 @@ CHANGE_BEFORE_RE = re.compile(
 )
 
 
-def number_role(text: str, start: int) -> str:
-    """level (an amount at/for a period) or change (a delta between periods)."""
+CHANGE_AFTER_RE = re.compile(r"^\s*(?:net\s+)?(?:increase|decrease|decline|reduction|rise|growth|drop|improvement|change)s?\b", re.I)
+
+
+def number_role(text: str, start: int, end: int | None = None) -> str:
+    """level (an amount at/for a period) or change (a delta between periods): "increased $X" and "a $X decrease"."""
     window = text[max(0, start - 40): start]
-    return "change" if CHANGE_BEFORE_RE.search(window) else "level"
+    if CHANGE_BEFORE_RE.search(window):
+        return "change"
+    if end is not None and CHANGE_AFTER_RE.search(text[end: end + 30]):
+        return "change"
+    return "level"
 
 
 FORWARD_BASIS = [
@@ -270,7 +277,7 @@ def build_claim(
         numbers.append({
             "raw": a.raw, "value": a.value, "number": a.number, "scale": a.scale, "currency": a.currency,
             "unit_kind": a.unit_kind, "negative": a.negative, "tolerance": a.tolerance, "start": gs, "end": ge,
-            "basis": number_basis(sentence, a.start, a.end), "role": number_role(sentence, a.start), "period": np, "fact_id": linked[0] if linked else None,
+            "basis": number_basis(sentence, a.start, a.end), "role": number_role(sentence, a.start, a.end), "period": np, "fact_id": linked[0] if linked else None,
         })
     # "$88.4 billion and $90.8 billion" share the basis named before the first figure.
     for prev, cur in zip(numbers, numbers[1:]):

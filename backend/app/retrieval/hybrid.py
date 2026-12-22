@@ -11,6 +11,7 @@ import numpy as np
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from ..claims.extractor import EXTRACTOR_VERSION
 from ..models import Claim, ClaimEmbedding, Filing
 from .embeddings import EmbeddingUnavailable, embed, from_blob, model_name
 from .topics import Topic, fts_query
@@ -64,9 +65,9 @@ def _bm25(session: Session, filing_id: int, match: str | None, limit: int = 200)
         rows = session.execute(
             text(
                 "SELECT f.rowid FROM claims_fts f JOIN claims c ON c.id = f.rowid "
-                "WHERE claims_fts MATCH :q AND c.filing_id = :fid ORDER BY bm25(claims_fts) LIMIT :lim"
+                "WHERE claims_fts MATCH :q AND c.filing_id = :fid AND c.pipeline_version = :ver ORDER BY bm25(claims_fts) LIMIT :lim"
             ),
-            {"q": match, "fid": filing_id, "lim": limit},
+            {"q": match, "fid": filing_id, "lim": limit, "ver": EXTRACTOR_VERSION},
         ).all()
     except Exception:  # noqa: BLE001 - malformed MATCH from custom text degrades to dense only
         return []
@@ -98,7 +99,7 @@ def search_filing(
     query_vec: np.ndarray | None = None,
 ) -> tuple[list[Hit], dict]:
     """Ranked claims of one filing for a query. Returns (hits, trace)."""
-    claims = {c.id: c for c in session.scalars(select(Claim).where(Claim.filing_id == filing.id))}
+    claims = {c.id: c for c in session.scalars(select(Claim).where(Claim.filing_id == filing.id, Claim.pipeline_version == EXTRACTOR_VERSION))}
     trace: dict = {"filing_id": filing.id, "claims_searched": len(claims), "dense": "ok", "match": match}
     if not claims:
         return [], trace

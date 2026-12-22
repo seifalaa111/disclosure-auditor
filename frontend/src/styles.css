@@ -1,23 +1,33 @@
 @import "tailwindcss";
 
-/* Design system "Workpaper" (docs/DESIGN_SYSTEM.md). Serif = the company wrote it; sans = the system or the analyst. */
+/* Design system "Workpaper" v2 (docs/DESIGN_SYSTEM.md, revised 2026-12-22).
+   Serif = the company wrote it. Sans = the system or the analyst. Category colour marks, never fills text. */
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
   --color-transparent: transparent;
-  --color-ink-950: #0f1b2a;
-  --color-ink-800: #22324a;
-  --color-ink-600: #4a5a70;
-  --color-ink-500: #5a697e;
-  --color-ink-300: #a7b2c0;
-  --color-rule: #d3dcd6;
-  --color-rule-strong: #b7c4bc;
-  --color-paper: #edf1ee;
-  --color-paper-2: #f5f8f6;
+
+  /* Ink: navy, for text and the navigation rail */
+  --color-ink-950: #0b1828;
+  --color-ink-800: #1e2d40;
+  --color-ink-600: #45556a;
+  --color-ink-500: #56667a;
+  --color-ink-300: #a4afbc;
+
+  /* Planes */
+  --color-paper: #eef1f4;
+  --color-paper-2: #f6f8fa;
   --color-sheet: #ffffff;
-  --color-v700: #165753;
-  --color-v600: #1d6b66;
-  --color-v100: #dcebe8;
+  --color-rule: #dde2e8;
+  --color-rule-strong: #c4ccd6;
+
+  /* Verdigris: actions, focus, the system's voice */
+  --color-v700: #0b5c57;
+  --color-v600: #0f6e68;
+  --color-v100: #dceeeb;
+  --color-v50: #eef7f5;
+
+  /* Categories (validated with the dataviz script in Phase 3; text steps meet 4.5:1 on white) */
   --color-contra: #b23a2e;
   --color-contra-t: #9a2f25;
   --color-change: #2f64b5;
@@ -27,20 +37,25 @@
   --color-ok: #2a7148;
   --color-warn: #925700;
   --color-err: #b3261e;
-  --color-hl: #fff3c4;
-  --color-bar: #1c2a3b;
-  --color-bar-line: #2c3d52;
-  --color-bar-text: #c9d3de;
-  --color-bar-accent: #5fb3aa;
+  --color-hl: #fff0b8;
+
+  /* Navigation rail */
+  --color-bar: #0d1a2b;
+  --color-bar-2: #15263a;
+  --color-bar-line: #23364c;
+  --color-bar-text: #b6c2d0;
+  --color-bar-dim: #8496aa;
+  --color-bar-accent: #5fbfb4;
 
   --font-sans: "Public Sans Variable", system-ui, sans-serif;
   --font-serif: "Source Serif 4 Variable", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --text-display: 28px;
-  --text-display--line-height: 34px;
-  --text-h1: 22px;
-  --text-h1--line-height: 28px;
+  /* Type scale (1.2 ratio from 14px body) */
+  --text-display: 30px;
+  --text-display--line-height: 36px;
+  --text-h1: 24px;
+  --text-h1--line-height: 30px;
   --text-h2: 17px;
   --text-h2--line-height: 24px;
   --text-h3: 14px;
@@ -51,17 +66,12 @@
   --text-small--line-height: 18px;
   --text-micro: 11.5px;
   --text-micro--line-height: 16px;
-  --text-evidence: 16px;
-  --text-evidence--line-height: 27px;
-  --text-evidence-c: 14.5px;
-  --text-evidence-c--line-height: 24px;
+  --text-evidence: 16.5px;
+  --text-evidence--line-height: 28px;
 
-  --radius-sheet: 2px;
-  --radius-ctl: 4px;
-  --radius-panel: 6px;
-
-  --shadow-pop: 0 8px 24px rgba(15, 27, 42, 0.14), 0 1px 2px rgba(15, 27, 42, 0.1);
-  --shadow-sheet: 0 1px 0 rgba(15, 27, 42, 0.05);
+  --shadow-pop: 0 10px 30px rgba(11, 24, 40, 0.16), 0 1px 3px rgba(11, 24, 40, 0.1);
+  --shadow-sheet: 0 1px 2px rgba(11, 24, 40, 0.06);
+  --shadow-lift: 0 -6px 20px rgba(11, 24, 40, 0.08);
   --ease-work: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
@@ -73,54 +83,69 @@
     color: var(--color-ink-950);
     font: 400 14px/21px var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    font-feature-settings: "cv11" 1;
   }
   :focus-visible { outline: 2px solid var(--color-v600); outline-offset: 2px; }
   a { color: var(--color-v700); }
-  h1, h2, h3 { margin: 0; }
-  button { cursor: pointer; }
+  h1, h2, h3, h4, p { margin: 0; }
+  button { cursor: pointer; font: inherit; }
   button:disabled { cursor: not-allowed; }
   ::selection { background: var(--color-v100); }
 }
 
 @layer components {
   .num { font-variant-numeric: tabular-nums lining-nums; }
-  .ident { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0; }
-  .label { font-size: 11.5px; line-height: 16px; font-weight: 500; color: var(--color-ink-500); }
+  /* Identifiers people read (F-0001, AAPL, CIK): the text face with tabular figures. Code-like strings get .code. */
+  .ident { font-variant-numeric: tabular-nums lining-nums; letter-spacing: 0.01em; font-weight: 500; }
+  .code { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0; }
+  .label { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-ink-500); }
 
-  /* Source evidence: a white sheet of the company's own words. */
+  /* A panel of the workspace: white, hairline, no shadow stack. */
+  .panel { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 8px; }
+  /* Source evidence: a white sheet of the company's own words. Square corners: a page, not a widget. */
   .sheet { background: var(--color-sheet); border: 1px solid var(--color-rule); border-radius: 2px; box-shadow: var(--shadow-sheet); }
-  .source { font-family: var(--font-serif); font-size: 16px; line-height: 27px; color: var(--color-ink-950); max-width: 72ch; font-optical-sizing: auto; }
-  .source-c { font-family: var(--font-serif); font-size: 14.5px; line-height: 24px; color: var(--color-ink-950); font-optical-sizing: auto; }
+  .source { font-family: var(--font-serif); font-size: 16.5px; line-height: 28px; color: var(--color-ink-950); font-optical-sizing: auto; }
+  .source-c { font-family: var(--font-serif); font-size: 15px; line-height: 24px; color: var(--color-ink-950); font-optical-sizing: auto; }
+  .quote { font-family: var(--font-serif); font-optical-sizing: auto; }
   .source .ctx, .source-c .ctx { color: var(--color-ink-600); }
   .mark-hl { background: var(--color-hl); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 0; }
   .mark-num { border-bottom: 2px solid var(--color-num); font-variant-numeric: tabular-nums lining-nums; font-weight: 600; }
 
-  /* The system's voice. */
-  .reading { background: var(--color-paper-2); border-left: 3px solid var(--color-v600); }
+  /* The system's voice: verdigris rule on a quiet plane. */
+  .reading { background: var(--color-v50); border-left: 3px solid var(--color-v600); }
 
   /* Ledger-ruled table. */
   .ledger { width: 100%; border-collapse: collapse; }
-  .ledger th { font-size: 11.5px; line-height: 16px; font-weight: 500; color: var(--color-ink-500); text-align: left; padding: 8px 10px; background: var(--color-paper-2); border-bottom: 1px solid var(--color-rule-strong); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
-  .ledger td { padding: 7px 10px; border-bottom: 1px solid var(--color-rule); vertical-align: top; }
+  .ledger th { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--color-ink-500); text-align: left; padding: 9px 12px; background: var(--color-paper-2); border-bottom: 1px solid var(--color-rule-strong); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+  .ledger td { padding: 10px 12px; border-bottom: 1px solid var(--color-rule); vertical-align: middle; }
   .ledger tbody tr { background: var(--color-sheet); }
+  .ledger tbody tr:last-child td { border-bottom: 0; }
+  .ledger tbody tr[data-link] { cursor: pointer; }
   .ledger tbody tr[data-link]:hover { background: var(--color-paper-2); }
-  .ledger tbody tr[aria-selected="true"] { background: var(--color-v100); }
+  .ledger tbody tr[aria-selected="true"] { background: var(--color-v50); }
   .ledger td.r, .ledger th.r { text-align: right; font-variant-numeric: tabular-nums lining-nums; }
 
   .blackline del { text-decoration: line-through; text-decoration-color: var(--color-contra); color: var(--color-ink-600); background: #f8e3e0; }
   .blackline ins { text-decoration: none; border-bottom: 2px solid var(--color-change); background: #e3ebf7; }
 
-  .skeleton { background: linear-gradient(90deg, var(--color-rule) 0%, var(--color-paper-2) 50%, var(--color-rule) 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 2px; }
-  kbd { font-family: var(--font-mono); font-size: 11px; line-height: 14px; color: var(--color-ink-500); border: 1px solid var(--color-rule); border-bottom-width: 2px; border-radius: 3px; padding: 0 4px; background: var(--color-sheet); }
+  .skeleton { background: linear-gradient(90deg, var(--color-rule) 0%, var(--color-paper-2) 50%, var(--color-rule) 100%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 3px; }
+  kbd { font-family: var(--font-mono); font-size: 11px; line-height: 15px; color: var(--color-ink-500); border: 1px solid var(--color-rule-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--color-sheet); }
+
+  /* Chronology: one subject as a line across fiscal years. */
+  .chrono-line { position: relative; }
+  .chrono-line::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1.5px solid var(--line, var(--color-rule-strong)); }
+  .chrono-line[data-dashed]::before { border-top-style: dashed; }
 }
 
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes stamp { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.anim-stamp { animation: stamp 120ms var(--ease-work); }
+@keyframes draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.anim-stamp { animation: stamp 140ms var(--ease-work); }
 .anim-rise { animation: rise 200ms var(--ease-work); }
+.anim-draw::before { animation: draw 520ms var(--ease-work) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0s !important; transition-duration: 0s !important; }
+  *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; transition-duration: 0s !important; }
   .skeleton { animation: none; }
 }

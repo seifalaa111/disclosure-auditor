@@ -81,11 +81,14 @@ def classify_text_pair(
         if p.relation == "same_period" and not p.comparison["within_tolerance"] and both_fact:
             return Decision("finding", NUMERICAL_INCONSISTENCY,
                             [f"Same period ({p.earlier_period.label()}), values differ beyond rounding tolerance"], p.as_dict())
-    changes = [p for p in pairing.pairs if p.relation == "change" and _material(p, threshold, point_threshold)]
+    # A change between periods compares levels. Two stated increments ("increased $13.9 billion" one year, "increased
+    # $847 million" the next) are not the same figure moving, so change-role figures never make a material change.
+    changes = [p for p in pairing.pairs if p.relation == "change" and (p.earlier.get("role") or "level") == "level"
+               and _material(p, threshold, point_threshold)]
     if changes:
         # Headline: the first qualifying figure in the sentence (normally the primary amount).
         p = min(changes, key=lambda x: x.earlier.get("start") or 0)
-        reason = f"Change of {p.comparison['relative_change'] * 100:+.1f}% between {p.earlier_period.label()} and {p.later_period.label()}"
+        reason = f"Change of {_change_text(p)} between {p.earlier_period.label()} and {p.later_period.label()}"
         if relation == "expectation_outcome":
             reason = "Earlier expectation, later outcome. " + reason
         numeric = p.as_dict()
@@ -118,6 +121,15 @@ def classify_text_pair(
         if shift in MATERIAL_MODALITY_SHIFTS:
             return Decision("finding", MATERIAL_CHANGE, [f"Modality changed from {a_modality} to {b_modality}"])
     return Decision("stable", None, ["Reworded or updated without a material change"])
+
+
+def _change_text(p) -> str:
+    """Relative change for amounts; percentage points for rates (2.31% to 5.28% is +2.97 points, not +128.6%)."""
+    kind = p.earlier.get("unit_kind")
+    if kind in ("percent", "basis_points"):
+        pts = p.comparison["difference"] / (100.0 if kind == "basis_points" else 1.0)
+        return f"{pts:+.2f} percentage points"
+    return f"{p.comparison['relative_change'] * 100:+.1f}%"
 
 
 def _material(p, threshold: float, point_threshold: float) -> bool:

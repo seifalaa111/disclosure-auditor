@@ -144,3 +144,31 @@ def test_merge_row_cells_keeps_mark_offsets():
     assert [c["text"] for c in out] == ["Total", "$106,572", "(356)"]
     assert out[1]["marks"] == [(0, 1, 8)] and out[2]["marks"] == [(1, 1, 4)]
     assert out[1]["col"] == 2
+
+
+def test_reprocessing_an_already_parsed_document_ends_processed(session, monkeypatch):
+    """Regression (2026-12-22): re-processing a filing whose document was already parsed with this pipeline version
+    (e.g. for a newer claim extractor) returned early and left the filing in "processing" for good."""
+    from datetime import date as _date
+
+    from app.jobs import handlers
+    from app.models import Company, Filing, FilingDocument, IngestionJob
+    from app.processing.pipeline import PIPELINE_VERSION
+
+    monkeypatch.setattr(handlers, "POST_PROCESS_HOOKS", [])
+    co = Company(cik="0000000046", name="Reprocess Co")
+    session.add(co)
+    session.flush()
+    f = Filing(company_id=co.id, accession_number="0000000046-24-000001", form="10-K", filing_date=_date(2024, 11, 1),
+               index_url="https://www.sec.gov/x", status="queued")
+    session.add(f)
+    session.flush()
+    doc = FilingDocument(filing_id=f.id, url="https://www.sec.gov/x.htm", processed_version=PIPELINE_VERSION)
+    session.add(doc)
+    session.flush()
+    job = IngestionJob(kind="process_filing", dedupe_key="process:x", payload={"filing_id": f.id, "document_id": doc.id})
+    session.add(job)
+    session.commit()
+    report = handlers.process_filing(session, job)
+    assert report.get("skipped") is True
+    assert session.get(Filing, f.id).status == "processed"

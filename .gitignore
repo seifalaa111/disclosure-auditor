@@ -24,3 +24,6 @@ frontend/dist/
 # Local tooling and scratch
 scratch/
 .claude/settings.local.json
+
+# TypeScript incremental build state
+*.tsbuildinfo

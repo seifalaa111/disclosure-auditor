@@ -10,8 +10,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from ..alignment.align import ALIGN_THRESHOLD, align, pair_score
-from ..claims.extractor import normalize_for_hash
+from ..alignment.tables import find_table_counterpart
+from ..alignment.textsearch import SentenceIndex
+from ..claims.extractor import EXTRACTOR_VERSION, normalize_for_hash
 from ..logging_setup import log
+from ..processing.pipeline import PIPELINE_VERSION as TABLE_VERSION
 from ..models import (
     Claim, Comparison, Filing, FilingDocument, FilingSection, Finding, FindingEvidence, Investigation, InvestigationRun, ReviewEvent,
 )
@@ -19,6 +22,7 @@ from ..retrieval.hybrid import claim_vectors, find_counterpart, search_topic
 from ..retrieval.topics import Topic, concept_label, get_topic
 from . import classifier as C
 from .context import ContextInput, between, run_checks, subject_terms_for
+from .naming import claim_figure_subject, display_subject, excerpt, sentence_case
 from .evidence import EvidenceItem, claim_evidence, context_evidence, coverage, fact_evidence, signal
 from .numeric import (
     DEFAULT_CHANGE_THRESHOLD, FactComparison, consecutive_checks, explanation_detectors, load_facts, pair_numbers, same_period_checks,
@@ -30,6 +34,10 @@ from .temporal_relation import allows_contradiction, claim_periods, relation
 logger = logging.getLogger(__name__)
 ANNUAL_FORMS = ("10-K", "10-K/A", "10-KT")
 COUNTERPART_DENSE = 0.80
+# Below this meaning similarity two statements share a topic, not a statement: the structural parts of the alignment score
+# (same subject, type, section, unit) can lift such a pair over the threshold on their own. Set from the Phase 11 review of
+# the development investigations (garbage pairs 0.56-0.74 dense, all ambiguous or under 0.70; true pairs from 0.727).
+WEAK_DENSE = 0.70
 OMISSION_NOTE = "Absence from the later filing is not proof of concealment; the subject may have been resolved, merged into other text or judged immaterial."
 
 
@@ -130,6 +138,13 @@ class RunContext:
                              "omission_candidates_checked": 0, "moved_or_reworded": 0, "facts": {}}
         self.claim_cache: dict[int, Claim] = {}
         self.facts_by_later: dict[int, Draft] = {}
+        self._sentences: dict[int, SentenceIndex] = {}
+
+    def sentences(self, filing_id: int) -> SentenceIndex:
+        """Sentence index of a filing's whole text, built once per run on first use."""
+        if filing_id not in self._sentences:
+            self._sentences[filing_id] = SentenceIndex(self.docs[filing_id].canonical_text or "")
+        return self._sentences[filing_id]
 
     def progress(self, stage: str, **data):
         self.run.stage = stage
@@ -158,7 +173,7 @@ class RunContext:
         return min(rows, key=lambda r: r[2] - r[1])[0] if rows else None
 
     def claims_of(self, f: Filing) -> list[Claim]:
-        cl = list(self.session.scalars(select(Claim).where(Claim.filing_id == f.id)))
+        cl = list(self.session.scalars(select(Claim).where(Claim.filing_id == f.id, Claim.pipeline_version == EXTRACTOR_VERSION)))
         for c in cl:
             self.claim_cache[c.id] = c
         return cl
@@ -291,12 +306,26 @@ def text_track(rc: RunContext) -> None:
         vecs = claim_vectors(rc.session, [c.id for c in ca + cb])
         als, ua, ub = align(ca, cb, vecs, threshold=rc.cfg["align_threshold"])
         for al in als:
+            if _weak(al):
+                # Not a counterpart: each statement goes through the filing-wide search like any unmatched one.
+                rc.counts["weak_alignments_released"] = rc.counts.get("weak_alignments_released", 0) + 1
+                ua.append(rc.session.get(Claim, al.earlier_id))
+                ub.append(rc.session.get(Claim, al.later_id))
+                continue
             _text_pair(rc, a, b, rc.session.get(Claim, al.earlier_id), rc.session.get(Claim, al.later_id), al)
         for c in ua:
             _unmatched(rc, a, b, c, vecs.get(c.id), earlier_side=True)
         if rc.cfg["detect_new_disclosures"]:
             for c in ub:
                 _unmatched(rc, a, b, c, vecs.get(c.id), earlier_side=False)
+
+
+def _weak(al) -> bool:
+    """An alignment whose statements only share a topic: low meaning similarity, or ambiguous and not clearly the same."""
+    d = (al.components or {}).get("dense")
+    if al.identical or d is None or (al.components or {}).get("dense_missing"):
+        return False
+    return d < WEAK_DENSE or (al.ambiguous and d < COUNTERPART_DENSE)
 
 
 def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al) -> None:
@@ -342,10 +371,21 @@ def _text_pair(rc: RunContext, a: Filing, b: Filing, ca: Claim, cb: Claim, al) -
         direction = dec.numeric.get("direction")
     checks = _checks_for(rc, a, b, subject=cb.subject, earlier_text=ca.text, later_text=cb.text, direction=direction, delta=delta,
                          pa=pa, pb=pb, later_facts=_later_facts(rc, b) if direction else None)
-    title, expl = _text_title_expl(dec, ca, cb, a, b, checks, sem)
+    # The subject is what the deciding figure measures (in the filing's words), else the statement's own subject.
+    subject = None
+    if dec.numeric:
+        subject = claim_figure_subject(cb, dec.numeric.get("later")) or claim_figure_subject(ca, dec.numeric.get("earlier"))
+    if subject is None and dec.numeric and (dec.numeric.get("later") or {}).get("basis") == "current":
+        subject = f"{sentence_case(display_subject(cb))}, current portion"
+    subject = subject or display_subject(cb)
+    title, expl = _text_title_expl(dec, subject, a, b, checks, sem)
     strength = _text_strength(dec, sem, rc.cfg["change_threshold"])
     hash_a, hash_b = _h(ca.text), _h(cb.text)
-    d = Draft(dec.category, dec.outcome, cb.subject, title, expl, a, b, ca, cb, earlier_period=pa.as_dict(), later_period=pb.as_dict(),
+    # A figure carries its own period ("as of September 24, 2022") even inside a forward-looking sentence.
+    e_period = dec.numeric.get("earlier_period") if dec.numeric else None
+    l_period = dec.numeric.get("later_period") if dec.numeric else None
+    d = Draft(dec.category, dec.outcome, subject, title, expl, a, b, ca, cb, earlier_period=e_period or pa.as_dict(),
+              later_period=l_period or pb.as_dict(),
               reasons=dec.reasons, checks=checks, numeric=dec.numeric,
               alignment={"score": al.score, "components": al.components, "ambiguous": al.ambiguous, "alternatives": al.alternatives,
                          "temporal_relation": rel, "semantic": sem},
@@ -409,37 +449,48 @@ def _text_strength(dec: C.Decision, sem: dict, threshold: float) -> float:
     return 0.5
 
 
-def _text_title_expl(dec: C.Decision, ca: Claim, cb: Claim, a: Filing, b: Filing, checks: list[dict], sem: dict) -> tuple[str, str]:
-    subj = cb.subject
+def _is_rate(n: dict) -> bool:
+    return n.get("unit_kind") in ("percent", "basis_points")
+
+
+def _change_words(num: dict) -> str:
+    """Rates move in percentage points; amounts change by a percentage of the earlier amount."""
+    if _is_rate(num.get("earlier") or {}):
+        pts = num["difference"] / (100.0 if (num.get("earlier") or {}).get("unit_kind") == "basis_points" else 1.0)
+        return f"{'increased' if pts > 0 else 'decreased'} {abs(pts):.2f} percentage points"
+    return f"{'increased' if num['difference'] > 0 else 'decreased'} {abs(num['relative_change']) * 100:.1f}%"
+
+
+def _text_title_expl(dec: C.Decision, subject: str, a: Filing, b: Filing, checks: list[dict], sem: dict) -> tuple[str, str]:
+    subj = sentence_case(subject)
     found = [c for c in checks if c["found"]]
     ctx = (" Possible context: " + "; ".join(f"{c['label']}: {c['note']}" for c in found) + ".") if found else \
         " No explanation was found in the retrieved text."
     cat = dec.category
     if cat == C.MATERIAL_CHANGE and dec.numeric:
         e, l = dec.numeric["earlier"], dec.numeric["later"]
-        verb = "increased" if dec.numeric["difference"] > 0 else "decreased"
-        title = f"{subj.capitalize()}: {_fmt_value(e)} to {_fmt_value(l)} ({_fy(a)} to {_fy(b)})"
+        title = f"{subj}: {_fmt_value(e)} to {_fmt_value(l)} ({_fy(a)} to {_fy(b)})"
         expl = (f"The {a.form} for {_fy(a)} states {e['raw']} ({dec.numeric['earlier_period']['label']}); the {b.form} for {_fy(b)} states "
-                f"{l['raw']} ({dec.numeric['later_period']['label']}). The figure {verb} {abs(dec.numeric['relative_change']) * 100:.1f}%. "
+                f"{l['raw']} ({dec.numeric['later_period']['label']}). The figure {_change_words(dec.numeric)}. "
                 f"This is a disclosure change between periods, not a contradiction.{ctx}")
     elif cat == C.MATERIAL_CHANGE:
-        title = f"{subj.capitalize()}: statement changed ({_fy(a)} to {_fy(b)})"
+        title = f"{subj}: statement changed ({_fy(a)} to {_fy(b)})"
         expl = f"The statement changed materially between the two filings: {'; '.join(dec.reasons)}. A change is not a contradiction.{ctx}"
     elif cat == C.NUMERICAL_INCONSISTENCY:
         e, l = dec.numeric["earlier"], dec.numeric["later"]
-        title = f"{subj.capitalize()}: {_fmt_value(e)} vs {_fmt_value(l)} for the same period"
+        title = f"{subj}: {_fmt_value(e)} vs {_fmt_value(l)} for the same period"
         expl = (f"Both filings state a figure for {dec.numeric['later_period']['label']}: {e['raw']} in the {a.form} for {_fy(a)} and "
                 f"{l['raw']} in the {b.form} for {_fy(b)}, a difference beyond the stated precision. Candidate for review.{ctx}")
     elif cat == C.POTENTIAL_CONTRADICTION:
-        title = f"{subj.capitalize()}: statements may conflict ({_fy(a)} vs {_fy(b)})"
+        title = f"{subj}: statements may conflict ({_fy(a)} vs {_fy(b)})"
         nli_part = f" The local NLI model scores the pair {sem['nli']['contradiction']:.2f} for contradiction." if sem.get("nli") else ""
         expl = (f"The two statements appear to disagree about a comparable period: {'; '.join(dec.reasons)}.{nli_part} "
                 f"This is a potential contradiction for analyst review, not a conclusion.{ctx}")
     elif cat == C.NOT_COMPARABLE:
-        title = f"{subj.capitalize()}: not comparable ({_fy(a)} vs {_fy(b)})"
+        title = f"{subj}: not comparable ({_fy(a)} vs {_fy(b)})"
         expl = f"The statements were aligned but cannot be compared: {'; '.join(dec.reasons)}."
     else:
-        title = f"{subj.capitalize()}: insufficient evidence ({_fy(a)} vs {_fy(b)})"
+        title = f"{subj}: insufficient evidence ({_fy(a)} vs {_fy(b)})"
         expl = f"No reasonable conclusion is supported: {'; '.join(dec.reasons)}."
     return title, expl
 
@@ -461,25 +512,40 @@ def _unmatched(rc: RunContext, a: Filing, b: Filing, c: Claim, vec, *, earlier_s
         if s > best_score:
             best, best_score, best_comp = oc, s, comp
     best_dense = best_comp.get("dense", 1.0 if best_comp.get("identical_text") else 0.0)
-    found = best is not None and not best_comp.get("scope_conflict") and (best_score >= rc.cfg["align_threshold"] or best_dense >= COUNTERPART_DENSE)
+    # Found: a close statement in meaning, or one over the alignment threshold that is more than a shared topic.
+    found = best is not None and not best_comp.get("scope_conflict") and (
+        best_dense >= COUNTERPART_DENSE or (best_score >= rc.cfg["align_threshold"] and best_dense >= WEAK_DENSE))
+    # A statement whose figure reappears in a table row about the same subject moved into a table; it was not dropped.
+    in_table = None if found else find_table_counterpart(rc.session, rc.docs[other.id], c, TABLE_VERSION)
+    # A near-duplicate sentence that is not a claim (reworded out of the topic filter, or a table footnote) is not an absence.
+    in_text = None if found or in_table else rc.sentences(other.id).best(c.text)
     kind = "omission" if earlier_side else "new_disclosure"
     cmp_row = rc.comparison(kind=kind, earlier_claim_id=c.id if earlier_side else (best.id if best else None),
                             later_claim_id=(best.id if best else None) if earlier_side else c.id, earlier_fiscal_year=a.fiscal_year,
                             later_fiscal_year=b.fiscal_year, subject=c.subject, alignment_score=best_score,
                             components={"best_counterpart": best.id if best else None, "best_score": best_score, "best_components": best_comp,
-                                        "search": trace},
+                                        "search": trace, "table_counterpart": in_table.as_dict() if in_table else None,
+                                        "text_counterpart": in_text.as_dict() if in_text else None},
                             temporal_relation=None, numeric={}, semantic={},
-                            outcome="stable" if found else "finding",
-                            outcome_reason=("Found elsewhere in the other filing (moved or reworded)" if found else "No counterpart found filing-wide"))
-    if found:
+                            outcome="stable" if found or in_table or in_text else "finding",
+                            outcome_reason=("Found elsewhere in the other filing (moved or reworded)" if found else
+                                            f"Found in a table of the other filing: row '{in_table.label}' carries {in_table.figure}" if in_table else
+                                            f"Found as a near-identical sentence outside the topic's statements (word coverage {in_text.coverage:.2f})" if in_text else
+                                            "No counterpart found filing-wide"))
+    if found or in_table or in_text:
         rc.counts["moved_or_reworded"] += 1
         rc.counts["stable"] += 1
+        if in_table:
+            rc.counts["moved_to_table"] = rc.counts.get("moved_to_table", 0) + 1
+        if in_text:
+            rc.counts["found_in_text"] = rc.counts.get("found_in_text", 0) + 1
         return
     side_filing = a if earlier_side else b
     doc = rc.docs[side_filing.id]
+    subject = excerpt(c.text)
     if earlier_side:
         checks = _checks_for(rc, a, b, subject=c.subject, earlier_text=c.text, later_text=None)
-        title = f"{c.subject.capitalize()}: statement not found in the {b.form} for {_fy(b)}"
+        title = f"{subject}: statement not found in the {b.form} for {_fy(b)}"
         found_ctx = [k for k in checks if k["found"]]
         expl = (f"This statement from the {a.form} for {_fy(a)} (Item {c.section_code}) has no counterpart in the {b.form} for {_fy(b)}: "
                 f"neither the topic search nor a filing-wide search found a matching statement (best match score {best_score:.2f}). "
@@ -493,19 +559,19 @@ def _unmatched(rc: RunContext, a: Filing, b: Filing, c: Claim, vec, *, earlier_s
                 p["end"] < a.report_date.isoformat():
             reasons.append("Dated past event; later filings often condense procedural history")
             strength *= 0.6
-        d = Draft(cat, "finding", c.subject, title, expl, a, b, earlier_claim=c, earlier_period={"label": _fy(a)}, later_period={"label": _fy(b)},
+        d = Draft(cat, "finding", subject, title, expl, a, b, earlier_claim=c, earlier_period={"label": _fy(a)}, later_period={"label": _fy(b)},
                   reasons=reasons, checks=checks,
                   alignment={"best_counterpart": best.id if best else None, "best_score": best_score, "best_components": best_comp},
                   strength=strength, alignment_score=0.0, comparison_id=cmp_row.id, fingerprint_parts=parts)
         d.evidence.append(claim_evidence("earlier", c, doc, a, label=f"{a.form} {_fy(a)}, Item {c.section_code}"))
     else:
         checks = _checks_for(rc, a, b, subject=c.subject, earlier_text=None, later_text=c.text)
-        title = f"{c.subject.capitalize()}: new statement in the {b.form} for {_fy(b)}"
+        title = f"{subject}: new statement in the {b.form} for {_fy(b)}"
         expl = (f"This statement in the {b.form} for {_fy(b)} (Item {c.section_code}) has no counterpart in the {a.form} for {_fy(a)} "
                 f"(best match score {best_score:.2f}). A new disclosure is a change, not a contradiction.")
         cat = C.MATERIAL_CHANGE
         parts = (cat, "new", a.accession_number, b.accession_number, _h(c.text))
-        d = Draft(cat, "finding", c.subject, title, expl, a, b, later_claim=c, earlier_period={"label": _fy(a)}, later_period={"label": _fy(b)},
+        d = Draft(cat, "finding", subject, title, expl, a, b, later_claim=c, earlier_period={"label": _fy(a)}, later_period={"label": _fy(b)},
                   reasons=["New disclosure: no counterpart in the earlier filing"], checks=checks,
                   alignment={"best_counterpart": best.id if best else None, "best_score": best_score, "new_disclosure": True},
                   strength=max(0.2, 1 - best_score) * 0.8, alignment_score=0.0, comparison_id=cmp_row.id, fingerprint_parts=parts)

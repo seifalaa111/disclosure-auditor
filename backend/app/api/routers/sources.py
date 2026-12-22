@@ -244,7 +244,10 @@ def filing_tables(accession: str, page: Page = Depends(page_params), session: Se
     doc = current_document(session, f)
     if doc is None:
         return {"items": [], "page": page.page, "page_size": page.page_size, "total": 0, "pages": 1}
-    return paginate(session, select(FinancialTable).where(FinancialTable.document_id == doc.id).order_by(FinancialTable.ordinal), page, S.columns)
+    from ...processing.pipeline import PIPELINE_VERSION
+    # Only the current table extraction: older pipeline versions stay stored for provenance but are not listed twice.
+    q = select(FinancialTable).where(FinancialTable.document_id == doc.id, FinancialTable.pipeline_version == PIPELINE_VERSION)
+    return paginate(session, q.order_by(FinancialTable.ordinal), page, S.columns)
 
 
 @router.get("/filings/{accession}/facts")

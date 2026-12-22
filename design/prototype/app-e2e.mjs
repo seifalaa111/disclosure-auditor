@@ -1,7 +1,7 @@
 // End to end through the UI against the real backend and real SEC EDGAR (no mocks):
 //   1. a company not in the library: Fetch filing index, the page turns into the filing ledger by itself
 //   2. New investigation: Fetch and process the chosen 10-Ks, the year chips reach Processed by themselves, Start
-//   3. the results page shows run progress, then the findings list
+//   3. the results page shows run progress, then the chronology; the Findings tab lists what the API holds
 //   4. re-run of investigation 1 after a decision: run 2 appears, the decision is carried over (then undone)
 //   5. settings: change, save, discard, reset to environment defaults
 // Every step is checked through the API, not only by what the page says.
@@ -52,12 +52,15 @@ await page.waitForURL(/\/investigations\/\d+$/, { timeout: 30000 });
 const invId = Number(page.url().split('/').pop());
 log('investigation created', invId);
 const sawProgress = await page.getByText(/in progress/).first().isVisible().catch(() => false);
-await page.waitForFunction(() => /findings: /.test(document.body.innerText), null, { timeout: 900000, polling: 2000 });
+// The page leaves the progress view by itself once the run finishes: wait for its own finished line.
+await page.waitForFunction(() => /Run \d+ finished/.test(document.body.innerText), null, { timeout: 900000, polling: 2000 });
 const inv = await api(`/investigations/${invId}`);
 check(inv.latest_run?.status === 'succeeded', `run ${inv.latest_run?.run_number} succeeded with ${inv.latest_run?.counts?.findings} findings`);
 check(sawProgress || inv.current_run?.status === 'succeeded', `progress view shown while running (${sawProgress ? 'seen' : 'run finished before the first frame'})`);
 check(Math.abs((inv.latest_run?.config_snapshot?.change_threshold ?? 0) - 0.05) < 1e-9, `threshold 5 percent sent as ${inv.latest_run?.config_snapshot?.change_threshold}`);
-const listed = await page.locator('ol li a[href*="/findings/"]').count();
+await page.getByRole('tab', { name: /Findings/ }).click();
+await page.waitForTimeout(800);
+const listed = await page.locator('[role="tabpanel"] li a[href*="/findings/"]').count();
 const apiCount = (await api(`/findings?investigation=${invId}&page_size=1`)).total;
 check(listed === apiCount, `findings list shows ${listed}, API has ${apiCount}`);
 await page.screenshot({ path: `${out}/e2e-4-results.png`, fullPage: true });
@@ -71,17 +74,17 @@ check((await api(`/findings/${before.id}`)).status === 'confirmed', 'F-0003 conf
 await page.goto(`${B}/investigations/1`, { waitUntil: 'networkidle' });
 const runsBefore = (await api('/investigations/1')).latest_run.run_number;
 await page.getByRole('button', { name: /^Re-run$/ }).click();
-await page.waitForFunction((n) => /Run (\d+), finished/.exec(document.body.innerText)?.[1] > String(n), runsBefore, { timeout: 600000, polling: 1500 });
+await page.waitForFunction((n) => Number(/Run (\d+) finished/.exec(document.body.innerText)?.[1] ?? 0) > n, runsBefore, { timeout: 600000, polling: 1500 });
 const inv1 = await api('/investigations/1');
 check(inv1.latest_run.run_number === runsBefore + 1, `re-run produced run ${inv1.latest_run.run_number}`);
 const after = (await api('/findings?investigation=1&page_size=200')).items.find((f) => f.fingerprint === before.fingerprint);
 check(after && after.run_id === inv1.latest_run.id && after.status === 'confirmed', `decision carried over to run ${inv1.latest_run.run_number} (${after?.display_id} ${after?.status})`);
-await page.getByRole('tab', { name: /Ledger/ }).click();
+await page.getByRole('tab', { name: /Runs/ }).click();
 await page.waitForTimeout(800);
 check(await page.getByRole('columnheader', { name: `Run ${inv1.latest_run.run_number}` }).count() === 1, 'ledger shows the new run column');
 await page.screenshot({ path: `${out}/e2e-5-rerun-ledger.png`, fullPage: true });
 await page.goto(`${B}/investigations/1/findings/${after.id}`, { waitUntil: 'networkidle' });
-await page.getByRole('button', { name: /Undo last decision/ }).click();
+await page.getByRole('button', { name: 'Undo', exact: true }).first().click();
 await page.waitForTimeout(1500);
 check((await api(`/findings/${after.id}`)).status === 'unreviewed', 'decision undone after the check');
 

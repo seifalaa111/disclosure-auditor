@@ -1,8 +1,8 @@
-import { ChevronDown, ExternalLink, ShieldCheck, ShieldAlert } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink, SearchX, ShieldAlert, ShieldCheck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useSection } from "../api/hooks";
 import type { Claim, Evidence, Filing } from "../api/types";
-import { date, fy } from "../lib/format";
+import { date } from "../lib/format";
 import { Tip, cx } from "./ui/primitives";
 
 /** Text-fragment link to the passage in the original SEC document (opens at the sentence where the browser supports it). */
@@ -33,19 +33,19 @@ export function Marked({ text, base, spans }: { text: string; base: number; span
 }
 
 /** Table rows come from the parser as "label | value | value"; show them as a ruled row, still in the company's type. */
-function QuoteBody({ e, spans }: { e: Evidence; spans: Span[] }) {
+export function QuoteBody({ e, spans, mark = true }: { e: Evidence; spans: Span[]; mark?: boolean }) {
   if (e.quote.includes(" | ")) {
     const cells = e.quote.split(" | ");
     let off = e.start_offset;
     return (
       <table className="w-full border-collapse font-serif text-[15px] leading-6">
         <tbody>
-          <tr className="bg-hl">
+          <tr className={mark ? "bg-hl" : undefined}>
             {cells.map((c, i) => {
               const base = off;
               off += c.length + 3;
               return (
-                <td key={i} className={cx("border-y border-rule px-2 py-1", i > 0 && "text-right num")}>
+                <td key={i} className={cx("border-y border-rule px-2 py-1", i > 0 && "num text-right")}>
                   <Marked text={c} base={base} spans={spans} />
                 </td>
               );
@@ -56,21 +56,21 @@ function QuoteBody({ e, spans }: { e: Evidence; spans: Span[] }) {
     );
   }
   return (
-    <span className="mark-hl">
+    <span className={mark ? "mark-hl" : undefined}>
       <Marked text={e.quote} base={e.start_offset} spans={spans} />
     </span>
   );
 }
 
-function tableContext(t: string): ReactNode {
+function contextBlock(t: string, isTable: boolean): ReactNode {
   const lines = t.split("\n").filter((l) => l.trim());
-  if (!lines.some((l) => l.includes(" | "))) return <p className="ctx m-0 whitespace-pre-line">{t.trim()}</p>;
+  if (!isTable || !lines.some((l) => l.includes(" | "))) return <p className="ctx whitespace-pre-line">{t.trim()}</p>;
   return (
     <table className="w-full border-collapse font-serif text-[14px] leading-[22px] text-ink-600">
       <tbody>
         {lines.map((l, i) => (
           <tr key={i}>
-            {l.split(" | ").map((c, j) => <td key={j} className={cx("border-b border-rule px-2 py-0.5", j > 0 && "text-right num")}>{c}</td>)}
+            {l.split(" | ").map((c, j) => <td key={j} className={cx("border-b border-rule px-2 py-0.5", j > 0 && "num text-right")}>{c}</td>)}
           </tr>
         ))}
       </tbody>
@@ -78,74 +78,126 @@ function tableContext(t: string): ReactNode {
   );
 }
 
-export function EvidenceSheet({ e, filing, claim, side }: { e: Evidence | undefined; filing?: Filing; claim?: Claim | null; side: "Earlier" | "Later" }) {
+function SheetHead({ e, filing, side, note }: { e: Evidence; filing?: Filing; side: string; note?: ReactNode }) {
+  const sec = useSection(e.section_id ?? null);
+  const link = sourceLink(e);
+  return (
+    <header className="flex items-start justify-between gap-3 border-b border-rule px-5 py-3">
+      <div className="min-w-0">
+        <h3 className="text-[15px] font-semibold leading-5 text-ink-950">
+          <span className="sr-only">{side}: </span>FY{e.fiscal_year} {e.form ?? "10-K"}
+          <span className="ml-2 font-normal text-ink-600">{sec.data?.title ?? e.label.replace(/^.*?,\s*/, "")}</span>
+        </h3>
+        <p className="mt-0.5 text-small text-ink-500">
+          Filed {date(filing?.filing_date)}{filing?.report_date ? `, period ended ${date(filing.report_date)}` : ""}. <span className="code">{e.accession_number}</span>
+        </p>
+        {note && <p className="mt-1.5 text-small text-ink-600">{note}</p>}
+      </div>
+      {link && (
+        <Tip content="Opens the filing on sec.gov at this passage, where the browser supports text fragments">
+          <a href={link} target="_blank" rel="noreferrer noopener" className="inline-flex shrink-0 items-center gap-1 rounded-[6px] border border-rule-strong bg-sheet px-2 py-1 text-small text-ink-800 no-underline hover:border-ink-500">
+            SEC source <ExternalLink size={12} strokeWidth={1.75} aria-hidden />
+          </a>
+        </Tip>
+      )}
+    </header>
+  );
+}
+
+function SheetBody({ e, spans, mark = true }: { e: Evidence; spans: Span[]; mark?: boolean }) {
   const [before, setBefore] = useState(false);
   const [after, setAfter] = useState(false);
-  const sec = useSection(e?.section_id ?? null);
-  if (!e) {
-    return (
-      <div className="sheet px-5 py-6">
-        <p className="label m-0">{side} filing</p>
-        <p className="m-0 mt-2 text-ink-600">No passage on this side. {side === "Earlier" ? "The statement appears only in the later filing (a new disclosure)." : "No counterpart was found in the later filing."}</p>
-      </div>
-    );
-  }
+  const isTable = e.quote.includes(" | ");
+  return (
+    <div className={cx("px-6 py-5 max-md:px-4", isTable ? "source-c" : "source")}>
+      {e.context_before && (
+        before ? (
+          <div className="mb-3">
+            {contextBlock(e.context_before, isTable)}
+            <button className="mt-1 flex items-center gap-1 font-sans text-small text-ink-500 hover:text-v700" onClick={() => setBefore(false)}><ChevronUp size={12} aria-hidden /> Hide preceding text</button>
+          </div>
+        ) : (
+          <button className="mb-2 flex items-center gap-1 font-sans text-small text-ink-500 hover:text-v700" onClick={() => setBefore(true)}>
+            <ChevronDown size={12} aria-hidden /> Show preceding text
+          </button>
+        )
+      )}
+      <QuoteBody e={e} spans={spans} mark={mark} />
+      {e.context_after && (
+        after ? (
+          <div className="mt-3">
+            {contextBlock(e.context_after, isTable)}
+            <button className="mt-1 flex items-center gap-1 font-sans text-small text-ink-500 hover:text-v700" onClick={() => setAfter(false)}><ChevronUp size={12} aria-hidden /> Hide following text</button>
+          </div>
+        ) : (
+          <button className="mt-2 flex items-center gap-1 font-sans text-small text-ink-500 hover:text-v700" onClick={() => setAfter(true)}>
+            <ChevronDown size={12} aria-hidden /> Show following text
+          </button>
+        )
+      )}
+    </div>
+  );
+}
+
+function Verified({ e }: { e: Evidence }) {
+  return (
+    <footer className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-rule px-5 py-2 text-small">
+      {e.verified && e.reverified_now !== false ? (
+        <Tip content="The quote was found verbatim at these character offsets in the stored filing text, when the finding was made and again just now.">
+          <span tabIndex={0} className="inline-flex items-center gap-1.5 text-ok"><ShieldCheck size={14} strokeWidth={1.75} aria-hidden /> Quote verified against the filing text</span>
+        </Tip>
+      ) : (
+        <span className="inline-flex items-center gap-1.5 text-err"><ShieldAlert size={14} strokeWidth={1.75} aria-hidden /> Quote could not be re-verified; treat with caution</span>
+      )}
+      <span className="num ml-auto text-ink-500">characters {e.start_offset.toLocaleString()} to {e.end_offset.toLocaleString()}</span>
+    </footer>
+  );
+}
+
+/** One side of the comparison: the company's own words, verbatim, with the figures that were compared underlined. */
+export function EvidenceSheet({ e, filing, claim, side }: { e: Evidence; filing?: Filing; claim?: Claim | null; side: "Earlier filing" | "Later filing" }) {
   const spans: Span[] = [
     ...e.highlights.map((h) => ({ start: h.start, end: h.end, title: h.concept ? `XBRL ${h.concept}` : h.kind })),
     ...((claim && claim.numbers) || []).map((n) => ({ start: n.start, end: n.end, title: `${n.basis !== "unspecified" ? n.basis + ", " : ""}${n.role}` })),
   ];
-  const link = sourceLink(e);
-  const isTable = e.quote.includes(" | ");
   return (
-    <article className="sheet" aria-label={`${side} filing passage`}>
-      <header className="border-b border-rule bg-paper-2 px-4 py-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="label m-0">{side} filing</p>
-            <h3 className="text-[14.5px] font-semibold leading-5">{e.form ?? "10-K"} {fy(e.fiscal_year)}</h3>
-          </div>
-          {link && (
-            <a href={link} target="_blank" rel="noreferrer noopener" className="inline-flex shrink-0 items-center gap-1 rounded-[4px] border border-rule-strong bg-sheet px-2 py-0.5 text-small text-ink-800 no-underline hover:border-ink-500">
-              SEC source <ExternalLink size={12} strokeWidth={1.75} aria-hidden />
-            </a>
-          )}
+    <article className="sheet flex flex-col" aria-label={`${side}, FY${e.fiscal_year}`}>
+      <SheetHead e={e} filing={filing} side={side} />
+      <div className="flex-1"><SheetBody e={e} spans={spans} /></div>
+      <Verified e={e} />
+    </article>
+  );
+}
+
+/**
+ * The side where the statement is missing. Shows what the filing-wide search found closest, so the analyst can judge the
+ * absence rather than trust it; a statement below the match threshold is not the same statement.
+ */
+export function AbsentSheet({ context, filing, year, form, score, earlierSide }: {
+  context?: Evidence; filing?: Filing; year: number | null; form: string; score?: number; earlierSide: boolean;
+}) {
+  const what = earlierSide ? `No matching statement in the FY${year} ${form}.` : `The FY${year} ${form} had no matching statement; this is new.`;
+  if (!context) {
+    return (
+      <article className="sheet flex flex-col border-dashed bg-paper-2" aria-label={`FY${year}: no matching statement`}>
+        <div className="flex flex-1 flex-col items-start gap-2 px-6 py-6">
+          <SearchX size={18} strokeWidth={1.75} className="text-ink-500" aria-hidden />
+          <p className="text-[15px] font-semibold text-ink-950">{what}</p>
+          <p className="text-small text-ink-600">The topic search and a filing-wide search returned nothing close enough to show.</p>
         </div>
-        <dl className="m-0 mt-1.5 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-small">
-          <dt className="text-ink-500">Section</dt>
-          <dd className="m-0 truncate text-ink-800">{sec.data?.title ?? e.label.replace(/^.*?,\s*/, "")}</dd>
-          <dt className="text-ink-500">Filed</dt>
-          <dd className="m-0 num text-ink-800">{date(filing?.filing_date)}{filing?.report_date ? `, period ended ${date(filing.report_date)}` : ""}</dd>
-          <dt className="text-ink-500">Accession</dt>
-          <dd className="m-0 ident text-ink-600">{e.accession_number}</dd>
-        </dl>
-      </header>
-      <div className={cx("px-5 py-4", isTable ? "source-c" : "source")}>
-        {e.context_before && (
-          before ? <div className="mb-3">{isTable ? tableContext(e.context_before) : <p className="ctx m-0 whitespace-pre-line">{e.context_before.trim()}</p>}</div> : (
-            <button className="mb-2 flex items-center gap-1 font-sans text-small text-ink-500 hover:text-v700" onClick={() => setBefore(true)}>
-              <ChevronDown size={12} aria-hidden /> Show preceding text
-            </button>
-          )
-        )}
-        <QuoteBody e={e} spans={spans} />
-        {e.context_after && (
-          after ? <div className="mt-3">{isTable ? tableContext(e.context_after) : <p className="ctx m-0 whitespace-pre-line">{e.context_after.trim()}</p>}</div> : (
-            <button className="mt-2 flex items-center gap-1 font-sans text-small text-ink-500 hover:text-v700" onClick={() => setAfter(true)}>
-              <ChevronDown size={12} aria-hidden /> Show following text
-            </button>
-          )
-        )}
-      </div>
-      <footer className="flex items-center gap-1.5 border-t border-rule px-4 py-2 text-small">
-        {e.verified && e.reverified_now !== false ? (
-          <Tip content="The quote was found verbatim at these character offsets in the stored filing text, when the finding was made and again just now.">
-            <span tabIndex={0} className="inline-flex items-center gap-1.5 text-ok"><ShieldCheck size={14} strokeWidth={1.75} aria-hidden /> Quote verified against the filing text</span>
-          </Tip>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 text-err"><ShieldAlert size={14} strokeWidth={1.75} aria-hidden /> Quote could not be re-verified; treat with caution</span>
-        )}
-        <span className="ml-auto ident text-ink-500">chars {e.start_offset.toLocaleString()} to {e.end_offset.toLocaleString()}</span>
-      </footer>
+      </article>
+    );
+  }
+  return (
+    <article className="sheet flex flex-col border-dashed" aria-label={`FY${year}: closest statement found`}>
+      <SheetHead
+        e={context}
+        filing={filing}
+        side="Closest statement found"
+        note={<><span className="font-semibold text-ink-950">{what}</span> The closest statement the search found is shown below{score !== undefined ? <>, match score <span className="num">{score.toFixed(2)}</span>, below the match threshold</> : ""}. It was not treated as the same statement.</>}
+      />
+      <div className="flex-1 opacity-90"><SheetBody e={context} spans={[]} mark={false} /></div>
+      <Verified e={context} />
     </article>
   );
 }
