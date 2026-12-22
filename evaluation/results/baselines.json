@@ -1,0 +1,240 @@
+{
+  "commit": "b6dad84",
+  "cosine_same": 0.95,
+  "sets": {
+    "costco": {
+      "gold": {
+        "change": 22,
+        "same": 71
+      },
+      "one_sided": {
+        "B4 exact match": {
+          "absent_precision": 0.3333333333333333,
+          "absent_recall": 1.0,
+          "accuracy": 0.5454545454545454,
+          "flagged_absent": 15
+        },
+        "Engine, c8 (development)": {
+          "absent_precision": 0.4,
+          "absent_recall": 0.4,
+          "accuracy": 0.6190476190476191,
+          "flagged_absent": 5
+        },
+        "Engine, held-out": {
+          "absent_precision": 0.25,
+          "absent_recall": 0.2,
+          "accuracy": 0.5454545454545454,
+          "flagged_absent": 4
+        },
+        "gold": {
+          "absent": 5,
+          "changed": 6,
+          "present": 11
+        },
+        "items": 22
+      },
+      "pair": {
+        "B0 majority": {
+          "accuracy": 0.7634408602150538,
+          "f1": null,
+          "precision": null,
+          "recall": 0.0,
+          "surfaced": 0
+        },
+        "B1 text diff": {
+          "accuracy": 0.7849462365591398,
+          "f1": 0.6875000000000001,
+          "precision": 0.5238095238095238,
+          "recall": 1.0,
+          "surfaced": 42
+        },
+        "B2 figure diff": {
+          "accuracy": 0.9247311827956989,
+          "f1": 0.8571428571428572,
+          "precision": 0.7777777777777778,
+          "recall": 0.9545454545454546,
+          "surfaced": 27
+        },
+        "B3 embedding": {
+          "accuracy": 0.7311827956989247,
+          "f1": 0.358974358974359,
+          "precision": 0.4117647058823529,
+          "recall": 0.3181818181818182,
+          "surfaced": 17
+        },
+        "Engine, c8 (development)": {
+          "accuracy": 0.9560439560439561,
+          "f1": 0.8947368421052632,
+          "items": 91,
+          "precision": 1.0,
+          "recall": 0.8095238095238095,
+          "surfaced": 17
+        },
+        "Engine, held-out": {
+          "accuracy": 0.8817204301075269,
+          "f1": 0.7894736842105263,
+          "precision": 0.9375,
+          "recall": 0.6818181818181818,
+          "surfaced": 16
+        }
+      },
+      "pairs": 93
+    },
+    "starbucks": {
+      "gold": {
+        "change": 2,
+        "same": 56
+      },
+      "one_sided": {
+        "B4 exact match": {
+          "absent_precision": 0.5428571428571428,
+          "absent_recall": 1.0,
+          "accuracy": 0.6363636363636364,
+          "flagged_absent": 35
+        },
+        "Engine, c8 (development)": {
+          "absent_precision": 0.8,
+          "absent_recall": 0.8421052631578947,
+          "accuracy": 0.7727272727272727,
+          "flagged_absent": 20
+        },
+        "Engine, held-out": {
+          "absent_precision": 0.8,
+          "absent_recall": 0.8421052631578947,
+          "accuracy": 0.7954545454545454,
+          "flagged_absent": 20
+        },
+        "gold": {
+          "absent": 19,
+          "changed": 7,
+          "present": 18
+        },
+        "items": 44
+      },
+      "pair": {
+        "B0 majority": {
+          "accuracy": 0.9655172413793104,
+          "f1": null,
+          "precision": null,
+          "recall": 0.0,
+          "surfaced": 0
+        },
+        "B1 text diff": {
+          "accuracy": 0.5,
+          "f1": 0.12121212121212122,
+          "precision": 0.06451612903225806,
+          "recall": 1.0,
+          "surfaced": 31
+        },
+        "B2 figure diff": {
+          "accuracy": 0.8275862068965517,
+          "f1": 0.2857142857142857,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "surfaced": 12
+        },
+        "B3 embedding": {
+          "accuracy": 0.8275862068965517,
+          "f1": 0.2857142857142857,
+          "precision": 0.16666666666666666,
+          "recall": 1.0,
+          "surfaced": 12
+        },
+        "Engine, c8 (development)": {
+          "accuracy": 0.9310344827586207,
+          "f1": 0.6666666666666666,
+          "items": 58,
+          "precision": 0.5,
+          "recall": 1.0,
+          "surfaced": 4
+        },
+        "Engine, held-out": {
+          "accuracy": 0.8620689655172413,
+          "f1": 0.4,
+          "precision": 0.25,
+          "recall": 1.0,
+          "surfaced": 8
+        }
+      },
+      "pairs": 58
+    },
+    "target": {
+      "gold": {
+        "change": 6,
+        "same": 48
+      },
+      "one_sided": {
+        "B4 exact match": {
+          "absent_precision": 0.35714285714285715,
+          "absent_recall": 1.0,
+          "accuracy": 0.35714285714285715,
+          "flagged_absent": 14
+        },
+        "Engine, c8 (development)": {
+          "absent_precision": 0.4,
+          "absent_recall": 0.4,
+          "accuracy": 0.21428571428571427,
+          "flagged_absent": 5
+        },
+        "Engine, held-out": {
+          "absent_precision": 0.4,
+          "absent_recall": 0.4,
+          "accuracy": 0.2857142857142857,
+          "flagged_absent": 5
+        },
+        "gold": {
+          "absent": 5,
+          "changed": 6,
+          "present": 3
+        },
+        "items": 14
+      },
+      "pair": {
+        "B0 majority": {
+          "accuracy": 0.8888888888888888,
+          "f1": null,
+          "precision": null,
+          "recall": 0.0,
+          "surfaced": 0
+        },
+        "B1 text diff": {
+          "accuracy": 0.7407407407407407,
+          "f1": 0.4615384615384615,
+          "precision": 0.3,
+          "recall": 1.0,
+          "surfaced": 20
+        },
+        "B2 figure diff": {
+          "accuracy": 0.9444444444444444,
+          "f1": 0.7272727272727272,
+          "precision": 0.8,
+          "recall": 0.6666666666666666,
+          "surfaced": 5
+        },
+        "B3 embedding": {
+          "accuracy": 0.8703703703703703,
+          "f1": 0.4615384615384615,
+          "precision": 0.42857142857142855,
+          "recall": 0.5,
+          "surfaced": 7
+        },
+        "Engine, c8 (development)": {
+          "accuracy": 0.9259259259259259,
+          "f1": 0.8,
+          "items": 54,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "surfaced": 4
+        },
+        "Engine, held-out": {
+          "accuracy": 0.8888888888888888,
+          "f1": 0.5,
+          "precision": 1.0,
+          "recall": 0.3333333333333333,
+          "surfaced": 2
+        }
+      },
+      "pairs": 54
+    }
+  }
+}
