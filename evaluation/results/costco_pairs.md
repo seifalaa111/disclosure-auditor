@@ -19,7 +19,7 @@ Pair accuracy 0.88. Surfacing (shown by default vs worth surfacing): precision 0
 
 Confusion (gold rows, predicted columns): {"change": {"not_comparable": 3, "same": 4, "change": 15}, "same": {"same": 67, "change": 1, "not_comparable": 3}}
 
-One-sided: {"flagged": 4, "flagged_truly_absent": 1, "flagged_truly_absent_not_routine": 0, "flagged_counterpart_changed": 3, "flagged_counterpart_present": 0, "cleared": 18, "cleared_truly_present": 11, "cleared_but_absent": 4, "cleared_but_changed": 3, "gold_absent": 5, "gold_absent_routine": 3, "gold_changed": 6, "gold_present": 11, "absent_precision": 0.25, "absent_recall": 0.2, "present_precision": 0.6111111111111112}
+One-sided: {"flagged": 4, "flagged_truly_absent": 1, "flagged_truly_absent_not_routine": 0, "flagged_counterpart_changed": 3, "flagged_counterpart_present": 0, "shown_as_changed": 0, "shown_as_changed_truly_changed": 0, "cleared": 18, "cleared_truly_present": 11, "cleared_but_absent": 4, "cleared_but_changed": 3, "gold_absent": 5, "gold_absent_routine": 3, "gold_changed": 6, "gold_present": 11, "absent_precision": 0.25, "absent_recall": 0.2, "present_precision": 0.6111111111111112, "changed_recall": 0.5}
 
 Shown to the analyst: {"items": 20, "worth_review": 18, "precision": 0.9}
 

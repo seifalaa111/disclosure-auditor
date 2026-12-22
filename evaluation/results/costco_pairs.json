@@ -54,6 +54,7 @@
   "one_sided": {
     "absent_precision": 0.25,
     "absent_recall": 0.2,
+    "changed_recall": 0.5,
     "cleared": 18,
     "cleared_but_absent": 4,
     "cleared_but_changed": 3,
@@ -67,7 +68,9 @@
     "gold_absent_routine": 3,
     "gold_changed": 6,
     "gold_present": 11,
-    "present_precision": 0.6111111111111112
+    "present_precision": 0.6111111111111112,
+    "shown_as_changed": 0,
+    "shown_as_changed_truly_changed": 0
   },
   "one_sided_confusion": {
     "absent": {
